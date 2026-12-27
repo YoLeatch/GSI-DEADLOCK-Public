@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <link rel="stylesheet" href="styles/style.css">
+    <title>Overlay Danos</title>
+    <style>
+        /* Barra de dano por time no rodape: a fatia de cada cor e o dano
+           total do time e a largura de cada segmento e o dano do player.
+           O estilo base (fonte e cores) continua em styles/style.css. */
+
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+        }
+
+        /* Diferente do overlay principal, esta fonte do OBS nao tem fundo:
+           so a barra aparece sobre o jogo. */
+        body {
+            background: transparent;
+            overflow: hidden;
+        }
+
+        #damage-bar {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            /* Mais larga que a versao so de icones: cada segmento agora
+               carrega o retrato e o numero de dano do player. */
+            width: min(1280px, 94vw);
+            height: 46px;
+            box-sizing: border-box;
+            padding: 3px;
+            display: flex;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 0, 0, 0.55);
+            /* Mesmo fundo de vidro do .player-card, para o container
+               combinar com os cards laterais. */
+            background-color: rgba(6, 8, 12, 0.35);
+            background-image: linear-gradient(180deg,
+                    rgba(6, 8, 12, 0.30) 0%,
+                    rgba(6, 8, 12, 0.55) 100%);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+            opacity: 0.9;
+            overflow: hidden;
+            transition: opacity 260ms ease;
+        }
+
+        /* Sem partida (ou sem players) a barra some por completo. */
+        #damage-bar.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* Regiao do time: a largura vem do dano total dele. O box-sizing
+           inclui a divisoria para as duas regioes fecharem 100%. */
+        .bar-team {
+            position: relative;
+            flex: 0 0 auto;
+            width: 50%;
+            height: 100%;
+            box-sizing: border-box;
+            display: flex;
+            overflow: hidden;
+            border-radius: 3px;
+            transition: width 300ms ease;
+        }
+
+        #bar-amber {
+            background-color: rgb(212, 133, 11);
+        }
+
+        #bar-sapphire {
+            background-color: rgb(86, 113, 177);
+        }
+
+        /* Divisoria central entre Amber e Sapphire. */
+        #bar-sapphire {
+            border-left: 2px solid rgba(0, 0, 0, 0.55);
+        }
+
+        /* Segmento do personagem: largura proporcional ao dano dele e, na
+           frente do retrato, o dano acumulado do player. */
+        .seg {
+            position: relative;
+            flex: 0 0 auto;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 0 3px;
+            box-sizing: border-box;
+            min-width: 0;
+            overflow: hidden;
+            border-right: 1px solid rgba(0, 0, 0, 0.45);
+            transition: width 300ms ease;
+        }
+
+        .seg:last-child {
+            border-right: 0;
+        }
+
+        /* Alternancia sutil de tom: separa os bonecos sem perder a cor do
+           time. */
+        .seg.alt {
+            background-color: rgba(0, 0, 0, 0.12);
+        }
+
+        .seg.off {
+            display: none;
+        }
+
+        .seg img {
+            height: 24px;
+            width: 24px;
+            flex: 0 0 auto;
+            object-fit: contain;
+            filter: drop-shadow(0 0 2px black);
+            pointer-events: none;
+        }
+
+        /* Numero de dano: fonte do overlay, com sombra para ler sobre as
+           duas cores da barra. Em segmentos estreitos o texto e cortado
+           pelo overflow do .seg, mas o valor completo fica no tooltip. */
+        .seg-dmg {
+            font-family: 'Valve Occult';
+            font-size: 13px;
+            line-height: 1;
+            color: #ffffff;
+            text-shadow: 0 0 3px black, 0 0 2px black, 0 1px 2px black;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        /* Segmento estreito demais para o numero: fica so o retrato, e o
+           dano completo continua no tooltip. */
+        .seg.tight .seg-dmg {
+            display: none;
+        }
+
+        /* Indicador de conexao: so aparece quando o WebSocket esta fora. */
+        #link-dot {
+            position: fixed;
+            top: 6px;
+            left: 6px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgb(200, 60, 60);
+            opacity: .85;
+            z-index: 10;
+        }
+
+        #link-dot.online {
+            opacity: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="link-dot" title="GSI desconectado"></div>
+
+    <!-- Barra montada pelo script a partir de data.players. Sem nomes: cada
+         segmento mostra apenas o retrato do boneco. -->
+    <div id="damage-bar" class="hidden">
+        <div id="bar-amber" class="bar-team"></div>
+        <div id="bar-sapphire" class="bar-team"></div>
+    </div>
+
+    <!-- Catalogo e helpers compartilhados: scripts comuns, sem fetch, para a
+         pagina funcionar tambem aberta do disco (file://). -->
+    <script src="./data/catalog.js"></script>
+    <script src="./scripts/common.js"></script>
+
+    <script>
+        (() => {
+            'use strict';
+
+            // Tabelas de herois, icones e formatacao vem de ./scripts/common.js.
+            const O = globalThis.DeadlockOverlay;
+
+            const WS_URL = 'ws://127.0.0.1:31337';
+            const RECONNECT_MS = 1500;
+
+            // Servida por http (server/index.js) a HUD recebe o estado e os
+            // comandos por SSE; aberta direto do disco (OBS em file://) ela
+            // fala com o GSI e fica sempre ligada.
+            const USE_SERVER = /^https?:$/.test(location.protocol);
+            const ASSET_ROOT = './assets/panorama/images';
+            const SEGMENTS_PER_TEAM = 6;
+
+            // Times do payload: 2 = Amber (laranja, esquerda), 3 = Sapphire
+            // (azul, direita).
+            const TEAM_AMBER = 2;
+            const TEAM_SAPPHIRE = 3;
+
+            // Retrato generico quando o heroi do payload nao tem icone.
+            const FALLBACK_ICON = 'genericperson';
+
+            // Retratos: tabela por nome e fallback por hero_id vivem em
+            // overlay/scripts/common.js (HERO_INTERNAL_NAMES/HERO_ICONS).
+
+            const byId = (id) => document.getElementById(id);
+            const linkDot = byId('link-dot');
+            const bar = byId('damage-bar');
+
+            // Minimo de cada segmento (em % da regiao do time): mantem o
+            // retrato e o numero legiveis mesmo para quem ainda nao tem dano.
+            const SEGMENT_MIN_PCT = 10;
+
+            // Piso de cada regiao (em % da barra): um time zerado continua
+            // com a cor visivel, sem desaparecer no inicio da partida.
+            const TEAM_MIN_PCT = 5;
+
+            // Slug do retrato so para heroi conhecido: sem icone, o segmento
+            // cai no retrato generico.
+            const heroSlug = O.heroPortraitSlug;
+
+            function heroIcon(player) {
+                const slug = heroSlug(player) || FALLBACK_ICON;
+                return ASSET_ROOT + '/heroes/' + slug + '_sm_psd.png';
+            }
+
+            // Icone do segmento: se o retrato nao carregar, cai no generico
+            // uma vez e depois esconde a imagem (o segmento colorido fica).
+            function setSegmentIcon(img, player) {
+                const src = heroIcon(player);
+                if (img.getAttribute('src') === src) return;
+                img.dataset.fallback = '';
+                img.setAttribute('src', src);
+            }
+
+            // O numero de dano so aparece quando cabe no segmento. A checagem
+            // roda depois da transicao de largura, ja com o tamanho final.
+            function fitDamageText(slot) {
+                clearTimeout(slot.fitTimer);
+                slot.fitTimer = setTimeout(() => {
+                    slot.seg.classList.toggle('tight',
+                        slot.seg.scrollWidth > slot.seg.clientWidth + 1);
+                }, 340);
+            }
+
+            // 12.3k: mesmo resumo do grafico e dos cards laterais.
+            const formatDamage = O.formatDamage;
+
+            function playerKey(player) {
+                const steamId = String(player.steam_id ?? '0');
+                return steamId && steamId !== '0'
+                    ? 'steam:' + steamId
+                    : 'entity:' + String(player.id);
+            }
+
+            // Um time da barra: container colorido + segmentos fixos.
+            function buildTeam(id, isAmber) {
+                const container = byId(id);
+                const segments = [];
+                for (let i = 0; i < SEGMENTS_PER_TEAM; i++) {
+                    const seg = document.createElement('div');
+                    seg.className = 'seg off' + (i % 2 ? ' alt' : '');
+
+                    const img = document.createElement('img');
+                    img.alt = '';
+                    img.style.visibility = 'hidden';
+                    img.addEventListener('error', () => {
+                        if (img.dataset.fallback === '1') {
+                            img.style.visibility = 'hidden';
+                            img.removeAttribute('src');
+                            return;
+                        }
+                        img.dataset.fallback = '1';
+                        img.setAttribute('src', ASSET_ROOT + '/heroes/' +
+                            FALLBACK_ICON + '_sm_psd.png');
+                    });
+
+                    const damage = document.createElement('span');
+                    damage.className = 'seg-dmg';
+                    damage.textContent = '';
+
+                    seg.append(img, damage);
+                    container.appendChild(seg);
+                    segments.push({ seg, img, damage });
+                }
+
+                return {
+                    container,
+                    segments,
+                    isAmber,
+                    team: isAmber ? TEAM_AMBER : TEAM_SAPPHIRE,
+                    assignments: new Map()
+                };
+            }
+
+            const teams = [
+                buildTeam('bar-amber', true),
+                buildTeam('bar-sapphire', false)
+            ];
+
+            let currentMatchId = '';
+            let resizeTimer = 0;
+
+            // Depois de redimensionar a fonte (janela do OBS mudando de
+            // tamanho), os numeros sao reavaliados com as novas larguras.
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    teams.forEach((entry) => entry.segments.forEach((slot) => {
+                        if (!slot.seg.classList.contains('off')) fitDamageText(slot);
+                    }));
+                }, 200);
+            });
+
+            function resetAssignments() {
+                teams.forEach((entry) => entry.assignments.clear());
+                currentMatchId = '';
+            }
+
+            // Posicao fixa por jogador dentro do time: o tamanho do segmento
+            // muda com o dano, mas a ordem dos bonecos nao embaralha.
+            function assignPlayers(entry, players) {
+                const layout = new Array(SEGMENTS_PER_TEAM);
+                const occupied = new Set(entry.assignments.values());
+                const seen = new Set();
+
+                players.forEach((player) => {
+                    const key = playerKey(player);
+                    if (seen.has(key)) return;
+                    seen.add(key);
+
+                    let index = entry.assignments.get(key);
+                    if (index === undefined) {
+                        index = -1;
+                        for (let candidate = 0; candidate < SEGMENTS_PER_TEAM; candidate++) {
+                            if (!occupied.has(candidate)) {
+                                index = candidate;
+                                break;
+                            }
+                        }
+                        if (index === -1) return;
+                        entry.assignments.set(key, index);
+                        occupied.add(index);
+                    }
+
+                    layout[index] = player;
+                });
+
+                return layout;
+            }
+
+            function hideBar() {
+                bar.classList.add('hidden');
+                teams.forEach((entry, index) => {
+                    entry.container.style.width = '50%';
+                    entry.segments.forEach((slot) => {
+                        slot.seg.classList.add('off');
+                        slot.seg.style.width = '0%';
+                        slot.seg.removeAttribute('title');
+                        slot.img.style.visibility = 'hidden';
+                        slot.img.removeAttribute('src');
+                        slot.damage.textContent = '';
+                        slot.seg.classList.remove('tight');
+                        clearTimeout(slot.fitTimer);
+                    });
+                    resetAssignments();
+                });
+            }
+
+            function renderTeam(entry, players, teamTotal) {
+                const layout = assignPlayers(entry, players);
+
+                const visible = layout.filter(Boolean).length;
+                const minPct = visible > 0
+                    ? Math.min(SEGMENT_MIN_PCT, 100 / visible)
+                    : 0;
+                const remaining = Math.max(0, 100 - minPct * visible);
+
+                entry.segments.forEach((slot, index) => {
+                    const player = layout[index];
+                    if (!player) {
+                        slot.seg.classList.add('off');
+                        slot.seg.style.width = '0%';
+                        slot.seg.removeAttribute('title');
+                        slot.img.style.visibility = 'hidden';
+                        slot.img.removeAttribute('src');
+                        slot.damage.textContent = '';
+                        slot.seg.classList.remove('tight');
+                        clearTimeout(slot.fitTimer);
+                        return;
+                    }
+
+                    const damage = Number(player.hero_damage);
+                    const value = Number.isFinite(damage) && damage > 0 ? damage : 0;
+                    const share = teamTotal > 0 ? value / teamTotal : 0;
+                    const width = teamTotal > 0
+                        ? minPct + share * remaining
+                        : 100 / visible;
+
+                    slot.seg.classList.remove('off');
+                    slot.seg.style.width = width.toFixed(2) + '%';
+
+                    const percent = Math.round(share * 100);
+                    slot.seg.title = (player.hero || 'Heroi') + ' \u00b7 ' +
+                        formatDamage(value) + ' dano \u00b7 ' + percent + '% do time';
+
+                    setSegmentIcon(slot.img, player);
+                    slot.img.alt = player.hero || '';
+                    slot.img.style.visibility = '';
+                    slot.damage.textContent = formatDamage(value);
+                    fitDamageText(slot);
+                });
+            }
+
+            function render(data) {
+                if (!data || data.status || !Array.isArray(data.players) ||
+                    data.players.length === 0) {
+                    hideBar();
+                    return;
+                }
+
+                const matchId = String(data.match_id ?? '');
+                if (matchId && matchId !== '0') {
+                    if (currentMatchId && currentMatchId !== matchId) {
+                        resetAssignments();
+                    }
+                    currentMatchId = matchId;
+                }
+
+                const amber = [];
+                const sapphire = [];
+                data.players.forEach((player) => {
+                    if (player.team === TEAM_AMBER) amber.push(player);
+                    else if (player.team === TEAM_SAPPHIRE) sapphire.push(player);
+                });
+
+                if (amber.length === 0 && sapphire.length === 0) {
+                    hideBar();
+                    return;
+                }
+
+                const damageOf = (player) => {
+                    const value = Number(player.hero_damage);
+                    return Number.isFinite(value) && value > 0 ? value : 0;
+                };
+                const amberTotal = amber.reduce((sum, player) => sum + damageOf(player), 0);
+                const sapphireTotal = sapphire.reduce((sum, player) => sum + damageOf(player), 0);
+                const total = amberTotal + sapphireTotal;
+
+                // Fatia de cada cor: dano do time / dano total. Sem dano de
+                // nenhum lado a barra fica meio a meio.
+                let amberShare = 0.5;
+                if (total > 0) {
+                    amberShare = amberTotal / total;
+                    amberShare = Math.max(TEAM_MIN_PCT / 100,
+                        Math.min(1 - TEAM_MIN_PCT / 100, amberShare));
+                }
+                const sapphireShare = 1 - amberShare;
+
+                bar.classList.remove('hidden');
+                teams[0].container.style.width = (amberShare * 100).toFixed(2) + '%';
+                teams[1].container.style.width = (sapphireShare * 100).toFixed(2) + '%';
+
+                renderTeam(teams[0], amber, amberTotal);
+                renderTeam(teams[1], sapphire, sapphireTotal);
+            }
+
+            function setOnline(online) {
+                linkDot.classList.toggle('online', online);
+                linkDot.title = online ? 'GSI conectado' : 'GSI desconectado (' + WS_URL + ')';
+            }
+
+            const pageToken = (typeof URLSearchParams === 'function' && location.search)
+                ? (new URLSearchParams(location.search).get('token') || '')
+                : '';
+            const withToken = (url) => {
+                if (!pageToken) return url;
+                return url + (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(pageToken);
+            };
+
+            // Modo servidor: o servidor manda { control, state } ja com o dano
+            // acumulado desde o inicio da captura.
+            function connectServer() {
+                const source = new EventSource(withToken('/api/events'));
+
+                source.onopen = () => setOnline(true);
+
+                source.onmessage = (event) => {
+                    let data;
+                    try {
+                        data = JSON.parse(event.data);
+                    } catch (error) {
+                        return;
+                    }
+                    if (!data) return;
+                    const control = data.control || {};
+                    if (!control.visible || !data.state) {
+                        hideBar();
+                        return;
+                    }
+                    render(data.state);
+                };
+
+                source.onerror = () => setOnline(false);
+            }
+
+            function connect() {
+                let socket;
+                try {
+                    socket = new WebSocket(WS_URL);
+                } catch (error) {
+                    setTimeout(connect, RECONNECT_MS);
+                    return;
+                }
+
+                socket.onopen = () => setOnline(true);
+
+                socket.onmessage = (event) => {
+                    let data;
+                    try {
+                        data = JSON.parse(event.data);
+                    } catch (error) {
+                        return;
+                    }
+                    render(data);
+                };
+
+                socket.onclose = () => {
+                    setOnline(false);
+                    hideBar();
+                    setTimeout(connect, RECONNECT_MS);
+                };
+
+                socket.onerror = () => socket.close();
+            }
+
+            hideBar();
+            if (USE_SERVER) connectServer();
+            else connect();
+        })();
+    </script>
+</body>
+
+</html>

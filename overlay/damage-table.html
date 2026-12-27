@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabela de Damage (Top 8) - Deadlock GSI</title>
+  <link rel="stylesheet" href="styles/style.css">
+  <style>
+    :root {
+      --amber: #E7B659;
+      --amber-fill: rgba(231, 182, 89, 0.24);
+      --sapphire: #5B79E6;
+      --sapphire-fill: rgba(91, 121, 230, 0.26);
+      --bg-card: rgba(12, 14, 18, 0.86);
+      --border-card: rgba(255, 255, 255, 0.11);
+      --text-main: #f4f6fb;
+      --text-muted: rgba(244, 246, 251, 0.58);
+      --card-w: 300px;
+      --card-h: 236px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: 'Valve Occult', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+    }
+
+    .damage-table-card {
+      position: fixed;
+      width: var(--card-w);
+      height: var(--card-h);
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      padding: 9px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .damage-table-card.pos-bottom-left {
+      left: 18px;
+      bottom: 18px;
+    }
+
+    .damage-table-card.pos-bottom-right {
+      right: 18px;
+      bottom: 18px;
+    }
+
+    .damage-table-card.pos-top-left {
+      left: 18px;
+      top: 168px;
+    }
+
+    .damage-table-card.pos-top-right {
+      right: 18px;
+      top: 18px;
+    }
+
+    .damage-table-card.pos-center {
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .damage-table-card.is-empty {
+      opacity: 0.78;
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      line-height: 1;
+      padding: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .title-icon {
+      width: 13px;
+      height: 13px;
+      fill: #f97316;
+      opacity: 0.95;
+    }
+
+    .table-title {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .top-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(249, 115, 22, 0.14);
+      border: 1px solid rgba(249, 115, 22, 0.32);
+      color: #fdba74;
+    }
+
+    .rows {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .row {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 6px;
+      border-radius: 5px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .row.is-top1 {
+      border-color: rgba(249, 115, 22, 0.45);
+    }
+
+    .row-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      pointer-events: none;
+      transition: width 260ms ease;
+    }
+
+    .row.team-amber .row-fill {
+      background: linear-gradient(90deg, rgba(231, 182, 89, 0.14), rgba(231, 182, 89, 0.34));
+      border-bottom: 2px solid var(--amber);
+    }
+
+    .row.team-sapphire .row-fill {
+      background: linear-gradient(90deg, rgba(91, 121, 230, 0.16), rgba(91, 121, 230, 0.36));
+      border-bottom: 2px solid var(--sapphire);
+    }
+
+    .row-rank,
+    .row-portrait,
+    .row-name,
+    .row-metrics {
+      position: relative;
+      z-index: 1;
+    }
+
+    .row-rank {
+      width: 16px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .row.is-top1 .row-rank {
+      color: #fdba74;
+    }
+
+    .row-portrait {
+      width: 19px;
+      height: 19px;
+      border-radius: 4px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .row.team-amber .row-portrait {
+      border-color: rgba(231, 182, 89, 0.65);
+    }
+
+    .row.team-sapphire .row-portrait {
+      border-color: rgba(91, 121, 230, 0.72);
+    }
+
+    .row-name {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-main);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    }
+
+    .row-metrics {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-shrink: 0;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    }
+
+    .row-damage {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .row-pct {
+      font-size: 10px;
+      color: rgba(244, 246, 251, 0.76);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .row.is-top1 .row-pct {
+      color: #fdba74;
+      font-weight: 700;
+    }
+
+    .empty-msg {
+      margin: auto;
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+
+<body>
+  <section class="damage-table-card pos-top-left is-empty" id="card">
+    <header class="table-header">
+      <div class="title-group">
+        <svg class="title-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z" />
+        </svg>
+        <span class="table-title">Top 8 Damage</span>
+      </div>
+      <span class="top-badge" id="top-badge">Top 1: --</span>
+    </header>
+
+    <div class="rows" id="rows">
+      <div class="empty-msg">Aguardando partida...</div>
+    </div>
+  </section>
+
+  <script src="./data/catalog.js"></script>
+  <script src="./scripts/common.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const RECONNECT_MS = 1500;
+      const params = new URLSearchParams(window.location.search);
+      const isMock = params.get('mock') === '1';
+      const O = window.DeadlockOverlay || {};
+
+      const els = {
+        card: document.getElementById('card'),
+        topBadge: document.getElementById('top-badge'),
+        rows: document.getElementById('rows')
+      };
+
+      const pos = params.get('pos') || 'top-left';
+      const allowedPos = new Set(['bottom-left', 'bottom-right', 'top-left', 'top-right', 'center']);
+      els.card.className = 'damage-table-card pos-' + (allowedPos.has(pos) ? pos : 'top-left');
+      const customW = Number(params.get('w'));
+      const customH = Number(params.get('h'));
+      if (Number.isFinite(customW) && customW >= 240 && customW <= 900) {
+        document.documentElement.style.setProperty('--card-w', Math.round(customW) + 'px');
+      }
+      if (Number.isFinite(customH) && customH >= 200 && customH <= 900) {
+        document.documentElement.style.setProperty('--card-h', Math.round(customH) + 'px');
+      }
+
+      let wsUrl = params.get('ws') || 'ws://127.0.0.1:31337';
+
+      function formatDamage(amount) {
+        const val = Math.max(0, Math.round(Number(amount) || 0));
+        if (val >= 100000) return Math.round(val / 1000) + 'k';
+        if (val >= 1000) return (val / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+        return String(val);
+      }
+
+      function formatPct(pct) {
+        if (pct >= 99.95) return '100%';
+        if (pct <= 0) return '0%';
+        return pct.toFixed(1).replace(/\.0$/, '') + '%';
+      }
+
+      function resolvePortrait(player) {
+        if (typeof O.heroIcon === 'function') {
+          const url = O.heroIcon(player);
+          if (url) return url;
+        }
+        if (typeof O.heroPortraitSlug === 'function' && O.HERO_PORTRAITS) {
+          const slug = O.heroPortraitSlug(player);
+          if (slug) return O.HERO_PORTRAITS + slug + '_sm_psd.png';
+        }
+        return './assets/panorama/images/heroes/genericperson_sm_psd.png';
+      }
+
+      function escapeHtml(text) {
+        return String(text || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function computeTotalDamage(player) {
+        const heroDmg = Number(player && player.hero_damage);
+        if (Number.isFinite(heroDmg) && heroDmg > 0) {
+          return Math.round(heroDmg);
+        }
+        let sum = 0;
+        if (Array.isArray(player && player.ability_damage)) {
+          for (const entry of player.ability_damage) {
+            sum += Number(entry && entry.damage) || 0;
+          }
+        }
+        if (Array.isArray(player && player.item_damage)) {
+          for (const entry of player.item_damage) {
+            sum += Number(entry && entry.damage) || 0;
+          }
+        }
+        return Math.max(0, Math.round(sum));
+      }
+
+      const fallbackSrc = './assets/panorama/images/heroes/genericperson_sm_psd.png';
+      const rowNodes = [];
+
+      function ensureRow(index) {
+        if (rowNodes[index]) return rowNodes[index];
+        const row = document.createElement('div');
+        row.className = 'row';
+        const fill = document.createElement('div');
+        fill.className = 'row-fill';
+        const rank = document.createElement('span');
+        rank.className = 'row-rank';
+        const portrait = document.createElement('img');
+        portrait.className = 'row-portrait';
+        portrait.decoding = 'sync';
+        portrait.alt = '';
+        portrait.addEventListener('error', () => {
+          if (portrait.dataset.src !== fallbackSrc) {
+            portrait.dataset.src = fallbackSrc;
+            portrait.src = fallbackSrc;
+          }
+        });
+        const name = document.createElement('span');
+        name.className = 'row-name';
+        const metrics = document.createElement('span');
+        metrics.className = 'row-metrics';
+        const value = document.createElement('span');
+        value.className = 'row-damage';
+        const pct = document.createElement('span');
+        pct.className = 'row-pct';
+        metrics.append(value, pct);
+        row.append(fill, rank, portrait, name, metrics);
+        els.rows.appendChild(row);
+        const node = { row, fill, rank, portrait, name, value, pct };
+        rowNodes[index] = node;
+        return node;
+      }
+
+      function renderPlayers(players) {
+        const list = Array.isArray(players)
+          ? players.filter((p) => p && (p.team === 2 || p.team === 3))
+          : [];
+
+        if (list.length === 0) {
+          els.card.classList.add('is-empty');
+          els.topBadge.textContent = 'Top 1: --';
+          rowNodes.length = 0;
+          els.rows.innerHTML = '<div class="empty-msg">Aguardando partida...</div>';
+          return;
+        }
+
+        const emptyMsg = els.rows.querySelector('.empty-msg');
+        if (emptyMsg) emptyMsg.remove();
+        els.card.classList.remove('is-empty');
+
+        const sorted = list
+          .map((p) => ({
+            ...p,
+            total_damage: computeTotalDamage(p)
+          }))
+          .sort((a, b) => {
+            if (b.total_damage !== a.total_damage) return b.total_damage - a.total_damage;
+            const ka = Number(a.kills) || 0;
+            const kb = Number(b.kills) || 0;
+            if (kb !== ka) return kb - ka;
+            return (Number(a.id) || 0) - (Number(b.id) || 0);
+          })
+          .slice(0, 8);
+
+        const top1 = sorted[0].total_damage;
+        els.topBadge.textContent = 'Top 1: ' + formatDamage(top1);
+
+        for (let i = 0; i < sorted.length; i++) {
+          const p = sorted[i];
+          const pct = top1 > 0 ? Math.min(100, Math.max(0, (p.total_damage / top1) * 100)) : 0;
+          const teamClass = p.team === 3 ? 'team-sapphire' : 'team-amber';
+          const topClass = i === 0 && top1 > 0 ? ' is-top1' : '';
+          const labelName = (p.display_name || p.name || p.hero || ('Player ' + (i + 1))).trim();
+          const portraitUrl = resolvePortrait(p);
+
+          const node = ensureRow(i);
+          node.row.style.display = '';
+          node.row.className = 'row ' + teamClass + topClass;
+          node.fill.style.width = pct.toFixed(2) + '%';
+          node.rank.textContent = String(i + 1);
+          if (node.portrait.dataset.src !== portraitUrl) {
+            node.portrait.dataset.src = portraitUrl;
+            node.portrait.src = portraitUrl;
+          }
+          node.name.textContent = labelName;
+          node.value.textContent = formatDamage(p.total_damage);
+          node.pct.textContent = formatPct(pct);
+        }
+
+        for (let i = sorted.length; i < rowNodes.length; i++) {
+          rowNodes[i].row.style.display = 'none';
+        }
+      }
+
+      async function resolveGsiUrl() {
+        if (params.has('ws') || !/^https?:$/.test(location.protocol)) return;
+        const tok = params.get('token') || '';
+        const url = tok ? ('/api/status?token=' + encodeURIComponent(tok)) : '/api/status';
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) return;
+          const st = await res.json();
+          if (st && st.gsi_url) wsUrl = st.gsi_url;
+        } catch (err) { }
+      }
+
+      async function connect() {
+        await resolveGsiUrl();
+        let socket;
+        try {
+          socket = new WebSocket(wsUrl);
+        } catch (err) {
+          setTimeout(connect, RECONNECT_MS);
+          return;
+        }
+        socket.onmessage = (ev) => {
+          try {
+            const data = JSON.parse(ev.data);
+            if (!data || (data.type && data.type !== 'GAME_STATE')) return;
+            renderPlayers(data.players);
+          } catch (err) { }
+        };
+        socket.onclose = () => {
+          renderPlayers([]);
+          setTimeout(connect, RECONNECT_MS);
+        };
+        socket.onerror = () => socket.close();
+      }
+
+      function startMock() {
+        const mockPlayers = [
+          { id: 1, team: 2, hero: 'Infernus', display_name: 'BurnCarry', hero_damage: 34200 },
+          { id: 2, team: 3, hero: 'Haze', display_name: 'BulletDance', hero_damage: 31800 },
+          { id: 3, team: 2, hero: 'Seven', display_name: 'StormLord', hero_damage: 28900 },
+          { id: 4, team: 3, hero: 'Wraith', display_name: 'CardSharp', hero_damage: 26400 },
+          { id: 5, team: 2, hero: 'Lash', display_name: 'SkyHook', hero_damage: 23100 },
+          { id: 6, team: 3, hero: 'Pocket', display_name: 'Suitcase', hero_damage: 21500 },
+          { id: 7, team: 2, hero: 'Abrams', display_name: 'Brawler', hero_damage: 19200 },
+          { id: 8, team: 3, hero: 'Paradox', display_name: 'TimeSwap', hero_damage: 17600 },
+          { id: 9, team: 2, hero: 'Ivy', display_name: 'StoneWing', hero_damage: 14800 },
+          { id: 10, team: 3, hero: 'Dynamo', display_name: 'PulseBot', hero_damage: 12100 },
+          { id: 11, team: 2, hero: 'Kelvin', display_name: 'IceBeam', hero_damage: 10400 },
+          { id: 12, team: 3, hero: 'Viscous', display_name: 'GooBall', hero_damage: 8900 }
+        ];
+        renderPlayers(mockPlayers);
+
+        setInterval(() => {
+          for (const p of mockPlayers) {
+            p.hero_damage += Math.round(120 + Math.random() * 480);
+          }
+          renderPlayers(mockPlayers);
+        }, 1200);
+      }
+
+      if (isMock) {
+        startMock();
+      } else {
+        renderPlayers([]);
+        connect();
+      }
+    })();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeadQueue Champions - Scoreboard HUD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header class="hud-wrapper">
+
+    <!-- BLOCO ESQUERDO: LOGÓTIPO DEADQUEUE CHAMPIONS -->
+    <div class="brand-box">
+      <svg class="dq-logo-lg" viewBox="0 0 80 75" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 8H42L52 18V46L42 56H12V8ZM22 18V46H38L42 42V22L38 18H22Z" fill="#FFFFFF" />
+        <path d="M8 8H18V16H12L8 8Z" fill="#FFFFFF" />
+        <path d="M30 28H52L60 36V56L52 64H30L22 56V36L30 28ZM34 36L30 40V52L34 56H48L52 52V40L48 36H34Z"
+          fill="#F7A600" />
+        <path d="M46 52L64 68H53L41 56L46 52Z" fill="#F7A600" />
+      </svg>
+
+      <div class="brand-title">
+        <span class="dead" id="brand-dead">Dead</span><span class="queue" id="brand-queue">Queue</span>
+      </div>
+
+      <div class="brand-subtitle">
+        <span class="line"></span>
+        <span class="text" id="brand-subtitle">CHAMPIONS</span>
+        <span class="line"></span>
+      </div>
+    </div>
+
+    <!-- BARRA SUPERIOR: PLACAR -->
+    <div class="scoreboard-bar">
+
+      <!-- EQUIPA 1 (ESQUERDA) -->
+      <div class="team-side team-left">
+        <div class="team-identity">
+          <!-- Ícone da Facção Esquerda -->
+          <img class="faction-icon" id="left-faction-icon" src="../assets/panorama/images/hud/icon_team1_psd.png" alt="" aria-hidden="true">
+
+          <!-- Logótipo da Equipa 1 -->
+          <div class="team-logo">
+            <img id="left-team-logo" src="../assets/team_ntmr.png" alt="NTMR">
+          </div>
+          <span class="team-name" id="left-team-name">NTMR</span>
+        </div>
+
+        <!-- Pontuação Equipa 1 -->
+        <div class="team-score" id="left-team-score">0</div>
+
+        <!-- Economia / Almas Equipa 1 -->
+        <div class="souls-block">
+          <img class="souls-icon" src="../assets/icon_soul.svg" alt="" aria-hidden="true">
+          <div class="souls-values">
+            <span class="souls-diff" id="left-souls-diff"></span>
+            <span class="souls-total" id="left-souls-total">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTRO: OBJETIVOS + RELÓGIO -->
+      <div class="center-cluster">
+        <!-- Objetivo Esquerdo -->
+        <div class="objective-box" id="urn-box">
+          <img class="objective-icon" src="../assets/minimap_icon_koth.svg" alt="" aria-hidden="true">
+          <span class="objective-label" id="urn-label">10:00</span>
+        </div>
+
+        <!-- Relógio Principal -->
+        <div class="match-clock-box">
+          <svg class="dq-logo-sm" viewBox="0 0 80 75" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 8H42L52 18V46L42 56H12V8ZM22 18V46H38L42 42V22L38 18H22Z" fill="#FFFFFF" />
+            <path d="M30 28H52L60 36V56L52 64H30L22 56V36L30 28ZM34 36L30 40V52L34 56H48L52 52V40L48 36H34Z"
+              fill="#F7A600" />
+            <path d="M46 52L64 68H53L41 56L46 52Z" fill="#F7A600" />
+          </svg>
+          <span class="match-timer" id="match-timer">0:00</span>
+          <span class="match-stage" id="match-stage">Grande Final - MD5</span>
+        </div>
+
+        <!-- Objetivo Direito -->
+        <div class="objective-box" id="midboss-box">
+          <img class="objective-icon" src="../assets/midboss.svg" alt="" aria-hidden="true">
+          <span class="objective-label" id="midboss-label">10:00</span>
+        </div>
+      </div>
+
+      <!-- EQUIPA 2 (DIREITA - ESPELHADA) -->
+      <div class="team-side team-right">
+        <!-- Economia / Almas Equipa 2 -->
+        <div class="souls-block">
+          <div class="souls-values">
+            <span class="souls-diff" id="right-souls-diff"></span>
+            <span class="souls-total" id="right-souls-total">0</span>
+          </div>
+          <img class="souls-icon" src="../assets/icon_soul.svg" alt="" aria-hidden="true">
+        </div>
+
+        <!-- Pontuação Equipa 2 -->
+        <div class="team-score" id="right-team-score">0</div>
+
+        <div class="team-identity">
+          <span class="team-name" id="right-team-name">CAPS</span>
+          <div class="team-logo">
+            <img id="right-team-logo" src="../assets/team_caps.png" alt="CAPS">
+          </div>
+
+          <!-- Ícone da Facção Direita -->
+          <img class="faction-icon" id="right-faction-icon" src="../assets/panorama/images/hud/icon_team2_psd.png" alt="" aria-hidden="true">
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const RECONNECT_MS = 1500;
+      const STORAGE_KEY = 'deadlock_topbar_config';
+      const CHANNEL_NAME = 'deadlock-topbar-config';
+      const OBJECTIVE_FIRST_SPAWN_SEC = 600; // 10:00
+      const RIFT_INITIAL_DELAY_SEC = 12 * 60 + 20; // 12:20
+      const RIFT_RESPAWN_INTERVAL_SEC = 7 * 60;    // 7:00
+      const RIFT_SPAWN_JITTER_SEC = 60;            // +/- 1:00
+      const FACTION_ICONS = {
+        2: '../assets/panorama/images/hud/icon_team1_psd.png',
+        3: '../assets/panorama/images/hud/icon_team2_psd.png'
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const isMock = params.get('mock') === '1';
+
+      const els = {
+        brandDead: document.getElementById('brand-dead'),
+        brandQueue: document.getElementById('brand-queue'),
+        brandSubtitle: document.getElementById('brand-subtitle'),
+        leftFactionIcon: document.getElementById('left-faction-icon'),
+        leftTeamLogo: document.getElementById('left-team-logo'),
+        leftTeamName: document.getElementById('left-team-name'),
+        leftTeamScore: document.getElementById('left-team-score'),
+        leftSoulsDiff: document.getElementById('left-souls-diff'),
+        leftSoulsTotal: document.getElementById('left-souls-total'),
+        urnBox: document.getElementById('urn-box'),
+        urnLabel: document.getElementById('urn-label'),
+        matchTimer: document.getElementById('match-timer'),
+        matchStage: document.getElementById('match-stage'),
+        midbossBox: document.getElementById('midboss-box'),
+        midbossLabel: document.getElementById('midboss-label'),
+        rightSoulsDiff: document.getElementById('right-souls-diff'),
+        rightSoulsTotal: document.getElementById('right-souls-total'),
+        rightTeamScore: document.getElementById('right-team-score'),
+        rightTeamName: document.getElementById('right-team-name'),
+        rightTeamLogo: document.getElementById('right-team-logo'),
+        rightFactionIcon: document.getElementById('right-faction-icon')
+      };
+
+      let wsUrl = params.get('ws') || 'ws://127.0.0.1:31337';
+      let lastSnapshot = null;
+      let modState = null;
+      let lastTopbarVersion = -1;
+      const MOD_STATE_POLL_MS = 250;
+      const TOPBAR_CONFIG_POLL_MS = 400;
+      const MOD_STATE_MAX_AGE_MS = 5000;
+
+      function readStoredConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function buildInitialConfig() {
+        const stored = readStoredConfig();
+        const cfg = {
+          team1: 'NTMR',
+          team2: 'CAPS',
+          score1: '2',
+          score2: '2',
+          logo1: '../assets/team_ntmr.png',
+          logo2: '../assets/team_caps.png',
+          stage: 'Grande Final - MD5',
+          brandDead: 'Dead',
+          brandQueue: 'Queue',
+          subtitle: 'CHAMPIONS',
+          swap: false,
+          urn: '',
+          midboss: '',
+          ...stored
+        };
+
+        const strKeys = [
+          'team1', 'team2', 'score1', 'score2', 'logo1', 'logo2',
+          'stage', 'subtitle', 'urn', 'midboss'
+        ];
+        for (const key of strKeys) {
+          if (params.has(key)) cfg[key] = params.get(key) || '';
+        }
+        if (params.has('brand')) {
+          const full = (params.get('brand') || '').trim();
+          if (full) {
+            const half = Math.ceil(full.length / 2);
+            cfg.brandDead = full.slice(0, half);
+            cfg.brandQueue = full.slice(half);
+          }
+        }
+        if (params.has('swap')) {
+          const v = params.get('swap');
+          cfg.swap = v === '1' || v === 'true';
+        }
+        return cfg;
+      }
+
+      let config = buildInitialConfig();
+
+      function resolveLogoSrc(value) {
+        const v = String(value || '').trim();
+        if (!v) return '';
+        if (/^(https?:|data:|\/|\.\.?\/)/i.test(v)) return v;
+        if (/\.(png|svg|webp|jpe?g|gif)$/i.test(v)) {
+          return '../assets/team-logos/' + v;
+        }
+        return '../assets/team-logos/' + v + '.png';
+      }
+
+      function bindLogoFallback(img) {
+        img.addEventListener('error', () => {
+          img.classList.add('is-missing');
+        });
+        img.addEventListener('load', () => {
+          img.classList.remove('is-missing');
+        });
+      }
+      bindLogoFallback(els.leftTeamLogo);
+      bindLogoFallback(els.rightTeamLogo);
+
+      function applyLogo(img, src, alt) {
+        const resolved = resolveLogoSrc(src);
+        img.alt = alt || '';
+        if (!resolved) {
+          img.removeAttribute('src');
+          img.classList.add('is-missing');
+          return;
+        }
+        if (img.getAttribute('src') !== resolved) {
+          img.classList.remove('is-missing');
+          img.setAttribute('src', resolved);
+        }
+      }
+
+      function applyStaticConfig() {
+        els.brandDead.textContent = config.brandDead || '';
+        els.brandQueue.textContent = config.brandQueue || '';
+        els.brandSubtitle.textContent = config.subtitle || '';
+
+        els.leftTeamName.textContent = config.team1 || '';
+        els.rightTeamName.textContent = config.team2 || '';
+        els.leftTeamScore.textContent = String(config.score1 ?? '0');
+        els.rightTeamScore.textContent = String(config.score2 ?? '0');
+        els.matchStage.textContent = config.stage || '';
+
+        applyLogo(els.leftTeamLogo, config.logo1, config.team1);
+        applyLogo(els.rightTeamLogo, config.logo2, config.team2);
+
+        const leftTeamId = config.swap ? 3 : 2;
+        const rightTeamId = config.swap ? 2 : 3;
+        els.leftFactionIcon.src = FACTION_ICONS[leftTeamId];
+        els.rightFactionIcon.src = FACTION_ICONS[rightTeamId];
+      }
+
+      function formatClock(totalSeconds) {
+        const sec = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+        const hours = Math.floor(sec / 3600);
+        const mins = Math.floor((sec % 3600) / 60);
+        const rem = sec % 60;
+        if (hours > 0) {
+          return hours + ':' + String(mins).padStart(2, '0') + ':' + String(rem).padStart(2, '0');
+        }
+        return mins + ':' + String(rem).padStart(2, '0');
+      }
+
+      function formatSouls(amount) {
+        const val = Math.max(0, Math.round(Number(amount) || 0));
+        if (val >= 100000) {
+          return Math.round(val / 1000) + 'K';
+        }
+        if (val >= 1000) {
+          return (val / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+        }
+        return String(val);
+      }
+
+      function hasFreshModState() {
+        return !isMock && modState &&
+          typeof modState.age_ms === 'number' &&
+          modState.age_ms >= 0 &&
+          modState.age_ms <= MOD_STATE_MAX_AGE_MS;
+      }
+
+      function computeTeamSouls(data) {
+        if (hasFreshModState() &&
+            modState.souls_friendly !== null &&
+            modState.souls_enemy !== null) {
+          const friendly = Number(modState.souls_friendly);
+          const enemy = Number(modState.souls_enemy);
+          if (Number.isFinite(friendly) && Number.isFinite(enemy)) {
+            return {
+              2: friendly > 0 ? friendly : 0,
+              3: enemy > 0 ? enemy : 0
+            };
+          }
+        }
+
+        let amber = Number(data && data.amber_gold);
+        let sapphire = Number(data && data.sapphire_gold);
+        const hasTeamGold = Number.isFinite(amber) && Number.isFinite(sapphire) &&
+          (amber > 0 || sapphire > 0);
+
+        if (!hasTeamGold && data && Array.isArray(data.players)) {
+          amber = 0;
+          sapphire = 0;
+          for (const p of data.players) {
+            if (!p) continue;
+            const nw = Number(p.networth) || 0;
+            if (p.team === 2) amber += nw;
+            else if (p.team === 3) sapphire += nw;
+          }
+        }
+        return {
+          2: Number.isFinite(amber) && amber > 0 ? amber : 0,
+          3: Number.isFinite(sapphire) && sapphire > 0 ? sapphire : 0
+        };
+      }
+
+      function renderSouls(soulsByTeam) {
+        const leftTeamId = config.swap ? 3 : 2;
+        const rightTeamId = config.swap ? 2 : 3;
+        const leftVal = soulsByTeam[leftTeamId] || 0;
+        const rightVal = soulsByTeam[rightTeamId] || 0;
+
+        els.leftSoulsTotal.textContent = formatSouls(leftVal);
+        els.rightSoulsTotal.textContent = formatSouls(rightVal);
+
+        let leftDiff = '';
+        let rightDiff = '';
+        if (leftVal > rightVal && rightVal > 0) {
+          const pct = ((leftVal - rightVal) / rightVal) * 100;
+          if (pct >= 0.1) leftDiff = '+' + pct.toFixed(1) + '%';
+        } else if (rightVal > leftVal && leftVal > 0) {
+          const pct = ((rightVal - leftVal) / leftVal) * 100;
+          if (pct >= 0.1) rightDiff = '+' + pct.toFixed(1) + '%';
+        }
+
+        els.leftSoulsDiff.textContent = leftDiff;
+        els.rightSoulsDiff.textContent = rightDiff;
+      }
+
+      function estimateRiftFallback(matchTime) {
+        const sec = Math.max(0, Math.floor(Number(matchTime) || 0));
+        let acc = RIFT_INITIAL_DELAY_SEC;
+        while (sec > acc + RIFT_SPAWN_JITTER_SEC) {
+          acc += RIFT_RESPAWN_INTERVAL_SEC;
+        }
+        const earliest = Math.max(0, acc - RIFT_SPAWN_JITTER_SEC - sec);
+        const latest = Math.max(0, acc + RIFT_SPAWN_JITTER_SEC - sec);
+        return formatClock(earliest) + '-' + formatClock(latest);
+      }
+
+      function renderObjectives(data, matchTime) {
+        // Objetivo Esquerdo: estimativa/aviso do Rift (KOTH)
+        els.urnBox.classList.remove('is-warning', 'is-active');
+        const riftObj = data && data.objectives && data.objectives.rift;
+        if (config.urn) {
+          els.urnLabel.textContent = config.urn;
+        } else if (riftObj && riftObj.text) {
+          els.urnLabel.textContent = riftObj.text;
+          if (riftObj.mode === 'warning') {
+            els.urnBox.classList.add('is-warning');
+          } else if (riftObj.mode === 'active') {
+            els.urnBox.classList.add('is-active');
+          }
+        } else {
+          els.urnLabel.textContent = estimateRiftFallback(matchTime);
+        }
+
+        // Objetivo Direito: tempo de respawn do Mid Boss
+        els.midbossBox.classList.remove('is-live', 'is-rejuv');
+        const midObj = data && data.objectives && data.objectives.midboss;
+        const players = data && Array.isArray(data.players) ? data.players : [];
+        const hasRejuv = players.some((p) => p && p.has_rejuvenator === true);
+
+        if (config.midboss) {
+          els.midbossLabel.textContent = config.midboss;
+        } else if (midObj && midObj.text) {
+          els.midbossLabel.textContent = midObj.text;
+          if (midObj.state === 'live') {
+            els.midbossBox.classList.add('is-live');
+          }
+          if (midObj.has_rejuv || hasRejuv) {
+            els.midbossBox.classList.add('is-rejuv');
+          }
+        } else if (hasRejuv) {
+          els.midbossLabel.textContent = 'Rejuv';
+          els.midbossBox.classList.add('is-rejuv');
+        } else if (matchTime > 0 && matchTime < OBJECTIVE_FIRST_SPAWN_SEC) {
+          els.midbossLabel.textContent = formatClock(OBJECTIVE_FIRST_SPAWN_SEC - matchTime);
+        } else if (matchTime >= OBJECTIVE_FIRST_SPAWN_SEC) {
+          els.midbossLabel.textContent = 'Live';
+          els.midbossBox.classList.add('is-live');
+        } else {
+          els.midbossLabel.textContent = '10:00';
+        }
+      }
+
+      function render(data) {
+        lastSnapshot = data || null;
+        const freshMod = hasFreshModState();
+        if (!data && !freshMod) {
+          els.matchTimer.textContent = '0:00';
+          renderSouls({ 2: 0, 3: 0 });
+          renderObjectives(null, 0);
+          return;
+        }
+
+        const modClock = freshMod && modState.clock !== null
+          ? Number(modState.clock)
+          : NaN;
+        const rawMatch = Number(data && data.match_time);
+        const rawGame = Number(data && data.game_time);
+        const matchTime = Number.isFinite(modClock) && modClock >= 0
+          ? modClock
+          : (Number.isFinite(rawMatch) && rawMatch > 0
+            ? rawMatch
+            : (Number.isFinite(rawGame) && rawGame > 0 && data && data.state >= 7 ? rawGame : 0));
+
+        els.matchTimer.textContent = formatClock(matchTime);
+        renderSouls(computeTeamSouls(data));
+        renderObjectives(data, matchTime);
+      }
+
+      const pageToken = (typeof URLSearchParams === 'function' && location.search)
+        ? (new URLSearchParams(location.search).get('token') || '')
+        : '';
+      const withToken = (url) => {
+        if (!pageToken) return url;
+        return url + (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(pageToken);
+      };
+
+      function resolveModStateUrl() {
+        if (/^https?:$/.test(location.protocol) && location.host) {
+          const isLocalHost = location.hostname === '127.0.0.1' ||
+            location.hostname === 'localhost' || location.hostname === '[::1]';
+          if (!isLocalHost || wsUrl.includes('/gsi-ws')) {
+            return withToken('/api/mod_state');
+          }
+        }
+        try {
+          const u = new URL(wsUrl);
+          u.protocol = u.protocol === 'wss:' ? 'https:' : 'http:';
+          u.pathname = '/mod_state';
+          u.search = '';
+          return u.toString();
+        } catch (err) {
+          return 'http://127.0.0.1:31337/mod_state';
+        }
+      }
+
+      async function pollModState() {
+        try {
+          const response = await fetch(resolveModStateUrl(), { cache: 'no-store' });
+          if (!response.ok) return;
+          const next = await response.json();
+          if (!next || typeof next !== 'object') return;
+          modState = next;
+          render(lastSnapshot);
+        } catch (err) {
+          // Mantem fallback pelo GAME_STATE via WebSocket.
+        }
+      }
+
+      async function resolveGsiUrl() {
+        if (params.has('ws') || !/^https?:$/.test(location.protocol)) return;
+        try {
+          const response = await fetch(withToken('/api/status'), { cache: 'no-store' });
+          const status = await response.json();
+          if (status && status.gsi_url) wsUrl = status.gsi_url;
+        } catch (err) {
+          // Mantem a ultima URL conhecida; o retry tenta novamente.
+        }
+      }
+
+      async function connect() {
+        await resolveGsiUrl();
+        let socket;
+        try {
+          socket = new WebSocket(wsUrl);
+        } catch (err) {
+          setTimeout(connect, RECONNECT_MS);
+          return;
+        }
+
+        socket.onmessage = (event) => {
+          let data;
+          try {
+            data = JSON.parse(event.data);
+          } catch (err) {
+            return;
+          }
+          if (data && data.type && data.type !== 'GAME_STATE') return;
+          render(data);
+        };
+
+        socket.onclose = () => {
+          render(null);
+          setTimeout(connect, RECONNECT_MS);
+        };
+
+        socket.onerror = () => socket.close();
+      }
+
+      function startMock() {
+        let t = 2111; // 35:11
+        let amber = 300000;
+        let sapphire = 251000;
+        let midbossRemaining = 342; // 5:42
+        const tick = () => {
+          const riftWindowText = estimateRiftFallback(t);
+          const midbossText = midbossRemaining > 0 ? formatClock(midbossRemaining) : 'Live';
+          render({
+            type: 'GAME_STATE',
+            state: 7,
+            match_time: t,
+            game_time: t,
+            amber_gold: amber,
+            sapphire_gold: sapphire,
+            objectives: {
+              rift: {
+                mode: 'idle',
+                text: riftWindowText,
+                source: 'estimated'
+              },
+              midboss: {
+                state: midbossRemaining > 0 ? 'cooldown' : 'live',
+                remaining_sec: midbossRemaining,
+                has_rejuv: midbossRemaining > 180,
+                text: midbossText,
+                source: 'memory'
+              }
+            },
+            players: []
+          });
+          t += 1;
+          if (midbossRemaining > 0) midbossRemaining -= 1;
+          amber += 180;
+          sapphire += 140;
+        };
+        tick();
+        setInterval(tick, 1000);
+      }
+
+      const channel = typeof BroadcastChannel === 'function'
+        ? new BroadcastChannel(CHANNEL_NAME)
+        : null;
+
+      function updateConfig(partial, broadcast = true) {
+        if (!partial || typeof partial !== 'object') return;
+        config = { ...config, ...partial };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+        } catch (err) { }
+        applyStaticConfig();
+        render(lastSnapshot);
+        if (broadcast && channel) {
+          channel.postMessage(config);
+        }
+      }
+
+      if (channel) {
+        channel.onmessage = (ev) => {
+          if (ev && ev.data && typeof ev.data === 'object') {
+            config = { ...config, ...ev.data };
+            applyStaticConfig();
+            render(lastSnapshot);
+          }
+        };
+      }
+
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === STORAGE_KEY && ev.newValue) {
+          try {
+            const parsed = JSON.parse(ev.newValue);
+            if (parsed && typeof parsed === 'object') {
+              config = { ...config, ...parsed };
+              applyStaticConfig();
+              render(lastSnapshot);
+            }
+          } catch (err) { }
+        }
+      });
+
+      window.TopbarHUD = {
+        setConfig: (partial) => updateConfig(partial, true),
+        getConfig: () => ({ ...config }),
+        render
+      };
+
+      applyStaticConfig();
+      function applyTopbarPayload(payload) {
+        if (!payload || typeof payload.version !== 'number') return;
+        if (payload.version <= 0 || payload.version === lastTopbarVersion) return;
+        lastTopbarVersion = payload.version;
+        if (!payload.config || typeof payload.config !== 'object') return;
+
+        const next = { ...config, ...payload.config };
+        const urlOverrides = [
+          'team1', 'team2', 'score1', 'score2', 'logo1', 'logo2',
+          'stage', 'subtitle', 'urn', 'midboss'
+        ];
+        for (const key of urlOverrides) {
+          if (params.has(key)) next[key] = params.get(key) || '';
+        }
+        if (params.has('swap')) {
+          const v = params.get('swap');
+          next.swap = v === '1' || v === 'true';
+        }
+        config = next;
+        applyStaticConfig();
+        render(lastSnapshot);
+      }
+
+      async function pollTopbarConfig() {
+        if (!/^https?:$/.test(location.protocol)) return;
+        try {
+          const response = await fetch(withToken('/api/topbar'), { cache: 'no-store' });
+          if (!response.ok) return;
+          applyTopbarPayload(await response.json());
+        } catch (err) {
+          // Servidor sem /api/topbar ou indisponivel: ignora.
+        }
+      }
+
+      let ctrlWs = null;
+      function connectTopbarCtrlWs() {
+        if (!/^https?:$/.test(location.protocol) || !location.host) return;
+        const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+        try {
+          ctrlWs = new WebSocket(withToken(proto + location.host + '/ws'));
+        } catch (err) {
+          setTimeout(connectTopbarCtrlWs, 2000);
+          return;
+        }
+        ctrlWs.onmessage = (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            if (msg && msg.type === 'topbar' && msg.data) {
+              applyTopbarPayload(msg.data);
+            }
+          } catch (err) { }
+        };
+        ctrlWs.onclose = () => {
+          ctrlWs = null;
+          setTimeout(connectTopbarCtrlWs, 2000);
+        };
+        ctrlWs.onerror = () => {
+          try { ctrlWs.close(); } catch (e) { }
+        };
+      }
+
+      if (isMock) {
+        startMock();
+      } else {
+        render(null);
+        connect();
+        pollModState();
+        setInterval(pollModState, MOD_STATE_POLL_MS);
+        pollTopbarConfig();
+        connectTopbarCtrlWs();
+        setInterval(() => {
+          if (!ctrlWs || ctrlWs.readyState !== 1) pollTopbarConfig();
+        }, 5000);
+      }
+    })();
+  </script>
+
+</body>
+
+</html>

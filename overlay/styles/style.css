@@ -1,0 +1,481 @@
+@font-face {
+    font-family: 'Valve Occult';
+    /* The name you will use to refer to this font */
+    src: url('../assets/ValveOccult-SemiBold.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap');
+
+* {
+    /* border: 1px solid black; */
+}
+
+
+.full-brightness {
+    filter: brightness(0) invert(1);
+}
+
+#match-timer {
+    width: 250px;
+    /* border: 1px solid black; */
+    font-family: 'Valve Occult';
+    color: white;
+    font-size: 15px;
+    display: flex;
+    /* margin-top: 80px; */
+}
+
+#left-timer {
+    width: 80px;
+    height: 20px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    /* border: 1px solid blue; */
+    text-align: center;
+    border-radius: 40% 0% 0% 0%;
+    background-color: #CD7A08;
+    color: black;
+}
+
+#mid-timer {
+    width: 80px;
+    height: 20px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    /* border: 1px solid blue; */
+    text-align: center;
+    margin: 0px 5px 0px 5px;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+#right-timer {
+    width: 80px;
+    height: 20px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    /* border: 1px solid blue; */
+    text-align: center;
+    border-radius: 0% 40% 0% 0%;
+    background-color: rgb(86, 113, 177);
+}
+
+#souls-counter {
+    height: 30px;
+    width: 250px;
+    /* border: 1px solid black; */
+    font-family: 'Valve Occult';
+    display: flex;
+    text-align: center;
+    margin-top: 5px;
+}
+
+#souls-counter-left {
+    background-color: #CD7A08;
+    width: 120px;
+    margin-right: 5px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%);
+}
+
+#souls-counter-right {
+    background-color: rgb(86, 113, 177);
+    width: 120px;
+    margin-left: 5px;
+    color: white;
+    clip-path: polygon(0 0, 100% 0, 110px 100%, 0 100%);
+}
+
+#hidden-king-icon {
+    display: flex;
+    position: relative;
+    top: -16px;
+    right: -100px;
+    width: fit-content;
+}
+
+#archmother-icon {
+    display: flex;
+    position: relative;
+    top: -16px;
+    right: -5px;
+    width: fit-content;
+}
+
+#hidden-king-souls {
+    display: flex;
+    position: relative;
+    top: 5px;
+    right: -50px;
+}
+
+#archmother-souls {
+    display: flex;
+    position: relative;
+    top: 5px;
+    right: -50px;
+}
+
+/* INFORMAÇÕES DOS PLAYERS */
+
+#left-side {
+    position: fixed;
+    bottom: 5px;
+    margin-left: 5px;
+}
+
+#right-side {
+    position: fixed;
+    bottom: 5px;
+    right: 5px;
+    margin-right: 5px;
+}
+
+.player-card {
+    height: 94px;
+    width: 264px;
+    font-family: 'Valve Occult';
+    color: white;
+    font-size: 14.5px;
+    margin-top: 15px;
+    position: relative;
+    z-index: 0;
+    margin-left: 4px;
+    border-radius: 4px;
+    transition: opacity 260ms ease, filter 260ms ease;
+}
+
+.player-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 29px;
+    border-radius: 4px 4px 0 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.midboss-complete {
+    border: 1px solid #f2cd0c;
+}
+
+#health-bar {
+    height: 29px;
+    position: relative;
+    z-index: 1;
+    border-radius: 4px 0 0 0;
+}
+
+#left-side .player-card {
+    background-color: rgba(212, 133, 11, 0.15);
+}
+
+#left-side .player-card::before {
+    background-color: rgba(212, 133, 11, 0.15);
+}
+
+#left-side #health-bar {
+    background-color: rgba(212, 133, 11, 0.8);
+}
+
+#right-side .player-card {
+    background-color: rgba(76, 117, 199, 0.15);
+}
+
+#right-side .player-card::before {
+    background-color: rgba(76, 117, 199, 0.15);
+}
+
+#right-side #health-bar {
+    background-color: rgba(76, 117, 199, 0.8);
+}
+
+
+#left-side .health-bar1 {
+    width: 100px;
+}
+
+#left-side .health-bar2 {
+    width: 50px;
+}
+
+#left-side .health-bar3 {
+    width: 210px;
+}
+
+#left-side .health-bar4 {
+    width: 180px;
+}
+
+#left-side .health-bar5 {
+    width: 200px;
+}
+
+#left-side .health-bar6 {
+    width: 232px;
+}
+
+#right-side .health-bar1 {
+    width: 12px;
+}
+
+#right-side .health-bar2 {
+    width: 50px;
+}
+
+#right-side .health-bar3 {
+    width: 210px;
+}
+
+#right-side .health-bar4 {
+    width: 180px;
+}
+
+#right-side .health-bar5 {
+    width: 200px;
+}
+
+#right-side .health-bar6 {
+    width: -232px;
+}
+
+#player-info {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 29px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    z-index: 2;
+}
+
+.player-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#right-side .player-name {
+    text-align: right;
+}
+
+.player-kda {
+    min-width: 44px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.player-souls {
+    min-width: 40px;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.hero-portrait {
+    height: 20px;
+    width: 20px;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+#ult-indicator {
+    height: 34px;
+    width: 34px;
+    background-color: rgba(0, 0, 0, 0.91);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    position: absolute;
+    top: 42px;
+    right: 20px;
+    z-index: 2;
+}
+
+.ult-icon {
+    height: 100%;
+    width: 100%;
+    padding: 6.5px;
+    box-sizing: border-box;
+    object-fit: contain;
+    filter: brightness(20%);
+}
+
+/* Ult pronta: o icone sai do escuro junto com o brilho do anel. */
+#ult-indicator.ready .ult-icon {
+    filter: none;
+}
+
+#ult-cooldown {
+    position: absolute;
+    z-index: 1;
+}
+
+#items {
+    position: relative;
+    width: fit-content;
+    display: flex;
+    gap: 2.5px;
+    z-index: 2;
+    top: 8px;
+    left: 12px;
+    margin-bottom: 2.5px;
+}
+
+.item-slot {
+    width: 23px;
+    height: 23px;
+    background-color: rgba(0, 0, 0, 0.25);
+    border: none;
+    padding: 2px;
+    border-radius: 2px;
+}
+
+.item-slot img {
+    height: 100%;
+    width: 100%;
+}
+
+/* Buffs de powerup (bridge): o container e filho do #ult-indicator, entao
+   acompanha o badge de ult sozinho e fica nas pontas diagonais dele. */
+#powerup-indicator {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.powerup-pill {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Pontas diagonais do circulo da ult: superior/inferior, esquerda/direita.
+   O deslocamento parte do centro do badge (50%) e usa o raio do circulo
+   somado ao raio da pilula (~20px) mais 2px de folga, entao a pilula fica
+   por fora da borda (e do brilho de ult pronta) sem cobrir o icone. */
+.powerup-pill.p0 {
+    left: calc(50% - 21px);
+    top: calc(50% - 21px);
+    transform: translate(-50%, -50%);
+}
+
+.powerup-pill.p1 {
+    left: calc(50% - 21px);
+    top: calc(50% + 21px);
+    transform: translate(-50%, -50%);
+}
+
+.powerup-pill.p2 {
+    left: calc(50% + 21px);
+    top: calc(50% - 21px);
+    transform: translate(-50%, -50%);
+}
+
+.powerup-pill.p3 {
+    left: calc(50% + 21px);
+    top: calc(50% + 21px);
+    transform: translate(-50%, -50%);
+}
+
+/* Icone do powerup: ocupa a pilula inteira (17px com a borda). Cada SVG
+   ja tem margem propria, entao o desenho fica com uma folga ate o anel.
+   Antes existia um #powerup-indicator img com 15px que, por ter ID, vencia
+   esta regra e mantinha o icone pequeno. */
+.powerup-pill img {
+    width: 17px;
+    height: 17px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Pizza: escurece o circulo conforme o buff expira. Quando remaining
+   chega a 0 o circulo fica totalmente coberto (o icone some com ele). */
+.powerup-pill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 2;
+    background: conic-gradient(from -90deg,
+            rgba(0, 0, 0, 0.8) 0deg,
+            rgba(0, 0, 0, 0.8) var(--pizza-deg, 0deg),
+            transparent var(--pizza-deg, 0deg));
+    opacity: var(--pizza-opacity, 0);
+    transition: background 0.1s linear, opacity 0.15s ease;
+}
+
+.powerup-pill.expiring {
+    --pizza-opacity: 1;
+}
+
+/* Quando sobra pouco tempo, o icone fica mais fraco antes de sumir. */
+.powerup-pill.fading {
+    opacity: 0.45;
+    transition: opacity 0.2s ease;
+}
+
+#left-side #rejuvenator-indicator {
+    display: flex;
+    position: absolute;
+    top: -19px;
+    left: 245px;
+    z-index: 3;
+    width: fit-content
+}
+
+#right-side #rejuvenator-indicator {
+    display: flex;
+    position: absolute;
+    top: -19px;
+    left: -15px;
+    z-index: 3;
+    width: fit-content;
+}
+
+#rejuvenator-indicator img {
+    filter: brightness(0) saturate(100%) invert(76%) sepia(99%) saturate(1663%) hue-rotate(358deg) brightness(99%) contrast(92%);
+    height: 38px;
+    width: 38px;
+}
+
+#left-side #rejuvenator-indicator img {
+    transform: rotate(-20deg);
+}
+
+#right-side #rejuvenator-indicator img {
+    transform: rotate(20deg);
+}
+
+/*
+
+    Slot de item: 27.3px x 27.3px
+    Indicador de Ult: 38px
+
+
+    PARA O INDICADOR DA ULT
+    VVVVVVVVVVVVVVVVVVVV
+
+    padding: 9.5px;
+    background-color: black;
+    border-radius: 50%;
+
+
+
+*/

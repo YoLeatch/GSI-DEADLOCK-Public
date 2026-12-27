@@ -1,0 +1,2548 @@
+[
+  {
+    "id": 1,
+    "internal_name": "hero_inferno",
+    "name": "Infernus",
+    "slug": "inferno",
+    "card_icon": "inferno_card_psd.png",
+    "sm_icon": "inferno_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_incendiary_projectile",
+        "token": "491391007",
+        "name": "Napalm",
+        "icon": "inferno_molotov_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_flame_dash",
+        "token": "3516947824",
+        "name": "Flame Dash",
+        "icon": "inferno_dash_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_afterburn",
+        "token": "1593133799",
+        "name": "Afterburn",
+        "icon": "inferno_deflect_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_fire_bomb",
+        "token": "1142270357",
+        "name": "Concussive Combustion",
+        "icon": "inferno_bomb_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "internal_name": "hero_gigawatt",
+    "name": "Seven",
+    "slug": "gigawatt",
+    "card_icon": "gigawatt_card_psd.png",
+    "sm_icon": "gigawatt_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "citadel_ability_lightning_ball",
+        "token": "1065103387",
+        "name": "Lightning Ball",
+        "icon": "giga_ball_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "citadel_ability_static_charge",
+        "token": "1074714947",
+        "name": "Static Charge",
+        "icon": "giga_static_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_power_surge",
+        "token": "539192269",
+        "name": "Power Surge",
+        "icon": "giga_chain_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "citadel_ability_storm_cloud",
+        "token": "2061574352",
+        "name": "Storm Cloud",
+        "icon": "giga_storm_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "internal_name": "hero_hornet",
+    "name": "Vindicta",
+    "slug": "hornet",
+    "card_icon": "hornet_card_psd.png",
+    "sm_icon": "hornet_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "citadel_ability_hornet_chain",
+        "token": "537527508",
+        "name": "Stake",
+        "icon": "hornet/vindicta_stake_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "citadel_ability_hornet_leap",
+        "token": "1796564033",
+        "name": "Flight",
+        "icon": "hornet/vindicta_flight_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "citadel_ability_hornet_sting",
+        "token": "2048438176",
+        "name": "Crow Familiar",
+        "icon": "hornet/hornet_crow_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "citadel_ability_hornet_snipe",
+        "token": "775377419",
+        "name": "Assassinate",
+        "icon": "hornet/hornet_assassinate_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "internal_name": "hero_ghost",
+    "name": "Lady Geist",
+    "slug": "spectre",
+    "card_icon": "spectre_card_psd.png",
+    "sm_icon": "spectre_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_blood_bomb",
+        "token": "715325746",
+        "name": "Essence Bomb",
+        "icon": "spectre/blood_bomb_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_life_drain",
+        "token": "218284420",
+        "name": "Life Drain",
+        "icon": "spectre/life_drain_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_blood_shards",
+        "token": "3230530872",
+        "name": "Malice",
+        "icon": "spectre/geist_dagger_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_health_swap",
+        "token": "1307289689",
+        "name": "Soul Exchange",
+        "icon": "spectre/blood_exchange_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "internal_name": "hero_atlas",
+    "name": "Abrams",
+    "slug": "bull",
+    "card_icon": "bull_card_psd.png",
+    "sm_icon": "bull_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "citadel_ability_bull_heal",
+        "token": "4072270083",
+        "name": "Siphon Life",
+        "icon": "bull_drain_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "citadel_ability_bull_charge",
+        "token": "2824119765",
+        "name": "Shoulder Charge",
+        "icon": "bull_charge_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "citadel_ability_passive_beefy",
+        "token": "715762406",
+        "name": "Infernal Resilience",
+        "icon": "bull_beef_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "citadel_ability_bull_leap",
+        "token": "509856396",
+        "name": "Seismic Impact",
+        "icon": "bull_jump_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "internal_name": "hero_wraith",
+    "name": "Wraith",
+    "slug": "wraith",
+    "card_icon": "wraith_card_psd.png",
+    "sm_icon": "wraith_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "citadel_ability_card_toss",
+        "token": "1999680326",
+        "name": "Card Trick",
+        "icon": "wraith_card_trick_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "citadel_ability_projectmind",
+        "token": "4147641675",
+        "name": "Project Mind",
+        "icon": "wraith_teleport_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "citadel_ability_wraith_rapidfire",
+        "token": "1842576017",
+        "name": "Full Auto",
+        "icon": "wraith_aura_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "citadel_ability_psychic_lift",
+        "token": "2981692841",
+        "name": "Telekinesis",
+        "icon": "wraith_lift_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "internal_name": "hero_forge",
+    "name": "McGinnis",
+    "slug": "engineer",
+    "card_icon": "engineer_card_psd.png",
+    "sm_icon": "engineer_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "citadel_ability_shieldedsentry",
+        "token": "3133377790",
+        "name": "Mini Turret",
+        "icon": "engineer_turret_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "citadel_ability_mobile_resupply",
+        "token": "2142734020",
+        "name": "Medicinal Specter",
+        "icon": "engineer_resupply_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "citadel_ability_fissure_wall",
+        "token": "1725685134",
+        "name": "Spectral Wall",
+        "icon": "engineer_fissure_2_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "citadel_ability_rocket_barrage",
+        "token": "3503044146",
+        "name": "Heavy Barrage",
+        "icon": "engineer_rockets_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "internal_name": "hero_chrono",
+    "name": "Paradox",
+    "slug": "chrono",
+    "card_icon": "chrono_card_psd.png",
+    "sm_icon": "chrono_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "citadel_ability_chrono_pulse_grenade",
+        "token": "58655583",
+        "name": "Pulse Grenade",
+        "icon": "chrono/chrono_time_bomb_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "citadel_ability_chrono_time_wall",
+        "token": "1366719170",
+        "name": "Time Wall",
+        "icon": "chrono/chrono_time_wall_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "citadel_ability_chrono_kinetic_carbine",
+        "token": "1128670012",
+        "name": "Kinetic Carbine",
+        "icon": "duo/duo_attack_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "citadel_ability_chrono_swap",
+        "token": "2917891787",
+        "name": "Paradoxical Swap",
+        "icon": "chrono/chrono_swap_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "internal_name": "hero_dynamo",
+    "name": "Dynamo",
+    "slug": "sumo",
+    "card_icon": "sumo_card_psd.png",
+    "sm_icon": "sumo_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "citadel_ability_stomp",
+        "token": "3760705623",
+        "name": "Kinetic Pulse",
+        "icon": "sumo/sumo_stomp_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "citadel_ability_void_sphere",
+        "token": "2031714424",
+        "name": "Quantum Entanglement",
+        "icon": "sumo/sumo_quantum_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "citadel_ability_nikuman",
+        "token": "492030745",
+        "name": "Rejuvenating Aurora",
+        "icon": "sumo/sumo_pork_bun_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "citadel_ability_self_vacuum",
+        "token": "249410288",
+        "name": "Singularity",
+        "icon": "sumo/sumo_vacuum_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "internal_name": "hero_kelvin",
+    "name": "Kelvin",
+    "slug": "kelvin",
+    "card_icon": "kelvin_card_psd.png",
+    "sm_icon": "kelvin_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_ice_grenade",
+        "token": "18921423",
+        "name": "Frost Grenade",
+        "icon": "kelvin/freezing_grenade_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_icepath",
+        "token": "1963397252",
+        "name": "Ice Path",
+        "icon": "kelvin/ice_path_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_icebeam",
+        "token": "2351041382",
+        "name": "Arctic Beam",
+        "icon": "kelvin/ice_beam_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_ice_dome",
+        "token": "3826390464",
+        "name": "Frozen Shelter",
+        "icon": "kelvin/frozen_shelter_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "internal_name": "hero_haze",
+    "name": "Haze",
+    "slug": "haze",
+    "card_icon": "haze_card_psd.png",
+    "sm_icon": "haze_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_sleep_dagger",
+        "token": "2948410412",
+        "name": "Sleep Dagger",
+        "icon": "haze/haze_sleep_dagger_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_smoke_bomb",
+        "token": "2414191464",
+        "name": "Smoke Bomb",
+        "icon": "haze/haze_smoke_bomb_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_stacking_damage",
+        "token": "1080948381",
+        "name": "Fixation",
+        "icon": "haze/haze_fixation_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_bullet_flurry",
+        "token": "731943444",
+        "name": "Bullet Dance",
+        "icon": "haze/haze_bullet_flurry_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "internal_name": "hero_astro",
+    "name": "Holliday",
+    "slug": "astro",
+    "card_icon": "astro_card_psd.png",
+    "sm_icon": "astro_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_explosive_barrel",
+        "token": "1235098866",
+        "name": "Powder Keg",
+        "icon": "astro/holliday_powder_keg_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_bounce_pad",
+        "token": "2240607294",
+        "name": "Bounce Pad",
+        "icon": "astro/holliday_bounce_pad_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_crackshot",
+        "token": "4179229681",
+        "name": "Crackshot",
+        "icon": "astro/holliday_crackshot_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_gravity_lasso",
+        "token": "3190606822",
+        "name": "Spirit Lasso",
+        "icon": "astro/holliday_spirit_lasso_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "internal_name": "hero_bebop",
+    "name": "Bebop",
+    "slug": "bebop",
+    "card_icon": "bebop_card_psd.png",
+    "sm_icon": "bebop_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "citadel_ability_uppercut",
+        "token": "3089858203",
+        "name": "Exploding Uppercut",
+        "icon": "bebop/bebop_uppercut_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "citadel_ability_sticky_bomb",
+        "token": "2521902222",
+        "name": "Sticky Bomb",
+        "icon": "bebop/bebop_sticky_bomb_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "citadel_ability_hook",
+        "token": "1928108461",
+        "name": "Grapple Arm",
+        "icon": "bebop/bebop_hook_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "citadel_ability_bebop_laser_beam",
+        "token": "3832675871",
+        "name": "Hyper Beam",
+        "icon": "bebop/bebop_hyper_beam_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "internal_name": "hero_nano",
+    "name": "Calico",
+    "slug": "nano",
+    "card_icon": "nano_card_psd.png",
+    "sm_icon": "nano_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_nano_clustergrenade",
+        "token": "4131517918",
+        "name": "Gloom Bombs",
+        "icon": "nano/nano_clustergrenade_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_nano_dash",
+        "token": "1426567660",
+        "name": "Leaping Slash",
+        "icon": "nano/nano_dash_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_nano_catform",
+        "token": "1009029159",
+        "name": "Ava",
+        "icon": "nano/nano_catform_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_nano_shadow_pulse",
+        "token": "2054144742",
+        "name": "Return to Shadows",
+        "icon": "nano/nano_shadow_pulse_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "internal_name": "hero_orion",
+    "name": "Grey Talon",
+    "slug": "archer",
+    "card_icon": "archer_card_psd.png",
+    "sm_icon": "archer_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_charged_shot",
+        "token": "548943648",
+        "name": "Charged Shot",
+        "icon": "archer/archer_charged_shot_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_power_jump",
+        "token": "3452399392",
+        "name": "Rain of Arrows",
+        "icon": "archer/archer_power_jump_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_immobilize_trap",
+        "token": "512733154",
+        "name": "Spirit Snare",
+        "icon": "archer/imobolize_trap_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_guided_arrow",
+        "token": "3242902780",
+        "name": "Guided Owl",
+        "icon": "archer/archer_guided_arrow_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "internal_name": "hero_krill",
+    "name": "Mo & Krill",
+    "slug": "digger",
+    "card_icon": "digger_card_psd.png",
+    "sm_icon": "digger_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_intimidate",
+        "token": "1454278799",
+        "name": "Scorn",
+        "icon": "grappler/grappler_regen_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_burrow",
+        "token": "2406758797",
+        "name": "Burrow",
+        "icon": "grappler/grappler_spin_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_throw_sand",
+        "token": "1914797280",
+        "name": "Sand Blast",
+        "icon": "grappler/grappler_throw_sand_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_ult_combo",
+        "token": "1917840730",
+        "name": "Combo",
+        "icon": "grappler/grappler_combo_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "internal_name": "hero_shiv",
+    "name": "Shiv",
+    "slug": "shiv",
+    "card_icon": "shiv_card_psd.png",
+    "sm_icon": "shiv_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "citadel_ability_shiv_dagger",
+        "token": "2460791803",
+        "name": "Serrated Knives",
+        "icon": "shiv/shiv_toss_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "citadel_ability_shiv_dash",
+        "token": "1458044103",
+        "name": "Slice and Dice",
+        "icon": "shiv/shiv_flash_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "citadel_ability_shiv_defer_damage",
+        "token": "1537272748",
+        "name": "Bloodletting",
+        "icon": "shiv/shiv_bloodletting_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "citadel_ability_shiv_killing_blow",
+        "token": "1835738020",
+        "name": "Killing Blow",
+        "icon": "shiv/shiv_killing_blow_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "internal_name": "hero_tengu",
+    "name": "Ivy",
+    "slug": "tengu",
+    "card_icon": "tengu_card_psd.png",
+    "sm_icon": "tengu_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "citadel_ability_tengu_urn",
+        "token": "4111222521",
+        "name": "Entangling Thorns",
+        "icon": "tengu/tengu_storm_flask_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "citadel_ability_tangotether",
+        "token": "1531378655",
+        "name": "Kudzu Connection",
+        "icon": "tengu/tengu_tether_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "citadel_ability_tengu_stone_form",
+        "token": "3642273386",
+        "name": "Stone Form",
+        "icon": "tengu/tengu_stone_form_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "citadel_ability_tengu_airlift",
+        "token": "1247583368",
+        "name": "Air Drop",
+        "icon": "tengu/tengu_lightning_crash_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "internal_name": "hero_kali",
+    "name": "Kali",
+    "slug": "kali",
+    "card_icon": "kali_card_psd.png",
+    "sm_icon": "kali_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "citadel_ability_kali_spinning_blade",
+        "token": "4260284622",
+        "name": "",
+        "icon": "kali/kali_oscilloblade_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "citadel_ability_kali_disruptive_charge",
+        "token": "3219375905",
+        "name": "",
+        "icon": "kali/kali_speed_burst_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_kali_dust_storm",
+        "token": "21628267",
+        "name": "",
+        "icon": "kali/kali_whirling_blade_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_kali_trappers_bolo",
+        "token": "488392205",
+        "name": "",
+        "icon": "bebop/bebop_sticky_bomb_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "internal_name": "hero_warden",
+    "name": "Warden",
+    "slug": "warden",
+    "card_icon": "warden_card_psd.png",
+    "sm_icon": "warden_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_warden_crowd_control",
+        "token": "2656490109",
+        "name": "Alchemical Flask",
+        "icon": "warden/warden_crowd_control_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_warden_high_alert",
+        "token": "2751689917",
+        "name": "Willpower",
+        "icon": "warden/warden_high_alert_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_warden_lock_down",
+        "token": "1656913918",
+        "name": "Binding Word",
+        "icon": "warden/warden_lock_down_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_warden_riot_protocol",
+        "token": "2702908623",
+        "name": "Last Stand",
+        "icon": "warden/warden_riot_protocol_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "internal_name": "hero_yamato",
+    "name": "Yamato",
+    "slug": "yamato",
+    "card_icon": "yamato_card_psd.png",
+    "sm_icon": "yamato_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "citadel_ability_power_slash",
+        "token": "3255651252",
+        "name": "Power Slash",
+        "icon": "yamato/yamato_power_slash_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "citadel_ability_flying_strike",
+        "token": "2566573207",
+        "name": "Flying Slash",
+        "icon": "yamato/yamato_flying_strike_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "citadel_ability_healing_slash",
+        "token": "2366960452",
+        "name": "Crimson Slash",
+        "icon": "yamato/yamato_crimson_slash_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "citadel_ability_infinity_slash",
+        "token": "3319782965",
+        "name": "Shadow Transformation",
+        "icon": "yamato/yamato_blinding_steel_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "internal_name": "hero_lash",
+    "name": "Lash",
+    "slug": "lash",
+    "card_icon": "lash_card_psd.png",
+    "sm_icon": "lash_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "citadel_ability_lash_down_strike",
+        "token": "3561817145",
+        "name": "Ground Strike",
+        "icon": "lash/lash_death_slam_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "citadel_ability_lash",
+        "token": "2670099061",
+        "name": "Grapple",
+        "icon": "lash/lash_lash_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_lash_flog",
+        "token": "519124136",
+        "name": "Flog",
+        "icon": "lash/lash_flog_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "citadel_ability_lash_ultimate",
+        "token": "397010810",
+        "name": "Death Slam",
+        "icon": "lash/lash_counter_lash_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "internal_name": "hero_viscous",
+    "name": "Viscous",
+    "slug": "viscous",
+    "card_icon": "viscous_card_psd.png",
+    "sm_icon": "viscous_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "viscous_goo_grenade",
+        "token": "3247040238",
+        "name": "Splatter",
+        "icon": "viscous/viscous_goo_ball_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "viscous_restorative_goo",
+        "token": "3788152387",
+        "name": "The Cube",
+        "icon": "viscous/viscous_restorative_goo_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "viscous_telepunch",
+        "token": "1020817390",
+        "name": "Puddle Punch",
+        "icon": "viscous/viscous_goo_punch_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "viscous_goo_bowling_ball",
+        "token": "4206531918",
+        "name": "Goo Ball",
+        "icon": "viscous/viscous_goo_sphere_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 38,
+    "internal_name": "hero_gunslinger",
+    "name": "Gunslinger",
+    "slug": "gunslinger",
+    "card_icon": "",
+    "sm_icon": "gunslinger_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "citadel_ability_chrono_pulse_grenade",
+        "token": "58655583",
+        "name": "Pulse Grenade",
+        "icon": "chrono/chrono_time_bomb_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "gunslinger_knockbackblast",
+        "token": "289749826",
+        "name": "",
+        "icon": "tokamak/tokamak_hot_shot_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "gunslinger_demonMark",
+        "token": "3673718559",
+        "name": "Infernal Brand",
+        "icon": "hornet/hornet_assassinate_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_gunslinger_salvo",
+        "token": "3248109871",
+        "name": "Demontrigger Blitz",
+        "icon": "tokamak/tokamak_hot_shot_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 39,
+    "internal_name": "hero_yakuza",
+    "name": "The Boss",
+    "slug": "yakuza",
+    "card_icon": "",
+    "sm_icon": "yakuza_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "yakuza_shakedown_target",
+        "token": "3577477084",
+        "name": "",
+        "icon": "theboss/the_boss_shakedown_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "yakuza_kobun",
+        "token": "2984400727",
+        "name": "",
+        "icon": "theboss/the_boss_hired_muscle_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "yakuza_protection_racket",
+        "token": "1584495732",
+        "name": "",
+        "icon": "theboss/the_boss_protection_racket_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "yakuza_setting_sun",
+        "token": "3908497730",
+        "name": "",
+        "icon": "theboss/the_boss_setting_sun_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 46,
+    "internal_name": "hero_genericperson",
+    "name": "Generic Person",
+    "slug": "genericperson",
+    "card_icon": "",
+    "sm_icon": "genericperson_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "genericperson_ability_1",
+        "token": "1087935946",
+        "name": "",
+        "icon": "genericperson/genericperson_ability_1_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "genericperson_ability_2",
+        "token": "451176394",
+        "name": "",
+        "icon": "genericperson/genericperson_ability_2_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "genericperson_ability_3",
+        "token": "2046089634",
+        "name": "",
+        "icon": "genericperson/genericperson_ability_3_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "genericperson_ability_4",
+        "token": "1254152082",
+        "name": "",
+        "icon": "genericperson/genericperson_ability_4_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 48,
+    "internal_name": "hero_wrecker",
+    "name": "Wrecker",
+    "slug": "wrecker",
+    "card_icon": "wrecker_card_psd.png",
+    "sm_icon": "wrecker_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "citadel_ability_wrecker_bouldergrenade",
+        "token": "2153275594",
+        "name": "Wrecking Ball",
+        "icon": "wrecker/wrecking_ball_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_wrecker_salvage",
+        "token": "208809857",
+        "name": "Consume",
+        "icon": "wrecker/salvage_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_scrap_blast",
+        "token": "3422822440",
+        "name": "Bio Blast",
+        "icon": "wrecker/scrap_blast_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "citadel_ability_wrecker_garbage_suck",
+        "token": "3426178920",
+        "name": "Overload",
+        "icon": "mirage/mirage_sunfire_cataclysm_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 49,
+    "internal_name": "hero_rutger",
+    "name": "Rutger",
+    "slug": "rutger",
+    "card_icon": "rutger_card_psd.png",
+    "sm_icon": "rutger_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "rutger_rocket",
+        "token": "4182904284",
+        "name": "",
+        "icon": "rutger/rutger_rocket_launcher_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "rutger_force_field",
+        "token": "639385332",
+        "name": "",
+        "icon": "rutger/rutger_force_field_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "rutger_cheat_death",
+        "token": "1613872264",
+        "name": "",
+        "icon": "rutger/rutger_cheat_death_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "rutger_pulse",
+        "token": "363299194",
+        "name": "",
+        "icon": "rutger/rutger_pulse_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 50,
+    "internal_name": "hero_synth",
+    "name": "Pocket",
+    "slug": "synth",
+    "card_icon": "synth_card_psd.png",
+    "sm_icon": "synth_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "synth_barrage",
+        "token": "938149308",
+        "name": "Barrage",
+        "icon": "synth/synth_barrage_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "synth_plasma_flux",
+        "token": "1976701714",
+        "name": "Flying Cloak",
+        "icon": "synth/synth_plasma_flux_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "synth_pulse",
+        "token": "3747867012",
+        "name": "Enchanter's Satchel",
+        "icon": "synth/synth_pulse_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "synth_affliction",
+        "token": "2954330093",
+        "name": "Affliction",
+        "icon": "synth/synth_affliction_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 51,
+    "internal_name": "hero_thumper",
+    "name": "Thumper",
+    "slug": "thumper",
+    "card_icon": "",
+    "sm_icon": "thumper_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "thumper_ability_1",
+        "token": "348689004",
+        "name": "",
+        "icon": "thumper/thumper_ability_1_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "thumper_ability_2",
+        "token": "2086284285",
+        "name": "",
+        "icon": "thumper/thumper_ability_2_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "thumper_ability_3",
+        "token": "2489807574",
+        "name": "",
+        "icon": "thumper/thumper_ability_3_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "thumper_ability_4",
+        "token": "2563620507",
+        "name": "",
+        "icon": "thumper/thumper_ability_4_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 52,
+    "internal_name": "hero_mirage",
+    "name": "Mirage",
+    "slug": "mirage",
+    "card_icon": "mirage_card_psd.png",
+    "sm_icon": "mirage_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "mirage_fire_beetles",
+        "token": "3733594387",
+        "name": "Fire Scarabs",
+        "icon": "mirage/mirage_fire_beetles_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "mirage_tornado",
+        "token": "1336069669",
+        "name": "Dust Devil",
+        "icon": "mirage/mirage_tornado_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "mirage_sand_phantom",
+        "token": "2221949202",
+        "name": "Djinn's Mark",
+        "icon": "mirage/mirage_sand_phantom_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "mirage_teleport",
+        "token": "2604653402",
+        "name": "Traveler",
+        "icon": "mirage/mirage_teleport_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 53,
+    "internal_name": "hero_slork",
+    "name": "Fathom",
+    "slug": "slork",
+    "card_icon": "slork_card_psd.png",
+    "sm_icon": "slork_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "fathom_scalding_spray",
+        "token": "347080770",
+        "name": "Scalding Spray",
+        "icon": "slork/slork_scald_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "fathom_breach",
+        "token": "2732213553",
+        "name": "Breach",
+        "icon": "tokamak/tokamak_dying_star_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "fathom_reefdweller_harpoon",
+        "token": "1898352041",
+        "name": "Reefdweller Harpoon",
+        "icon": "haze/haze_sleep_dagger_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "fathom_lurkers_ambush",
+        "token": "1851171544",
+        "name": "Lurker's Ambush",
+        "icon": "slork/slork_invis_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 54,
+    "internal_name": "hero_cadence",
+    "name": "Cadence",
+    "slug": "cadence",
+    "card_icon": "",
+    "sm_icon": "cadence_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "cadence_ability_anthem",
+        "token": "1157620447",
+        "name": "",
+        "icon": "cadence/cadence_ability_1_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "cadence_ability_silencecontraptions",
+        "token": "421275722",
+        "name": "",
+        "icon": "cadence/cadence_ability_2_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "cadence_ability_lullaby",
+        "token": "957095276",
+        "name": "",
+        "icon": "cadence/cadence_ability_3_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "cadence_ability_crescendo",
+        "token": "599532073",
+        "name": "",
+        "icon": "cadence/cadence_ability_4_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 55,
+    "internal_name": "hero_targetdummy",
+    "name": "TargetDummy",
+    "slug": "targetdummy",
+    "card_icon": "",
+    "sm_icon": "targetdummy_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "targetdummy_ability_1",
+        "token": "3433393074",
+        "name": "",
+        "icon": "targetdummy/targetdummy_ability_1_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "targetdummy_ability_2",
+        "token": "1420202211",
+        "name": "",
+        "icon": "targetdummy/targetdummy_ability_2_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "targetdummy_ability_3",
+        "token": "983726794",
+        "name": "",
+        "icon": "targetdummy/targetdummy_ability_3_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "targetdummy_ability_4",
+        "token": "3440874880",
+        "name": "",
+        "icon": "targetdummy/targetdummy_ability_4_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 56,
+    "internal_name": "hero_bomber",
+    "name": "Bomber",
+    "slug": "bomber",
+    "card_icon": "",
+    "sm_icon": "",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_charged_bomb",
+        "token": "3338528319",
+        "name": "",
+        "icon": "bebop/bebop_sticky_bomb_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_bomber_ability02",
+        "token": "3875361929",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_bomber_ability03",
+        "token": "4081662205",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_bomber_ult",
+        "token": "3232290270",
+        "name": "",
+        "icon": "nano/nano_tunnel_vision_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 57,
+    "internal_name": "hero_shieldguy",
+    "name": "Shield Guy",
+    "slug": "shieldguy",
+    "card_icon": "",
+    "sm_icon": "",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_shieldguy_ability01",
+        "token": "2935955509",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_shieldguy_ability02",
+        "token": "2322200384",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_shieldguy_ability03",
+        "token": "1105433407",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_shieldguy_ult",
+        "token": "2824729668",
+        "name": "",
+        "icon": "nano/nano_tunnel_vision_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 58,
+    "internal_name": "hero_viper",
+    "name": "Vyper",
+    "slug": "kali",
+    "card_icon": "kali_card_psd.png",
+    "sm_icon": "kali_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_viper_debuffdagger",
+        "token": "645773760",
+        "name": "Screwjab Dagger",
+        "icon": "viper/viper_debuffdagger_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_viper_venom",
+        "token": "3428732129",
+        "name": "Lethal Venom",
+        "icon": "viper/viper_venom_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_viper_snakedash",
+        "token": "1469918191",
+        "name": "Slither",
+        "icon": "viper/viper_snakedash_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_viper_petrifybola",
+        "token": "1594727071",
+        "name": "Petrifying Bola",
+        "icon": "viper/viper_petrifybola_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 59,
+    "internal_name": "hero_vandal",
+    "name": "Vandal",
+    "slug": "vandal",
+    "card_icon": "vandal_card_psd.png",
+    "sm_icon": "vandal_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "citadel_ability_vandal_surge",
+        "token": "1288133032",
+        "name": "",
+        "icon": "wraith_lift_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_vandal_pillar",
+        "token": "2833514487",
+        "name": "",
+        "icon": "tokamak/tokamak_blinding_radiance_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_haunt",
+        "token": "371372145",
+        "name": "",
+        "icon": "inferno_deflect_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "citadel_ability_vandal_overflow",
+        "token": "916959628",
+        "name": "",
+        "icon": "wraith_lift_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 60,
+    "internal_name": "hero_magician",
+    "name": "Sinclair",
+    "slug": "magician",
+    "card_icon": "magician_card_psd.png",
+    "sm_icon": "magician_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_magician_magicbolt",
+        "token": "3156905386",
+        "name": "Vexing Bolt",
+        "icon": "magician/magician_magicbolt_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_magician_cloneturret",
+        "token": "12456023",
+        "name": "Spectral Assistant",
+        "icon": "magician/magician_cloneturret_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_magician_animalhexarea",
+        "token": "2142213586",
+        "name": "Rabbit Hex",
+        "icon": "magician/magician_animalcurse_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_magician_copyult",
+        "token": "191022746",
+        "name": "Audience Participation",
+        "icon": "magician/magician_copyult_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 61,
+    "internal_name": "hero_trapper",
+    "name": "Trapper",
+    "slug": "trapper",
+    "card_icon": "trapper_card_psd.png",
+    "sm_icon": "trapper_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_trapper_poisonjar",
+        "token": "2675680636",
+        "name": "Bottled Phantasmicide",
+        "icon": "trapper/trapper_poison_jar_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_trapper_webwall",
+        "token": "3360792911",
+        "name": "Silktrap",
+        "icon": "trapper/trapper_web_wall_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_trapper_spidershield",
+        "token": "3322902852",
+        "name": "Pest Barrier",
+        "icon": "trapper/trapper_spider_shield_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_trapper_spiderwave",
+        "token": "2876116869",
+        "name": "Crawling Plague",
+        "icon": "trapper/trapper_spider_wave_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 62,
+    "internal_name": "hero_operative",
+    "name": "Raven",
+    "slug": "operative",
+    "card_icon": "operative_card_psd.png",
+    "sm_icon": "operative_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "operative_blindside",
+        "token": "1773588524",
+        "name": "Blindside",
+        "icon": "operative/operative_blindside_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "operative_umbrella_maneuver",
+        "token": "4210991587",
+        "name": "Umbrella Maneuver",
+        "icon": ""
+      },
+      {
+        "slot": 2,
+        "id": "citadel_ability_wraith_rapidfire",
+        "token": "1842576017",
+        "name": "Full Auto",
+        "icon": "wraith_aura_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "operative_revelation",
+        "token": "1101238302",
+        "name": "Revelation",
+        "icon": "sumo/sumo_pork_bun_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 63,
+    "internal_name": "hero_vampirebat",
+    "name": "Mina",
+    "slug": "vampirebat",
+    "card_icon": "vampirebat_card_psd.png",
+    "sm_icon": "vampirebat_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_vampirebat_steallife",
+        "token": "193508101",
+        "name": "Rake",
+        "icon": "vampirebat/vampirebat_rake_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_vampirebat_batblink",
+        "token": "2398133749",
+        "name": "Sanguine Retreat",
+        "icon": "vampirebat/vampirebat_sanguine_retreat_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_vampirebat_lovebites",
+        "token": "1233782561",
+        "name": "Love Bites",
+        "icon": "vampirebat/vampirebat_love_bites_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_vampirebat_batswarm",
+        "token": "3379486147",
+        "name": "Nox Nostra",
+        "icon": "vampirebat/vampirebat_nox_nostra_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 64,
+    "internal_name": "hero_drifter",
+    "name": "Drifter",
+    "slug": "drifter",
+    "card_icon": "drifter_card_psd.png",
+    "sm_icon": "drifter_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "drifter_blood_blast",
+        "token": "3120550633",
+        "name": "Rend",
+        "icon": "drifter/drifter_claw_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "drifter_shadow_mark",
+        "token": "1264175662",
+        "name": "Stalker's Mark",
+        "icon": "drifter/drifter_stalkersmark_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_drifter_hunger",
+        "token": "1033019133",
+        "name": "Bloodscent",
+        "icon": "drifter/drifter_thehunger_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "drifter_darkness",
+        "token": "1168182161",
+        "name": "Eternal Night",
+        "icon": "drifter/darkness_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 65,
+    "internal_name": "hero_priest",
+    "name": "Venator",
+    "slug": "priest",
+    "card_icon": "priest_card_psd.png",
+    "sm_icon": "priest_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_priest_flashbang",
+        "token": "911307831",
+        "name": "Consecrating Grenade",
+        "icon": "priest/priest_grenade_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_priest_knockback",
+        "token": "1764146857",
+        "name": "Gutshot",
+        "icon": "priest/priest_shotgun_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_priest_beartrap",
+        "token": "11154161",
+        "name": "Hex-Lined Snap Trap",
+        "icon": "priest/priest_trap_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_priest_weaponswap",
+        "token": "2918874166",
+        "name": "Ira Domini",
+        "icon": "priest/priest_crossbow_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 66,
+    "internal_name": "hero_frank",
+    "name": "Victor",
+    "slug": "frank",
+    "card_icon": "frank_card_psd.png",
+    "sm_icon": "frank_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_frank_shocktarget2",
+        "token": "2043074967",
+        "name": "Pain Battery",
+        "icon": "frank/frank_pain_battery_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_frank_selfzap",
+        "token": "3727084744",
+        "name": "Jumpstart",
+        "icon": "frank/frank_jump_start_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_frank_painaura",
+        "token": "1472593493",
+        "name": "Aura of Suffering",
+        "icon": "frank/frank_aura_of_suffering_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_frank_revive",
+        "token": "3493884851",
+        "name": "Shocking Reanimation",
+        "icon": "frank/frank_shocking_reanimation_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 67,
+    "internal_name": "hero_bookworm",
+    "name": "Paige",
+    "slug": "bookworm",
+    "card_icon": "bookworm_card_psd.png",
+    "sm_icon": "bookworm_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_bookworm_dragonfire",
+        "token": "604448162",
+        "name": "Bookwyrm",
+        "icon": "bookworm/bookworm_dragon_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_bookworm_knightbarrier",
+        "token": "3553292912",
+        "name": "Plot Armor",
+        "icon": "bookworm/bookworm_defendandfight_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_bookworm_aoemagic",
+        "token": "3054993162",
+        "name": "Captivating Read",
+        "icon": "bookworm/bookworm_blindinglight_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_bookworm_knightcharge",
+        "token": "1841901343",
+        "name": "Rallying Charge",
+        "icon": "bookworm/bookworm_charge_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 68,
+    "internal_name": "hero_boho",
+    "name": "Boho",
+    "slug": "boho",
+    "card_icon": "",
+    "sm_icon": "",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_boho_skipgrenade",
+        "token": "1831181190",
+        "name": "",
+        "icon": "astro/bounce_pad_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_boho_ability02",
+        "token": "3793541808",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_boho_ability03",
+        "token": "2674556961",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_boho_ridebroom",
+        "token": "1815345037",
+        "name": "",
+        "icon": "hornet/vindicta_flight_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 69,
+    "internal_name": "hero_doorman",
+    "name": "The Doorman",
+    "slug": "doorman",
+    "card_icon": "doorman_card_psd.png",
+    "sm_icon": "doorman_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_doorman_bomb",
+        "token": "103496908",
+        "name": "Call Bell",
+        "icon": "doorman/doorman_bell_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_doorman_doorway",
+        "token": "109766091",
+        "name": "Doorway",
+        "icon": "doorman/doorman_doorway_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_doorman_luggage_cart",
+        "token": "1719512318",
+        "name": "Luggage Cart",
+        "icon": "doorman/doorman_luggagetrolley_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_doorman_hotel",
+        "token": "1703045691",
+        "name": "Hotel Guest",
+        "icon": "doorman/doorman_elevator_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 70,
+    "internal_name": "hero_skyrunner",
+    "name": "Skyrunner",
+    "slug": "skyrunner",
+    "card_icon": "skyrunner_card_psd.png",
+    "sm_icon": "skyrunner_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_skyrunner_swingline",
+        "token": "201562678",
+        "name": "Lifethread",
+        "icon": "lash/lash_flog_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_skyrunner_magic_beam",
+        "token": "3449758496",
+        "name": "",
+        "icon": "kelvin/freezing_grenade_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_skyrunner_flakshot",
+        "token": "228680142",
+        "name": "Flakshot",
+        "icon": ""
+      },
+      {
+        "slot": 3,
+        "id": "ability_gunslinger_salvo",
+        "token": "3248109871",
+        "name": "Demontrigger Blitz",
+        "icon": "tokamak/tokamak_hot_shot_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 71,
+    "internal_name": "hero_swan",
+    "name": "Swan",
+    "slug": "swan",
+    "card_icon": "swan_card_psd.png",
+    "sm_icon": "swan_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_swan_featherboomerang",
+        "token": "2619369142",
+        "name": "",
+        "icon": "mirage/mirage_fire_beetles_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_swan_leap",
+        "token": "682591488",
+        "name": "Jeté",
+        "icon": "bull_jump_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_swan_acrobat",
+        "token": "1418303954",
+        "name": "Acrobat",
+        "icon": "kelvin/ice_path_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_swan_ult",
+        "token": "1048488396",
+        "name": "",
+        "icon": "nano/nano_tunnel_vision_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 72,
+    "internal_name": "hero_punkgoat",
+    "name": "Billy",
+    "slug": "punkgoat",
+    "card_icon": "punkgoat_card_psd.png",
+    "sm_icon": "punkgoat_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_punkgoat_ult",
+        "token": "1841661392",
+        "name": "Bashdown",
+        "icon": "punkgoat/goat_sigilslam_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_punkgoat_goatflip",
+        "token": "1792773251",
+        "name": "Rising Ram",
+        "icon": "punkgoat/goat_risingram_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_punkgoat_blasted",
+        "token": "3296031213",
+        "name": "Blasted",
+        "icon": "punkgoat/goat_blasted_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_punkgoat_tether",
+        "token": "3762861984",
+        "name": "Chain Gang",
+        "icon": "punkgoat/goat_chaingang_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 73,
+    "internal_name": "hero_druid",
+    "name": "Druid",
+    "slug": "druid",
+    "card_icon": "druid_card_psd.png",
+    "sm_icon": "druid_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_druid_leech_seed",
+        "token": "3923533266",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_druid_helicopter_seeds",
+        "token": "2082403219",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_druid_sprout",
+        "token": "2800600819",
+        "name": "",
+        "icon": ""
+      },
+      {
+        "slot": 3,
+        "id": "ability_druid_ult",
+        "token": "2510227556",
+        "name": "",
+        "icon": "nano/nano_tunnel_vision_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 74,
+    "internal_name": "hero_graf",
+    "name": "Graf",
+    "slug": "graf",
+    "card_icon": "graf_card_psd.png",
+    "sm_icon": "graf_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_graf_ability01",
+        "token": "2627122290",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_graf_ability02",
+        "token": "4197612718",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_graf_ability03",
+        "token": "2949458312",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_graf_ult",
+        "token": "2561043068",
+        "name": "",
+        "icon": "nano/nano_tunnel_vision_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 75,
+    "internal_name": "hero_fortuna",
+    "name": "Fortuna",
+    "slug": "fortuna",
+    "card_icon": "fortuna_card_psd.png",
+    "sm_icon": "fortuna_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_fortuna_ability01",
+        "token": "309803113",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_fortuna_ability02",
+        "token": "3803152704",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_fortuna_ability03",
+        "token": "620778714",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_fortuna_ult",
+        "token": "3632058121",
+        "name": "",
+        "icon": "nano/nano_tunnel_vision_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 76,
+    "internal_name": "hero_necro",
+    "name": "Graves",
+    "slug": "necro",
+    "card_icon": "necro_card_psd.png",
+    "sm_icon": "necro_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_necro_hauntingskull",
+        "token": "3214055642",
+        "name": "Jar of Dead",
+        "icon": "necro/necro_skull_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_necro_zombiewall",
+        "token": "2001589780",
+        "name": "Grasping Hands",
+        "icon": "necro/necro_hands_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_necro_fear",
+        "token": "629925354",
+        "name": "Essence Theft",
+        "icon": "necro/necro_siphon_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_necro_gravestone",
+        "token": "4110547059",
+        "name": "Borrowed Decree",
+        "icon": "necro/necro_gravestone_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 77,
+    "internal_name": "hero_fencer",
+    "name": "Apollo",
+    "slug": "fencer",
+    "card_icon": "fencer_card_psd.png",
+    "sm_icon": "fencer_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_fencer_throwblade",
+        "token": "725153709",
+        "name": "Disengaging Sigil",
+        "icon": "fencer/fencer_sigil_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_fencer_riposte",
+        "token": "2006773718",
+        "name": "Riposte",
+        "icon": "fencer/fencer_riposte_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_fencer_lunge",
+        "token": "147493976",
+        "name": "Flawless Advance",
+        "icon": "fencer/fencer_lungingstab_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_fencer_ultimate",
+        "token": "494112189",
+        "name": "Itani Lo Sahn",
+        "icon": "fencer/fencer_ult_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 78,
+    "internal_name": "hero_deadpack",
+    "name": "Deadman Danny",
+    "slug": "deadpack",
+    "card_icon": "deadpack_card_psd.png",
+    "sm_icon": "deadpack_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_deadpack_chargeblast",
+        "token": "2603013853",
+        "name": "Strix Salvo",
+        "icon": "deadpack/deadpack_salvo_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_deadpack_rocketeer",
+        "token": "1904698842",
+        "name": "Chimera Mk1",
+        "icon": "deadpack/deadpack_chimera_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_deadpack_flamethrower",
+        "token": "374042410",
+        "name": "Jettison Fuel",
+        "icon": "deadpack/deadpack_thermalmass_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_deadpack_ultimate",
+        "token": "1026127931",
+        "name": "Close The Deal",
+        "icon": "deadpack/deadpack_flight_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 79,
+    "internal_name": "hero_familiar",
+    "name": "Rem",
+    "slug": "familiar",
+    "card_icon": "familiar_card_psd.png",
+    "sm_icon": "familiar_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_familiar_ability02",
+        "token": "3692321247",
+        "name": "Pillow Toss",
+        "icon": "familiar/familiar_pillow_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_familiar_attach",
+        "token": "1568845221",
+        "name": "Tag Along",
+        "icon": "familiar/familiar_tag_along_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_familiar_helpinghands",
+        "token": "536278136",
+        "name": "Lil Helpers",
+        "icon": "familiar/familiar_helpers_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_familiar_ability01",
+        "token": "2396527575",
+        "name": "Naptime",
+        "icon": "familiar/familiar_sleep_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 80,
+    "internal_name": "hero_werewolf",
+    "name": "Silver",
+    "slug": "werewolf",
+    "card_icon": "werewolf_card_psd.png",
+    "sm_icon": "werewolf_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_werewolf_unloadgun",
+        "token": "1385849824",
+        "name": "Slam Fire",
+        "icon": "werewolf/werewolf_slamfire_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_werewolf_kickflip",
+        "token": "2717130900",
+        "name": "Boot Kick",
+        "icon": "werewolf/werewolf_jumpback_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_werewolf_netshot",
+        "token": "3983754897",
+        "name": "Entangling Bola",
+        "icon": "werewolf/werewolf_bola_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_werewolf_transformation",
+        "token": "515791019",
+        "name": "Lycan Curse",
+        "icon": "werewolf/werewolf_lycancurse_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 81,
+    "internal_name": "hero_unicorn",
+    "name": "Celeste",
+    "slug": "unicorn",
+    "card_icon": "unicorn_card_psd.png",
+    "sm_icon": "unicorn_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_unicorn_radiantblast",
+        "token": "3443575800",
+        "name": "Light Eater",
+        "icon": "unicorn/unicorn_flare_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_unicorn_prismaticguard",
+        "token": "1950738949",
+        "name": "Dazzling Trick",
+        "icon": "unicorn/unicorn_shield_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_unicorn_luminousstrike",
+        "token": "1011349580",
+        "name": "Radiant Daggers",
+        "icon": "unicorn/unicorn_luminousflux_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_unicorn_dazzlingorb",
+        "token": "2590796390",
+        "name": "Shining Wonder",
+        "icon": "unicorn/unicorn_orb_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 82,
+    "internal_name": "hero_opera",
+    "name": "Opera",
+    "slug": "opera",
+    "card_icon": "",
+    "sm_icon": "",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_opera_ability01",
+        "token": "808611817",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_opera_ability02",
+        "token": "1777250969",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_opera_ability03",
+        "token": "3819597066",
+        "name": "",
+        "icon": "nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_opera_ult",
+        "token": "463497510",
+        "name": "",
+        "icon": "nano/nano_tunnel_vision_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 83,
+    "internal_name": "hero_testhero",
+    "name": "testhero",
+    "slug": "nano",
+    "card_icon": "nano_card_psd.png",
+    "sm_icon": "nano_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_testhero_stanceswitch_gunslinger",
+        "token": "2799906778",
+        "name": "",
+        "icon": ""
+      },
+      {
+        "slot": 1,
+        "id": "ability_testhero_stanceswitch_swordsman",
+        "token": "1451730046",
+        "name": "",
+        "icon": ""
+      },
+      {
+        "slot": 2,
+        "id": "ability_testhero_stanceswitch_archer",
+        "token": "39238805",
+        "name": "",
+        "icon": ""
+      },
+      {
+        "slot": 3,
+        "id": "ability_testhero_stanceswitch_spaceman",
+        "token": "2291061733",
+        "name": "",
+        "icon": ""
+      }
+    ]
+  },
+  {
+    "id": 84,
+    "internal_name": "hero_ratking",
+    "name": "Rat King",
+    "slug": "ratking",
+    "card_icon": "ratking_card_psd.png",
+    "sm_icon": "ratking_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_ratking_scrap_grenade",
+        "token": "3002308408",
+        "name": "Scrap Grenade",
+        "icon": "ratking/ratking_grenade_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_ratking_ratnibble",
+        "token": "3681399397",
+        "name": "Rat Swarm",
+        "icon": "ratking/ratking_swarm_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_ratking_ratarmor",
+        "token": "690412829",
+        "name": "Royal Pestments",
+        "icon": "ratking/ratking_shield_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_ratking_standard_bearer",
+        "token": "1627989937",
+        "name": "Rule, Ratannia!",
+        "icon": "ratking/ratking_flag_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 85,
+    "internal_name": "hero_chessmaster",
+    "name": "Solomon",
+    "slug": "chessmaster",
+    "card_icon": "chessmaster_card_psd.png",
+    "sm_icon": "chessmaster_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_chessmaster_throwbishop",
+        "token": "4011110259",
+        "name": "Setup Bishop",
+        "icon": "chess/chessmaster_bishop_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_chessmaster_knightbuff",
+        "token": "4180486641",
+        "name": "Kingside Knight",
+        "icon": "chess/chessmaster_knight_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_chessmaster_forkpiece",
+        "token": "2424652896",
+        "name": "Rook Battery",
+        "icon": "chess/chessmaster_rook_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_chessmaster_queen",
+        "token": "1389230689",
+        "name": "Develop Queen",
+        "icon": "chess/chessmaster_queen_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 86,
+    "internal_name": "hero_artist",
+    "name": "Violet",
+    "slug": "artist",
+    "card_icon": "artist_card_psd.png",
+    "sm_icon": "artist_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_artist_homingbrush",
+        "token": "836615329",
+        "name": "Living Ink",
+        "icon": "artist/artist_livingink_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_artist_rollingprojectile",
+        "token": "3389503777",
+        "name": "Flow State",
+        "icon": "artist/artist_brush_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_artist_tether",
+        "token": "3612874202",
+        "name": "Still Life",
+        "icon": "artist/artist_portrait_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_artist_bamboogrove",
+        "token": "2516700978",
+        "name": "Abstract Landscape",
+        "icon": "artist/artist_landscape_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 87,
+    "internal_name": "hero_nurse",
+    "name": "Nurse Harrow",
+    "slug": "nurse",
+    "card_icon": "nurse_card_psd.png",
+    "sm_icon": "nurse_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_nurse_leech_therapy",
+        "token": "267712790",
+        "name": "Leech Therapy",
+        "icon": "nurse/leech_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_nurse_adrenaline_rush",
+        "token": "3621314027",
+        "name": "Wretched Vapors",
+        "icon": "nurse/nurse_vapors_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_nurse_healing_needles",
+        "token": "683490631",
+        "name": "Healing Needles",
+        "icon": "nurse/needle_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_nurse_fear",
+        "token": "3427093887",
+        "name": "Lurking Terrors",
+        "icon": "nurse/medicine_bag_psd.png"
+      }
+    ]
+  },
+  {
+    "id": 88,
+    "internal_name": "hero_baba",
+    "name": "Baba",
+    "slug": "baba",
+    "card_icon": "baba_card_psd.png",
+    "sm_icon": "baba_sm_psd.png",
+    "slots": [
+      {
+        "slot": 0,
+        "id": "ability_baba_bubbling_brew",
+        "token": "1282689113",
+        "name": "Threadsap",
+        "icon": "baba/threadsap_psd.png"
+      },
+      {
+        "slot": 1,
+        "id": "ability_baba_bench_run",
+        "token": "3122124161",
+        "name": "Granny Long Legs",
+        "icon": "baba/strafing_run_psd.png"
+      },
+      {
+        "slot": 2,
+        "id": "ability_baba_hexing_brew",
+        "token": "2003165630",
+        "name": "Baba's Brew",
+        "icon": "baba/teapot_brew_psd.png"
+      },
+      {
+        "slot": 3,
+        "id": "ability_baba_ultimate_2",
+        "token": "299875845",
+        "name": "Feed The Birds",
+        "icon": "baba/pigeon_launcher_psd.png"
+      }
+    ]
+  }
+]

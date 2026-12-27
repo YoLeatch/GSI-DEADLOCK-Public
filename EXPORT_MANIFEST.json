@@ -1,0 +1,133 @@
+{
+  "generated_at": "2026-12-27T10:52:34.351Z",
+  "include_optional_assets": false,
+  "file_count": 25,
+  "total_bytes": 861611,
+  "files": [
+    {
+      "path": "LICENSE",
+      "bytes": 3451,
+      "sha256": "73de01b4b44dc715ddf469b978bacdbe501958e9a3df6b7b71550afb30a16614"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 6640,
+      "sha256": "b3c112e2ea69dedf1c528559e08fa27718a05a436c4f12a1ef66c13e0bc8f966"
+    },
+    {
+      "path": "overlay/card.html",
+      "bytes": 24564,
+      "sha256": "5902c9e95b4ebd3a61588036d59d9849a0451200a9232f5d32a3c0795b7f30bc"
+    },
+    {
+      "path": "overlay/damage-chart.html",
+      "bytes": 25454,
+      "sha256": "fe68a2aafa8cbcf49e5b5902597ffb2a970630b215b8367de235f9e3f24dbbd7"
+    },
+    {
+      "path": "overlay/damage-table.html",
+      "bytes": 15794,
+      "sha256": "fed44979f07e801916f6585b43043131f568a3c958be7a3f442f6e4d78884aad"
+    },
+    {
+      "path": "overlay/damage.html",
+      "bytes": 20310,
+      "sha256": "dde3ec476e12e51564096a7d02cfdaf1e7a3eced69e1d09720d245844f6b3d8f"
+    },
+    {
+      "path": "overlay/data/catalog.js",
+      "bytes": 201598,
+      "sha256": "7001cfed5a3f4fb87f999ff8ed08b95f761b5f7184aad08a51c9c486dbc2db60"
+    },
+    {
+      "path": "overlay/data/deadlock_hero_abilities_files.json",
+      "bytes": 40415,
+      "sha256": "c12c28e063437fc8c3a08fd074ddfefdd11f31b52f69bc8706475b68f53141bf"
+    },
+    {
+      "path": "overlay/data/deadlock_heroes_ultimates.json",
+      "bytes": 7234,
+      "sha256": "02103db1fe01408bcbb72b1cb261f171245c097640762d6ffb8949720885b409"
+    },
+    {
+      "path": "overlay/data/deadlock_items.json",
+      "bytes": 26640,
+      "sha256": "0b8b72a28da4b74c6592d488b8cdc31b742adc2d8fcc9408b580f8b494df87e7"
+    },
+    {
+      "path": "overlay/data/heroes_vdata.json",
+      "bytes": 63002,
+      "sha256": "b203cda46b5a05190771627f51a6b3156c65c9814e6bd966c4f7baf1f769d486"
+    },
+    {
+      "path": "overlay/data/vdata_ability_icons.json",
+      "bytes": 31395,
+      "sha256": "b16b641609ea6c1d644e20ce814a5d75257d6dd5f5609fb6c7decc3c2084ae79"
+    },
+    {
+      "path": "overlay/data/vdata_item_icons.json",
+      "bytes": 11525,
+      "sha256": "059ac2ff806d1f356d323cb37828262a9cfaa75ff761a2703203c7a981b62359"
+    },
+    {
+      "path": "overlay/hud/style.css",
+      "bytes": 7228,
+      "sha256": "0c13f030e1be78f8cc3f0d1240f0ed1a4dcd3a953a60960816a4d2f3a309aa4c"
+    },
+    {
+      "path": "overlay/hud/topbar.html",
+      "bytes": 25118,
+      "sha256": "821faeaa3f77d51193448e0ec6c6058d4cb3629466c675193b40345babbb1082"
+    },
+    {
+      "path": "overlay/index.html",
+      "bytes": 16756,
+      "sha256": "26fbb35298b622048ca23d2847d8685d4dcfb9823ed711dd754f09b2cdd5eb9f"
+    },
+    {
+      "path": "overlay/overlay-ex.html",
+      "bytes": 117903,
+      "sha256": "3490e52e914dbde816ab21c92705ce0462f093298e68bae3591c5bb39199961e"
+    },
+    {
+      "path": "overlay/overlay-v2.html",
+      "bytes": 52190,
+      "sha256": "8db3c2fc4de1def71b11b881879bb28e5b6583bfaaec325ca9ce85e0576cef07"
+    },
+    {
+      "path": "overlay/overlay.html",
+      "bytes": 83492,
+      "sha256": "42775a2c030eb18539f9985135d1af1d91e2b31d6b03ee91b04c550e7ce32320"
+    },
+    {
+      "path": "overlay/scripts/common.js",
+      "bytes": 30923,
+      "sha256": "813d2b92843d8f2699956826b6e010f1222b44979da24613ed121696605737d2"
+    },
+    {
+      "path": "overlay/souls-graph.html",
+      "bytes": 22813,
+      "sha256": "0883c561aff9fdbc2ef6be106dbb6b9e6a018893a95038f7d572001ec0be2831"
+    },
+    {
+      "path": "overlay/souls-table.html",
+      "bytes": 13426,
+      "sha256": "1b3df6203e61c913be475b1333116e5c944527cd59b4a9b495dd7ed343fcdbd3"
+    },
+    {
+      "path": "overlay/stage.html",
+      "bytes": 4260,
+      "sha256": "bfea187c5154c2431c2403978e22de6007b6a0f17f4e660684d973e545f3b6d5"
+    },
+    {
+      "path": "overlay/styles/style.css",
+      "bytes": 9085,
+      "sha256": "3458dd65c147097d9d991bce9c13b7e39249157ee6a7378271c7912040b2e9c4"
+    },
+    {
+      "path": "overlay/styles/v2.css",
+      "bytes": 395,
+      "sha256": "3978b2535ff2aecb0c26dfc46a22d492c030a7b612b7565bb4d201a693404504"
+    }
+  ]
+}

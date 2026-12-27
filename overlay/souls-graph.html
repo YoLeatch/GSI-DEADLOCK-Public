@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gráfico de Souls - Deadlock GSI</title>
+  <link rel="stylesheet" href="styles/style.css">
+  <style>
+    :root {
+      --amber: #E7B659;
+      --sapphire: #5B79E6;
+      --bg-card: rgba(12, 14, 18, 0.86);
+      --border-card: rgba(255, 255, 255, 0.11);
+      --text-main: #f4f6fb;
+      --text-muted: rgba(244, 246, 251, 0.58);
+      --card-w: 420px;
+      --card-h: 210px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: 'Valve Occult', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+    }
+
+    .souls-graph-card {
+      position: fixed;
+      width: var(--card-w);
+      height: var(--card-h);
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      padding: 10px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      font-variant-numeric: tabular-nums;
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+
+    .souls-graph-card.pos-bottom-right {
+      right: 18px;
+      bottom: 18px;
+    }
+
+    .souls-graph-card.pos-bottom-left {
+      left: 18px;
+      bottom: 18px;
+    }
+
+    .souls-graph-card.pos-top-right {
+      right: 18px;
+      top: 18px;
+    }
+
+    .souls-graph-card.pos-top-left {
+      left: 18px;
+      top: 18px;
+    }
+
+    .souls-graph-card.pos-center {
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .souls-graph-card.is-empty {
+      opacity: 0.78;
+    }
+
+    .graph-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 22px;
+    }
+
+    .graph-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .graph-icon {
+      width: 13px;
+      height: 16px;
+      flex-shrink: 0;
+      opacity: 0.92;
+    }
+
+    .graph-title {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .graph-clock {
+      font-size: 11px;
+      color: rgba(244, 246, 251, 0.78);
+      background: rgba(255, 255, 255, 0.07);
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .graph-lead {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    }
+
+    .graph-lead.is-amber {
+      color: var(--amber);
+    }
+
+    .graph-lead.is-sapphire {
+      color: var(--sapphire);
+    }
+
+    .graph-lead.is-even {
+      color: var(--text-muted);
+    }
+
+    .graph-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .graph-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .grid-line {
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 1;
+    }
+
+    .zero-line {
+      stroke: rgba(255, 255, 255, 0.28);
+      stroke-width: 1;
+      stroke-dasharray: 3 3;
+    }
+
+    .axis-label {
+      fill: rgba(244, 246, 251, 0.5);
+      font-size: 9px;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .axis-label.top-team {
+      fill: rgba(231, 182, 89, 0.85);
+    }
+
+    .axis-label.bot-team {
+      fill: rgba(91, 121, 230, 0.9);
+    }
+
+    .graph-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 14px;
+    }
+
+    .team-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .legend-dot.amber {
+      background: var(--amber);
+    }
+
+    .legend-dot.sapphire {
+      background: var(--sapphire);
+    }
+
+    .peak-info {
+      white-space: nowrap;
+      color: rgba(244, 246, 251, 0.65);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% {
+        r: 3.4;
+        opacity: 1;
+      }
+      50% {
+        r: 5.2;
+        opacity: 0.65;
+      }
+    }
+
+    .live-dot-ring {
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+
+<body>
+  <section class="souls-graph-card pos-bottom-right is-empty" id="card">
+    <header class="graph-header">
+      <div class="graph-title-wrap">
+        <img class="graph-icon" src="assets/icon_soul.svg" alt="">
+        <span class="graph-title">Vantagem de Souls</span>
+        <span class="graph-clock" id="clock">0:00</span>
+      </div>
+      <div class="graph-lead is-even" id="lead-text">Aguardando...</div>
+    </header>
+
+    <div class="graph-stage">
+      <svg class="graph-svg" id="svg" viewBox="0 0 396 132" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="grad-amber" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#E7B659" stop-opacity="0.46" />
+            <stop offset="100%" stop-color="#E7B659" stop-opacity="0.06" />
+          </linearGradient>
+          <linearGradient id="grad-sapphire" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#5B79E6" stop-opacity="0.06" />
+            <stop offset="100%" stop-color="#5B79E6" stop-opacity="0.46" />
+          </linearGradient>
+          <clipPath id="clip-amber">
+            <rect id="clip-amber-rect" x="34" y="6" width="356" height="54" />
+          </clipPath>
+          <clipPath id="clip-sapphire">
+            <rect id="clip-sapphire-rect" x="34" y="60" width="356" height="54" />
+          </clipPath>
+        </defs>
+
+        <g id="grid-layer"></g>
+
+        <path id="area-amber" fill="url(#grad-amber)" clip-path="url(#clip-amber)" />
+        <path id="area-sapphire" fill="url(#grad-sapphire)" clip-path="url(#clip-sapphire)" />
+        <path id="line-amber" fill="none" stroke="#E7B659" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#clip-amber)" />
+        <path id="line-sapphire" fill="none" stroke="#5B79E6" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#clip-sapphire)" />
+
+        <g id="marker-layer"></g>
+      </svg>
+    </div>
+
+    <footer class="graph-footer">
+      <div class="team-legend">
+        <span class="legend-item"><i class="legend-dot amber"></i><span id="name-amber">Amber</span></span>
+        <span class="legend-item"><i class="legend-dot sapphire"></i><span id="name-sapphire">Sapphire</span></span>
+      </div>
+      <span class="peak-info" id="peak-text">Pico: --</span>
+    </footer>
+  </section>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const params = new URLSearchParams(window.location.search);
+      const isMock = params.get('mock') === '1';
+      const RECONNECT_MS = 1500;
+      const SAMPLE_STEP_SEC = 5;
+      const STORAGE_PREFIX = 'dl_souls_graph_v1:';
+
+      const SVG_W = 396;
+      const SVG_H = 132;
+      const PAD_L = 34;
+      const PAD_R = 8;
+      const PAD_T = 8;
+      const PAD_B = 18;
+      const PLOT_W = SVG_W - PAD_L - PAD_R;
+      const PLOT_H = SVG_H - PAD_T - PAD_B;
+      const Y_ZERO = PAD_T + PLOT_H / 2;
+
+      const els = {
+        card: document.getElementById('card'),
+        clock: document.getElementById('clock'),
+        leadText: document.getElementById('lead-text'),
+        gridLayer: document.getElementById('grid-layer'),
+        clipAmberRect: document.getElementById('clip-amber-rect'),
+        clipSapphireRect: document.getElementById('clip-sapphire-rect'),
+        areaAmber: document.getElementById('area-amber'),
+        areaSapphire: document.getElementById('area-sapphire'),
+        lineAmber: document.getElementById('line-amber'),
+        lineSapphire: document.getElementById('line-sapphire'),
+        markerLayer: document.getElementById('marker-layer'),
+        nameAmber: document.getElementById('name-amber'),
+        nameSapphire: document.getElementById('name-sapphire'),
+        peakText: document.getElementById('peak-text')
+      };
+
+      // Posicao e tamanho opcionais via query string (?pos=bottom-right&w=420&h=210)
+      const pos = params.get('pos') || 'bottom-right';
+      const allowedPos = new Set(['bottom-right', 'bottom-left', 'top-right', 'top-left', 'center']);
+      els.card.className = 'souls-graph-card pos-' + (allowedPos.has(pos) ? pos : 'bottom-right');
+      const customW = Number(params.get('w'));
+      const customH = Number(params.get('h'));
+      if (Number.isFinite(customW) && customW >= 260 && customW <= 1200) {
+        document.documentElement.style.setProperty('--card-w', Math.round(customW) + 'px');
+      }
+      if (Number.isFinite(customH) && customH >= 140 && customH <= 700) {
+        document.documentElement.style.setProperty('--card-h', Math.round(customH) + 'px');
+      }
+
+      els.clipAmberRect.setAttribute('x', String(PAD_L));
+      els.clipAmberRect.setAttribute('y', '0');
+      els.clipAmberRect.setAttribute('width', String(PLOT_W + 4));
+      els.clipAmberRect.setAttribute('height', String(Y_ZERO));
+
+      els.clipSapphireRect.setAttribute('x', String(PAD_L));
+      els.clipSapphireRect.setAttribute('y', String(Y_ZERO));
+      els.clipSapphireRect.setAttribute('width', String(PLOT_W + 4));
+      els.clipSapphireRect.setAttribute('height', String(SVG_H - Y_ZERO));
+
+      let wsUrl = params.get('ws') || 'ws://127.0.0.1:31337';
+      let currentMatchId = '';
+      let points = [];
+      let teamNames = { amber: 'Amber', sapphire: 'Sapphire' };
+      let topbarVersion = -1;
+
+      function formatClock(sec) {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        const mins = Math.floor(s / 60);
+        const rem = s % 60;
+        return mins + ':' + String(rem).padStart(2, '0');
+      }
+
+      function formatSoulsShort(val) {
+        const abs = Math.abs(Math.round(Number(val) || 0));
+        if (abs >= 100000) return Math.round(abs / 1000) + 'k';
+        if (abs >= 1000) return (abs / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+        return String(abs);
+      }
+
+      function niceScaleMax(rawPeak) {
+        const minSpan = 3000;
+        const target = Math.max(minSpan, rawPeak * 1.15);
+        const steps = [3000, 5000, 8000, 10000, 15000, 20000, 30000, 40000, 50000, 75000, 100000, 150000, 200000];
+        for (const s of steps) {
+          if (target <= s) return s;
+        }
+        return Math.ceil(target / 50000) * 50000;
+      }
+
+      function saveSessionPoints() {
+        if (!currentMatchId || isMock) return;
+        try {
+          sessionStorage.setItem(STORAGE_PREFIX + currentMatchId, JSON.stringify(points));
+        } catch (err) { }
+      }
+
+      function loadSessionPoints(matchId) {
+        if (!matchId || isMock) return null;
+        try {
+          const raw = sessionStorage.getItem(STORAGE_PREFIX + matchId);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function pushPoint(t, amber, sapphire) {
+        const sec = Math.max(0, Math.floor(Number(t) || 0));
+        const a = Math.max(0, Math.round(Number(amber) || 0));
+        const s = Math.max(0, Math.round(Number(sapphire) || 0));
+        const diff = a - s;
+
+        if (points.length > 0 && sec + 15 < points[points.length - 1].t) {
+          points = [];
+        }
+        if (a === 0 && s === 0 && sec === 0) return;
+
+        const last = points[points.length - 1];
+        if (last && sec === last.t) {
+          last.amber = a;
+          last.sapphire = s;
+          last.diff = diff;
+        } else if (!last || sec - last.t >= SAMPLE_STEP_SEC) {
+          points.push({ t: sec, amber: a, sapphire: s, diff });
+          if (points.length > 2000) points.shift();
+        } else {
+          // Mantem ultimo ponto fresco para a ponta do grafico nao atrasar
+          last.amber = a;
+          last.sapphire = s;
+          last.diff = diff;
+          last.liveT = sec;
+        }
+      }
+
+      function extractTeamsSouls(data) {
+        let amber = Math.max(0, Number(data && data.amber_gold) || 0);
+        let sapphire = Math.max(0, Number(data && data.sapphire_gold) || 0);
+        if (amber === 0 && sapphire === 0 && data && Array.isArray(data.players)) {
+          for (const p of data.players) {
+            if (!p) continue;
+            const nw = Math.max(0, Number(p.networth) || 0);
+            if (p.team === 2) amber += nw;
+            else if (p.team === 3) sapphire += nw;
+          }
+        }
+        return { amber, sapphire };
+      }
+
+      function renderChart() {
+        els.nameAmber.textContent = teamNames.amber;
+        els.nameSapphire.textContent = teamNames.sapphire;
+
+        if (points.length === 0) {
+          els.card.classList.add('is-empty');
+          els.clock.textContent = '0:00';
+          els.leadText.textContent = 'Aguardando...';
+          els.leadText.className = 'graph-lead is-even';
+          els.peakText.textContent = 'Pico: --';
+          els.areaAmber.setAttribute('d', '');
+          els.areaSapphire.setAttribute('d', '');
+          els.lineAmber.setAttribute('d', '');
+          els.lineSapphire.setAttribute('d', '');
+          els.markerLayer.innerHTML = '';
+          drawGrid(5000, 0, 600);
+          return;
+        }
+
+        els.card.classList.remove('is-empty');
+
+        let maxAbs = 0;
+        let peakDiff = 0;
+        for (const pt of points) {
+          const abs = Math.abs(pt.diff);
+          if (abs > maxAbs) {
+            maxAbs = abs;
+            peakDiff = pt.diff;
+          }
+        }
+        const scaleMax = niceScaleMax(maxAbs);
+
+        const firstT = points[0].t;
+        const lastPt = points[points.length - 1];
+        const lastT = Math.max(firstT + 60, lastPt.liveT !== undefined ? lastPt.liveT : lastPt.t);
+        const spanT = Math.max(1, lastT - firstT);
+
+        drawGrid(scaleMax, firstT, lastT);
+
+        const coords = points.map((pt, idx) => {
+          const ptT = idx === points.length - 1 && pt.liveT !== undefined ? pt.liveT : pt.t;
+          const x = PAD_L + ((ptT - firstT) / spanT) * PLOT_W;
+          const clamped = Math.max(-scaleMax, Math.min(scaleMax, pt.diff));
+          const y = Y_ZERO - (clamped / scaleMax) * (PLOT_H / 2);
+          return { x, y };
+        });
+
+        if (coords.length === 1) {
+          coords.push({ x: PAD_L + PLOT_W, y: coords[0].y });
+        }
+
+        let lineD = '';
+        for (let i = 0; i < coords.length; i++) {
+          lineD += (i === 0 ? 'M' : 'L') + coords[i].x.toFixed(1) + ' ' + coords[i].y.toFixed(1) + ' ';
+        }
+        const firstX = coords[0].x.toFixed(1);
+        const lastX = coords[coords.length - 1].x.toFixed(1);
+        const zeroY = Y_ZERO.toFixed(1);
+        const areaD = lineD + `L${lastX} ${zeroY} L${firstX} ${zeroY} Z`;
+
+        els.lineAmber.setAttribute('d', lineD);
+        els.lineSapphire.setAttribute('d', lineD);
+        els.areaAmber.setAttribute('d', areaD);
+        els.areaSapphire.setAttribute('d', areaD);
+
+        const tip = coords[coords.length - 1];
+        const dotColor = lastPt.diff > 0 ? '#E7B659' : (lastPt.diff < 0 ? '#5B79E6' : '#f4f6fb');
+        els.markerLayer.innerHTML =
+          `<circle class="live-dot-ring" cx="${tip.x.toFixed(1)}" cy="${tip.y.toFixed(1)}" r="4" fill="${dotColor}" opacity="0.5"></circle>` +
+          `<circle cx="${tip.x.toFixed(1)}" cy="${tip.y.toFixed(1)}" r="2.8" fill="${dotColor}" stroke="#0c0e12" stroke-width="1"></circle>`;
+
+        els.clock.textContent = formatClock(lastPt.liveT !== undefined ? lastPt.liveT : lastPt.t);
+
+        if (Math.abs(lastPt.diff) < 100) {
+          els.leadText.textContent = 'EMPATE';
+          els.leadText.className = 'graph-lead is-even';
+        } else if (lastPt.diff > 0) {
+          els.leadText.textContent = teamNames.amber + ' +' + formatSoulsShort(lastPt.diff);
+          els.leadText.className = 'graph-lead is-amber';
+        } else {
+          els.leadText.textContent = teamNames.sapphire + ' +' + formatSoulsShort(lastPt.diff);
+          els.leadText.className = 'graph-lead is-sapphire';
+        }
+
+        if (Math.abs(peakDiff) < 100) {
+          els.peakText.textContent = 'Pico: 0';
+        } else {
+          const peakTeam = peakDiff > 0 ? teamNames.amber : teamNames.sapphire;
+          els.peakText.textContent = 'Pico: ' + peakTeam + ' +' + formatSoulsShort(peakDiff);
+        }
+      }
+
+      function drawGrid(scaleMax, startT, endT) {
+        const yTop = PAD_T;
+        const yBot = PAD_T + PLOT_H;
+        const midT = Math.round((startT + endT) / 2);
+        const label = formatSoulsShort(scaleMax);
+        const xRight = PAD_L + PLOT_W;
+        const xMid = PAD_L + PLOT_W / 2;
+
+        els.gridLayer.innerHTML =
+          `<line class="grid-line" x1="${PAD_L}" y1="${yTop}" x2="${xRight}" y2="${yTop}" />` +
+          `<line class="zero-line" x1="${PAD_L}" y1="${Y_ZERO}" x2="${xRight}" y2="${Y_ZERO}" />` +
+          `<line class="grid-line" x1="${PAD_L}" y1="${yBot}" x2="${xRight}" y2="${yBot}" />` +
+          `<text class="axis-label top-team" x="${PAD_L - 4}" y="${yTop + 4}" text-anchor="end">+${label}</text>` +
+          `<text class="axis-label" x="${PAD_L - 4}" y="${Y_ZERO + 3}" text-anchor="end">0</text>` +
+          `<text class="axis-label bot-team" x="${PAD_L - 4}" y="${yBot + 2}" text-anchor="end">-${label}</text>` +
+          `<text class="axis-label" x="${PAD_L}" y="${SVG_H - 3}" text-anchor="start">${formatClock(startT)}</text>` +
+          `<text class="axis-label" x="${xMid}" y="${SVG_H - 3}" text-anchor="middle">${formatClock(midT)}</text>` +
+          `<text class="axis-label" x="${xRight}" y="${SVG_H - 3}" text-anchor="end">${formatClock(endT)}</text>`;
+      }
+
+      function onGsiFrame(data) {
+        if (!data || (data.type && data.type !== 'GAME_STATE')) return;
+        const matchId = data.match_id ? String(data.match_id) : '';
+        if (matchId && matchId !== currentMatchId) {
+          currentMatchId = matchId;
+          const saved = loadSessionPoints(matchId);
+          points = saved ? saved : [];
+        }
+        const rawT = Number(data.match_time);
+        const t = Number.isFinite(rawT) && rawT > 0 ? Math.floor(rawT) : 0;
+        const souls = extractTeamsSouls(data);
+        pushPoint(t, souls.amber, souls.sapphire);
+        saveSessionPoints();
+        renderChart();
+      }
+
+      const pageToken = (typeof URLSearchParams === 'function' && location.search)
+        ? (new URLSearchParams(location.search).get('token') || '')
+        : '';
+      const withToken = (url) => {
+        if (!pageToken) return url;
+        return url + (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(pageToken);
+      };
+
+      async function hydrateFromServer() {
+        if (!/^https?:$/.test(location.protocol)) return;
+        try {
+          const [statusRes, histRes] = await Promise.all([
+            fetch(withToken('/api/status'), { cache: 'no-store' }),
+            fetch(withToken('/api/souls-history'), { cache: 'no-store' })
+          ]);
+          if (statusRes.ok) {
+            const st = await statusRes.json();
+            if (st && st.gsi_url && !params.has('ws')) wsUrl = st.gsi_url;
+          }
+          if (histRes.ok) {
+            const hist = await histRes.json();
+            if (hist && Array.isArray(hist.points) && hist.points.length > 0) {
+              if (hist.match_id) currentMatchId = String(hist.match_id);
+              points = hist.points.map((pt) => ({
+                t: Math.max(0, Math.floor(Number(pt.t) || 0)),
+                amber: Math.max(0, Math.round(Number(pt.amber) || 0)),
+                sapphire: Math.max(0, Math.round(Number(pt.sapphire) || 0)),
+                diff: Math.round(Number(pt.diff) || ((Number(pt.amber) || 0) - (Number(pt.sapphire) || 0)))
+              }));
+              saveSessionPoints();
+              renderChart();
+            }
+          }
+        } catch (err) { }
+      }
+
+      async function pollTopbarTeams() {
+        if (!/^https?:$/.test(location.protocol)) return;
+        try {
+          const res = await fetch(withToken('/api/topbar'), { cache: 'no-store' });
+          if (!res.ok) return;
+          const payload = await res.json();
+          if (!payload || payload.version === topbarVersion) return;
+          topbarVersion = payload.version;
+          const cfg = payload.config || {};
+          const swap = Boolean(cfg.swap);
+          const t1 = (cfg.team1 || '').trim() || 'Amber';
+          const t2 = (cfg.team2 || '').trim() || 'Sapphire';
+          teamNames = swap ? { amber: t2, sapphire: t1 } : { amber: t1, sapphire: t2 };
+          renderChart();
+        } catch (err) { }
+      }
+
+      async function connect() {
+        await hydrateFromServer();
+        let socket;
+        try {
+          socket = new WebSocket(wsUrl);
+        } catch (err) {
+          setTimeout(connect, RECONNECT_MS);
+          return;
+        }
+        socket.onmessage = (ev) => {
+          try {
+            onGsiFrame(JSON.parse(ev.data));
+          } catch (err) { }
+        };
+        socket.onclose = () => setTimeout(connect, RECONNECT_MS);
+        socket.onerror = () => socket.close();
+      }
+
+      function startMock() {
+        const script = [
+          [0, 0], [60, 400], [120, 1100], [180, 1900], [240, 2600],
+          [300, 3800], [360, 5200], [420, 4600], [480, 6100], [540, 7400],
+          [600, 5900], [660, 3100], [720, 1200], [780, -900], [840, -3400],
+          [900, -5800], [960, -7200], [1020, -4900], [1080, -2100], [1140, 600],
+          [1200, 2800], [1260, 4900], [1320, 6400], [1380, 8100]
+        ];
+        points = script.map(([t, diff]) => ({
+          t,
+          amber: 50000 + Math.max(0, diff),
+          sapphire: 50000 + Math.max(0, -diff),
+          diff
+        }));
+        renderChart();
+
+        let simT = 1385;
+        let simDiff = 8100;
+        setInterval(() => {
+          simT += 5;
+          simDiff += Math.round((Math.random() - 0.44) * 900);
+          pushPoint(simT, 80000 + Math.max(0, simDiff), 80000 + Math.max(0, -simDiff));
+          renderChart();
+        }, 1200);
+      }
+
+      if (isMock) {
+        startMock();
+      } else {
+        renderChart();
+        connect();
+        pollTopbarTeams();
+        setInterval(pollTopbarTeams, 2000);
+      }
+    })();
+  </script>
+</body>
+
+</html>

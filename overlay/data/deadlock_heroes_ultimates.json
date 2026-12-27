@@ -1,0 +1,332 @@
+[
+  {
+    "hero": "Abrams",
+    "ultimate": "Seismic Impact",
+    "ultimate_file": "bull_jump_psd.png"
+  },
+  {
+    "hero": "Apollo",
+    "ultimate": "Itani Lo Sahn",
+    "ultimate_file": "fencer_ult_psd.png"
+  },
+  {
+    "hero": "Baba",
+    "ultimate": "Feed The Birds",
+    "ultimate_file": "pigeon_launcher_psd.png"
+  },
+  {
+    "hero": "Bebop",
+    "ultimate": "Hyper Beam",
+    "ultimate_file": "bebop_hyper_beam_psd.png"
+  },
+  {
+    "hero": "Billy",
+    "ultimate": "Chain Gang",
+    "ultimate_file": "goat_chaingang_psd.png"
+  },
+  {
+    "hero": "Boho",
+    "ultimate": "",
+    "ultimate_file": "vindicta_flight_psd.png"
+  },
+  {
+    "hero": "Bomber",
+    "ultimate": "",
+    "ultimate_file": "nano_tunnel_vision_psd.png"
+  },
+  {
+    "hero": "Cadence",
+    "ultimate": "",
+    "ultimate_file": "cadence_ability_4_psd.png"
+  },
+  {
+    "hero": "Calico",
+    "ultimate": "Return to Shadows",
+    "ultimate_file": "nano_shadow_pulse_psd.png"
+  },
+  {
+    "hero": "Celeste",
+    "ultimate": "Shining Wonder",
+    "ultimate_file": "unicorn_orb_psd.png"
+  },
+  {
+    "hero": "Deadman Danny",
+    "ultimate": "Close The Deal",
+    "ultimate_file": "deadpack_flight_psd.png"
+  },
+  {
+    "hero": "Drifter",
+    "ultimate": "Eternal Night",
+    "ultimate_file": "darkness_psd.png"
+  },
+  {
+    "hero": "Druid",
+    "ultimate": "",
+    "ultimate_file": "nano_tunnel_vision_psd.png"
+  },
+  {
+    "hero": "Dynamo",
+    "ultimate": "Singularity",
+    "ultimate_file": "sumo_vacuum_psd.png"
+  },
+  {
+    "hero": "Fathom",
+    "ultimate": "Lurker's Ambush",
+    "ultimate_file": "slork_invis_psd.png"
+  },
+  {
+    "hero": "Fortuna",
+    "ultimate": "",
+    "ultimate_file": "nano_tunnel_vision_psd.png"
+  },
+  {
+    "hero": "Generic Person",
+    "ultimate": "",
+    "ultimate_file": "genericperson_ability_4_psd.png"
+  },
+  {
+    "hero": "Graf",
+    "ultimate": "",
+    "ultimate_file": "nano_tunnel_vision_psd.png"
+  },
+  {
+    "hero": "Graves",
+    "ultimate": "Borrowed Decree",
+    "ultimate_file": "necro_gravestone_psd.png"
+  },
+  {
+    "hero": "Grey Talon",
+    "ultimate": "Guided Owl",
+    "ultimate_file": "archer_guided_arrow_psd.png"
+  },
+  {
+    "hero": "Gunslinger",
+    "ultimate": "Demontrigger Blitz",
+    "ultimate_file": "tokamak_hot_shot_psd.png"
+  },
+  {
+    "hero": "Haze",
+    "ultimate": "Bullet Dance",
+    "ultimate_file": "haze_bullet_flurry_psd.png"
+  },
+  {
+    "hero": "Holliday",
+    "ultimate": "Spirit Lasso",
+    "ultimate_file": "holliday_spirit_lasso_psd.png"
+  },
+  {
+    "hero": "Infernus",
+    "ultimate": "Concussive Combustion",
+    "ultimate_file": "inferno_bomb_psd.png"
+  },
+  {
+    "hero": "Ivy",
+    "ultimate": "Air Drop",
+    "ultimate_file": "tengu_lightning_crash_psd.png"
+  },
+  {
+    "hero": "Kali",
+    "ultimate": "",
+    "ultimate_file": "bebop_sticky_bomb_psd.png"
+  },
+  {
+    "hero": "Kelvin",
+    "ultimate": "Frozen Shelter",
+    "ultimate_file": "frozen_shelter_psd.png"
+  },
+  {
+    "hero": "Lady Geist",
+    "ultimate": "Soul Exchange",
+    "ultimate_file": "blood_exchange_psd.png"
+  },
+  {
+    "hero": "Lash",
+    "ultimate": "Death Slam",
+    "ultimate_file": "lash_counter_lash_psd.png"
+  },
+  {
+    "hero": "McGinnis",
+    "ultimate": "Heavy Barrage",
+    "ultimate_file": "engineer_rockets_psd.png"
+  },
+  {
+    "hero": "Mina",
+    "ultimate": "Nox Nostra",
+    "ultimate_file": "vampirebat_nox_nostra_psd.png"
+  },
+  {
+    "hero": "Mirage",
+    "ultimate": "Traveler",
+    "ultimate_file": "mirage_teleport_psd.png"
+  },
+  {
+    "hero": "Mo & Krill",
+    "ultimate": "Combo",
+    "ultimate_file": "grappler_combo_psd.png"
+  },
+  {
+    "hero": "Nurse Harrow",
+    "ultimate": "Lurking Terrors",
+    "ultimate_file": "medicine_bag_psd.png"
+  },
+  {
+    "hero": "Opera",
+    "ultimate": "",
+    "ultimate_file": "nano_tunnel_vision_psd.png"
+  },
+  {
+    "hero": "Paige",
+    "ultimate": "Rallying Charge",
+    "ultimate_file": "bookworm_charge_psd.png"
+  },
+  {
+    "hero": "Paradox",
+    "ultimate": "Paradoxical Swap",
+    "ultimate_file": "chrono_swap_psd.png"
+  },
+  {
+    "hero": "Pocket",
+    "ultimate": "Affliction",
+    "ultimate_file": "synth_affliction_psd.png"
+  },
+  {
+    "hero": "Rat King",
+    "ultimate": "Rule, Ratannia!",
+    "ultimate_file": "ratking_flag_psd.png"
+  },
+  {
+    "hero": "Raven",
+    "ultimate": "Revelation",
+    "ultimate_file": "sumo_pork_bun_psd.png"
+  },
+  {
+    "hero": "Rem",
+    "ultimate": "Naptime",
+    "ultimate_file": "familiar_sleep_psd.png"
+  },
+  {
+    "hero": "Rutger",
+    "ultimate": "",
+    "ultimate_file": "rutger_pulse_psd.png"
+  },
+  {
+    "hero": "Seven",
+    "ultimate": "Storm Cloud",
+    "ultimate_file": "giga_storm_psd.png"
+  },
+  {
+    "hero": "Shield Guy",
+    "ultimate": "",
+    "ultimate_file": "nano_tunnel_vision_psd.png"
+  },
+  {
+    "hero": "Shiv",
+    "ultimate": "Killing Blow",
+    "ultimate_file": "shiv_killing_blow_psd.png"
+  },
+  {
+    "hero": "Silver",
+    "ultimate": "Lycan Curse",
+    "ultimate_file": "werewolf_lycancurse_psd.png"
+  },
+  {
+    "hero": "Sinclair",
+    "ultimate": "Audience Participation",
+    "ultimate_file": "magician_copyult_psd.png"
+  },
+  {
+    "hero": "Skyrunner",
+    "ultimate": "Demontrigger Blitz",
+    "ultimate_file": "tokamak_hot_shot_psd.png"
+  },
+  {
+    "hero": "Solomon",
+    "ultimate": "Develop Queen",
+    "ultimate_file": "chessmaster_queen_psd.png"
+  },
+  {
+    "hero": "Swan",
+    "ultimate": "",
+    "ultimate_file": "nano_tunnel_vision_psd.png"
+  },
+  {
+    "hero": "TargetDummy",
+    "ultimate": "",
+    "ultimate_file": "targetdummy_ability_4_psd.png"
+  },
+  {
+    "hero": "The Boss",
+    "ultimate": "",
+    "ultimate_file": "the_boss_setting_sun_psd.png"
+  },
+  {
+    "hero": "The Doorman",
+    "ultimate": "Hotel Guest",
+    "ultimate_file": "doorman_elevator_psd.png"
+  },
+  {
+    "hero": "Thumper",
+    "ultimate": "",
+    "ultimate_file": "thumper_ability_4_psd.png"
+  },
+  {
+    "hero": "Trapper",
+    "ultimate": "Crawling Plague",
+    "ultimate_file": "trapper_spider_wave_psd.png"
+  },
+  {
+    "hero": "Vandal",
+    "ultimate": "",
+    "ultimate_file": "wraith_lift_psd.png"
+  },
+  {
+    "hero": "Venator",
+    "ultimate": "Ira Domini",
+    "ultimate_file": "priest_crossbow_psd.png"
+  },
+  {
+    "hero": "Victor",
+    "ultimate": "Shocking Reanimation",
+    "ultimate_file": "frank_shocking_reanimation_psd.png"
+  },
+  {
+    "hero": "Vindicta",
+    "ultimate": "Assassinate",
+    "ultimate_file": "hornet_assassinate_psd.png"
+  },
+  {
+    "hero": "Violet",
+    "ultimate": "Abstract Landscape",
+    "ultimate_file": "artist_landscape_psd.png"
+  },
+  {
+    "hero": "Viscous",
+    "ultimate": "Goo Ball",
+    "ultimate_file": "viscous_goo_sphere_psd.png"
+  },
+  {
+    "hero": "Vyper",
+    "ultimate": "Petrifying Bola",
+    "ultimate_file": "viper_petrifybola_psd.png"
+  },
+  {
+    "hero": "Warden",
+    "ultimate": "Last Stand",
+    "ultimate_file": "warden_riot_protocol_psd.png"
+  },
+  {
+    "hero": "Wraith",
+    "ultimate": "Telekinesis",
+    "ultimate_file": "wraith_lift_psd.png"
+  },
+  {
+    "hero": "Wrecker",
+    "ultimate": "Overload",
+    "ultimate_file": "mirage_sunfire_cataclysm_psd.png"
+  },
+  {
+    "hero": "Yamato",
+    "ultimate": "Shadow Transformation",
+    "ultimate_file": "yamato_blinding_steel_psd.png"
+  }
+]

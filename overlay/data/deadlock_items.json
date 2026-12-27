@@ -1,0 +1,1100 @@
+{
+  "vitality": [
+    {
+      "name": "Battle Vest",
+      "development_name": "upgrade_regenerating_bullet_shield",
+      "file": "battle_vest_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Bullet Lifesteal",
+      "development_name": "upgrade_vampire",
+      "file": "bullet_lifesteal_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Bullet Resilience",
+      "development_name": "upgrade_improved_bullet_armor",
+      "file": "bullet_resilience_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Cheat Death",
+      "development_name": "upgrade_cheat_death",
+      "file": "cheat_death_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Colossus",
+      "development_name": "upgrade_colossus",
+      "file": "colossus_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Counterspell",
+      "development_name": "upgrade_counterspell",
+      "file": "counterspell_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Debuff Reducer",
+      "development_name": "upgrade_debuff_reducer",
+      "file": "debuff_reducer_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Dispel Magic",
+      "development_name": "upgrade_reduce_debuff_duration",
+      "file": "debuff_remover_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Divine Barrier",
+      "development_name": "upgrade_divine_barrier",
+      "file": "divine_barrier_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Diviner's Kevlar",
+      "development_name": "upgrade_diviners_kevlar",
+      "file": "diviners_kevlar_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Enchanter's Emblem",
+      "development_name": "upgrade_magic_shield",
+      "file": "enchanters_emblem_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Enduring Speed",
+      "development_name": "upgrade_cardio_calibrator",
+      "file": "enduring_speed_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Extra Health",
+      "development_name": "upgrade_health",
+      "file": "extra_health_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Extra Regen",
+      "development_name": "upgrade_endurance",
+      "file": "extra_regen_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Extra Stamina",
+      "development_name": "upgrade_improved_stamina",
+      "file": "extra_stamina_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Fortitude",
+      "development_name": "upgrade_chonky",
+      "file": "fortitude_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Fury Trance",
+      "development_name": "upgrade_fury_trance",
+      "file": "fury_trance_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Grit",
+      "development_name": "upgrade_grit",
+      "file": "grit_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Guardian Ward",
+      "development_name": "upgrade_guardian_ward",
+      "file": "guardian_ward_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Healbane",
+      "development_name": "upgrade_healbane",
+      "file": "healbane_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Healing Booster",
+      "development_name": "upgrade_healing_booster",
+      "file": "healing_booster_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Healing Nova",
+      "development_name": "upgrade_health_nova",
+      "file": "healing_nova_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Healing Rite",
+      "development_name": "upgrade_health_stimpak",
+      "file": "healing_rite_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Healing Tempo",
+      "development_name": "upgrade_healbuff",
+      "file": "healing_tempo_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Indomitable",
+      "development_name": "upgrade_auto_cleanse",
+      "file": "indomitable_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Infuser",
+      "development_name": "upgrade_infuser",
+      "file": "infuser_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Inhibitor",
+      "development_name": "upgrade_inhibitor",
+      "file": "inhibitor_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Juggernaut",
+      "development_name": "upgrade_juggernaut",
+      "file": "juggernaut_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Leech",
+      "development_name": "upgrade_damage_recycler",
+      "file": "leech_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Lifestrike",
+      "development_name": "upgrade_boxing_glove",
+      "file": "lifestrike_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Majestic Leap",
+      "development_name": "upgrade_rocket_booster",
+      "file": "majestic_leap_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Melee Lifesteal",
+      "development_name": "upgrade_lifestrike_gauntlets",
+      "file": "melee_lifesteal_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Metal Skin",
+      "development_name": "upgrade_metal_skin",
+      "file": "metal_skin_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Phantom Strike",
+      "development_name": "upgrade_phantom_strike",
+      "file": "phantom_strike_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Plated Armor",
+      "development_name": "upgrade_deflecting_armor",
+      "file": "plated_armor_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Reactive Barrier",
+      "development_name": "upgrade_vex_barrier",
+      "file": "reactive_barrier_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Rebuttal",
+      "development_name": "upgrade_melee_rebuttal",
+      "file": "rebuttal_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Rescue Beam",
+      "development_name": "upgrade_rescue_beam",
+      "file": "rescue_beam_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Restorative Locket",
+      "development_name": "upgrade_restorative_locket",
+      "file": "restorative_locket_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Return Fire",
+      "development_name": "upgrade_return_fire",
+      "file": "return_fire_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Siphon Bullets",
+      "development_name": "upgrade_siphon_bullets",
+      "file": "siphon_bullets_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Spellbreaker",
+      "development_name": "upgrade_spellbreaker",
+      "file": "spellbreaker_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Spirit Lifesteal",
+      "development_name": "upgrade_health_stealing_magic",
+      "file": "spirit_lifesteal_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Spirit Resilience",
+      "development_name": "upgrade_tech_purge",
+      "file": "spirit_resilience_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Spirit Shielding",
+      "development_name": "upgrade_spirit_bubble",
+      "file": "spirit_shielding_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Sprint Boots",
+      "development_name": "upgrade_sprint_booster",
+      "file": "sprint_boots_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Stamina Mastery",
+      "development_name": "upgrade_superior_stamina",
+      "file": "stamina_mastery_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Trophy Collector",
+      "development_name": "upgrade_trophy_collector",
+      "file": "trophy_collector_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Unstoppable",
+      "development_name": "upgrade_unstoppable",
+      "file": "unstoppable_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Vampiric Burst",
+      "development_name": "upgrade_surging_power",
+      "file": "vampiric_burst_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Veil Walker",
+      "development_name": "upgrade_veil_walker",
+      "file": "veil_walker_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Warp Stone",
+      "development_name": "upgrade_warp_stone",
+      "file": "warp_stone_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Weapon Shielding",
+      "development_name": "upgrade_weapon_shielding",
+      "file": "weapon_shielding_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Witchmail",
+      "development_name": "upgrade_absorbing_armor",
+      "file": "witchmail_psd.png",
+      "tier": 4,
+      "cost": 6400
+    }
+  ],
+  "weapon": [
+    {
+      "name": "Active Reload",
+      "development_name": "upgrade_active_reload",
+      "file": "active_reload_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Alchemical Fire",
+      "development_name": "upgrade_thermal_detonator",
+      "file": "alchemical_fire_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Armor Piercer",
+      "development_name": "upgrade_aprounds",
+      "file": "armor_piercing_rounds_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Ballistic Enchantment",
+      "development_name": "upgrade_bulletshredimbue",
+      "file": "alchemical_seal_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Berserker",
+      "development_name": "upgrade_berserker",
+      "file": "berserker_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Blood Tribute",
+      "development_name": "upgrade_blood_tribute",
+      "file": "blood_tribute_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Burst Fire",
+      "development_name": "upgrade_burst_fire",
+      "file": "burst_fire_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Capacitor",
+      "development_name": "upgrade_capacitor",
+      "file": "capacitor_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Close Quarters",
+      "development_name": "upgrade_close_range",
+      "file": "close_quarters_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Crippling Headshot",
+      "development_name": "upgrade_banshee_slugs",
+      "file": "crippling_headshot_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Crushing Fists",
+      "development_name": "upgrade_crushing_fists",
+      "file": "crushing_fists_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Cultist Sacrifice",
+      "development_name": "upgrade_non_player_bonus_sacrifice",
+      "file": "cultist_sacrifice_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Escalating Resilience",
+      "development_name": "upgrade_reinforcing_casings",
+      "file": "escalating_resilience_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Express Shot",
+      "development_name": "upgrade_express_shot",
+      "file": "express_shot_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Extended Magazine",
+      "development_name": "upgrade_clip_size",
+      "file": "basic_magazine_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Fleetfoot",
+      "development_name": "upgrade_fleetfoot_boots",
+      "file": "fleetfoot_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Frenzy",
+      "development_name": "upgrade_fervor",
+      "file": "frenzy_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Glass Cannon",
+      "development_name": "upgrade_glass_cannon",
+      "file": "glass_cannon_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Headhunter",
+      "development_name": "upgrade_headhunter",
+      "file": "headhunter_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Headshot Booster",
+      "development_name": "upgrade_headshot_booster",
+      "file": "headshot_booster_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Heroic Aura",
+      "development_name": "upgrade_dps_aura",
+      "file": "heroic_aura_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "High-Velocity Rounds",
+      "development_name": "upgrade_high_velocity_mag",
+      "file": "high_velocity_rounds_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Hollow Point",
+      "development_name": "upgrade_hollow_point_rounds",
+      "file": "hollow_point_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Hunter's Aura",
+      "development_name": "upgrade_bullet_armor_reduction_aura",
+      "file": "hunters_aura_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Intensifying Magazine",
+      "development_name": "upgrade_intensifying_clip",
+      "file": "intensifying_magazine_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Kinetic Dash",
+      "development_name": "upgrade_kinetic_sash",
+      "file": "kinetic_dash_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Long Range",
+      "development_name": "upgrade_long_range",
+      "file": "long_range_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Lucky Shot",
+      "development_name": "upgrade_critshot",
+      "file": "lucky_shot_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Melee Charge",
+      "development_name": "upgrade_melee_charge",
+      "file": "melee_charge_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Monster Rounds",
+      "development_name": "upgrade_non_player_bonus",
+      "file": "monster_rounds_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Mystic Shot",
+      "development_name": "upgrade_crackshot",
+      "file": "mystic_shot_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Opening Rounds",
+      "development_name": "upgrade_pristine_emblem",
+      "file": "opening_rounds_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Point Blank",
+      "development_name": "upgrade_close_quarter_combat",
+      "file": "point_blank_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Rapid Rounds",
+      "development_name": "upgrade_rapid_rounds",
+      "file": "rapid_rounds_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Recharging Rush",
+      "development_name": "upgrade_rechargingbullets",
+      "file": "recharging_rounds_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Restorative Shot",
+      "development_name": "upgrade_medic_bullets",
+      "file": "restorative_shot_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Ricochet",
+      "development_name": "upgrade_ricochet",
+      "file": "ricochet_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Shadow Weave",
+      "development_name": "upgrade_cloaking_device_active",
+      "file": "shadow_weave_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Sharpshooter",
+      "development_name": "upgrade_sharpshooter",
+      "file": "sharp_shooter_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Silencer",
+      "development_name": "upgrade_proc_silence",
+      "file": "silencer_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Slowing Bullets",
+      "development_name": "upgrade_slowing_bullets",
+      "file": "slowing_bullets_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Spellslinger",
+      "development_name": "upgrade_enchanted_holsters",
+      "file": "spell_slinger_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Spirit Rend",
+      "development_name": "upgrade_spellslinger_headshots",
+      "file": "spellslinger_headshots_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Spirit Shredder",
+      "development_name": "upgrade_tech_defense_shredders",
+      "file": "spirit_shredder_bullets_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Spiritual Overflow",
+      "development_name": "upgrade_tech_overflow",
+      "file": "spiritual_overflow_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Split Shot",
+      "development_name": "upgrade_split_shot",
+      "file": "split_shot_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Stalker",
+      "development_name": "upgrade_weapon_backstabber",
+      "file": "backstabber_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Swift Striker",
+      "development_name": "upgrade_blitz_bullets",
+      "file": "swift_striker_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Tesla Bullets",
+      "development_name": "upgrade_chain_lightning",
+      "file": "tesla_bullets_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Titanic Magazine",
+      "development_name": "upgrade_titan_round",
+      "file": "titanic_magazine_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Toxic Bullets",
+      "development_name": "upgrade_toxic_bullets",
+      "file": "toxic_bullets_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Weakening Headshot",
+      "development_name": "upgrade_headshot_booster2",
+      "file": "weakening_headshot_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Weighted Shots",
+      "development_name": "upgrade_weighted_shots",
+      "file": "weighted_shots_psd.png",
+      "tier": 3,
+      "cost": 3200
+    }
+  ],
+  "spirit": [
+    {
+      "name": "Arcane Surge",
+      "development_name": "upgrade_arcane_surge",
+      "file": "arcane_surge_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Arctic Blast",
+      "development_name": "upgrade_arctic_blast",
+      "file": "arctic_blast_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Boundless Spirit",
+      "development_name": "upgrade_boundless_spirit",
+      "file": "boundless_spirit_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Bullet Resist Shredder",
+      "development_name": "upgrade_bullet_resist_shredder",
+      "file": "bullet_resist_shredder_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Cold Front",
+      "development_name": "upgrade_cold_front",
+      "file": "cold_front_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Compress Cooldown",
+      "development_name": "upgrade_magic_tempo",
+      "file": "improved_cooldown_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Cursed Relic",
+      "development_name": "upgrade_glitch",
+      "file": "curse_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Decay",
+      "development_name": "upgrade_rupture",
+      "file": "decay_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Disarming Hex",
+      "development_name": "upgrade_greater_withering_whip",
+      "file": "disarming_hex_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Duration Extender",
+      "development_name": "upgrade_arcane_extension",
+      "file": "duration_extender_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Echo Shard",
+      "development_name": "upgrade_ability_power_shard",
+      "file": "echo_shard_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Escalating Exposure",
+      "development_name": "upgrade_escalating_exposure",
+      "file": "escalating_exposure_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Ethereal Shift",
+      "development_name": "upgrade_self_bubble",
+      "file": "ethereal_shift_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Extra Charge",
+      "development_name": "upgrade_extra_charge",
+      "file": "extra_charge_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Extra Spirit",
+      "development_name": "upgrade_improved_spirit",
+      "file": "extra_spirit_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Focus Lens",
+      "development_name": "upgrade_focus_lens",
+      "file": "focus_lens_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Golden Goose Egg",
+      "development_name": "upgrade_goose_egg",
+      "file": "goose_egg_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Greater Expansion",
+      "development_name": "upgrade_tech_range",
+      "file": "greater_expansion_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Improved Spirit",
+      "development_name": "upgrade_soaring_spirit",
+      "file": "improved_spirit_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Knockdown",
+      "development_name": "upgrade_target_stun",
+      "file": "knockdown_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Lightning Scroll",
+      "development_name": "upgrade_ultimate_burst",
+      "file": "lightning_scroll_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Magic Carpet",
+      "development_name": "upgrade_magic_carpet",
+      "file": "magic_carpet_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Mercurial Magnum",
+      "development_name": "upgrade_ethereal_bullets",
+      "file": "mercurial_magnum_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Mystic Burst",
+      "development_name": "upgrade_magic_burst",
+      "file": "mystic_burst_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Mystic Expansion",
+      "development_name": "upgrade_magic_reach",
+      "file": "mystic_reach_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Mystic Regeneration",
+      "development_name": "upgrade_mystic_regeneration",
+      "file": "mystic_regen_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Mystic Reverb",
+      "development_name": "upgrade_mystic_reverb",
+      "file": "mystic_reverb_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Mystic Slow",
+      "development_name": "upgrade_magic_slow",
+      "file": "mystic_slow_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Mystic Vulnerability",
+      "development_name": "upgrade_magic_vulnerability",
+      "file": "mystic_vulnerability_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Quicksilver Reload",
+      "development_name": "upgrade_quick_silver",
+      "file": "quicksilver_reload_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Radiant Regeneration",
+      "development_name": "upgrade_resonant_healing",
+      "file": "radiant_regeneration_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Rapid Recharge",
+      "development_name": "upgrade_rapid_recharge",
+      "file": "rapid_recharge_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Refresher",
+      "development_name": "upgrade_ability_refresher",
+      "file": "refresher_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Rusted Barrel",
+      "development_name": "upgrade_withering_whip",
+      "file": "rusted_barrel_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Scourge",
+      "development_name": "upgrade_discord",
+      "file": "scourge_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Silence Wave",
+      "development_name": "upgrade_targeted_silence",
+      "file": "silence_glyph_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Slowing Hex",
+      "development_name": "upgrade_containment",
+      "file": "slowing_hex_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Spirit Burn",
+      "development_name": "upgrade_spirit_burn",
+      "file": "spirit_burn_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Spirit Sap",
+      "development_name": "upgrade_spirit_sap",
+      "file": "spirit_sap_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Spirit Snatch",
+      "development_name": "upgrade_spirit_snatch",
+      "file": "spirit_snatch_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Spirit Strike",
+      "development_name": "upgrade_acolytes_glove",
+      "file": "spirit_strike_psd.png",
+      "tier": 1,
+      "cost": 800
+    },
+    {
+      "name": "Superior Cooldown",
+      "development_name": "upgrade_cooldown_reduction",
+      "file": "superior_cooldown_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Superior Duration",
+      "development_name": "upgrade_imbued_duration_extender",
+      "file": "superior_duration_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Suppressor",
+      "development_name": "upgrade_suppressor",
+      "file": "suppressor_psd.png",
+      "tier": 2,
+      "cost": 1600
+    },
+    {
+      "name": "Surge of Power",
+      "development_name": "upgrade_magic_storm",
+      "file": "surge_of_power_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Tankbuster",
+      "development_name": "upgrade_magic_shock",
+      "file": "tankbuster_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Torment Pulse",
+      "development_name": "upgrade_tech_damage_pulse",
+      "file": "torment_pulse_psd.png",
+      "tier": 3,
+      "cost": 3200
+    },
+    {
+      "name": "Transcendent Cooldown",
+      "development_name": "upgrade_transcendent_cooldown",
+      "file": "transcendent_cooldown_psd.png",
+      "tier": 4,
+      "cost": 6400
+    },
+    {
+      "name": "Vortex Web",
+      "development_name": "upgrade_aoe_root",
+      "file": "vortex_web_psd.png",
+      "tier": 4,
+      "cost": 6400
+    }
+  ]
+}

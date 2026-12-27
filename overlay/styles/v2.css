@@ -1,0 +1,20 @@
+/* Aparência V2 compartilhada pelo overlay principal e pelo preview. */
+
+.player-card {
+    background-image: none;
+    border-radius: 0;
+    opacity: 1;
+}
+
+.player-card::after {
+    border-radius: 0;
+}
+
+/* Mantém o ícone da ult maior e bem visível dentro do badge. */
+.ult-icon {
+    width: 100%;
+    height: 100%;
+    padding: 7.5px;
+    box-sizing: border-box;
+    object-fit: contain;
+}

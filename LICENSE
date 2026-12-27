@@ -1,0 +1,61 @@
+LICENÇA PROPRIETÁRIA — TODOS OS DIREITOS RESERVADOS (ALL RIGHTS RESERVED)
+
+Copyright (c) 2026 Leatch (YoLeatch). Todos os direitos reservados.
+
+O software "Deadlock GSI" ("Leatch - GSI"), incluindo, sem limitação, código-fonte,
+executáveis, bibliotecas dinâmicas (DLLs), scripts, interface gráfica (Launcher),
+overlays, documentação e demais arquivos associados ("Software"), é de propriedade
+exclusiva de Leatch (YoLeatch) e está protegido por leis de direitos autorais e
+tratados internacionais aplicáveis.
+
+1. USO AUTORIZADO
+É concedida uma licença limitada, pessoal, intransferível, não exclusiva e
+revogável para baixar, instalar e executar o Software exclusivamente conforme
+os termos da sua licença válida (quando aplicável), para uso pessoal ou de
+transmissão autorizado pelo detentor dos direitos.
+
+2. RESTRIÇÕES
+Sem autorização prévia e por escrito de Leatch (YoLeatch), você NÃO pode:
+  a) copiar, reproduzir, distribuir, sublicenciar, alugar, vender ou
+     disponibilizar publicamente o Software, no todo ou em parte;
+  b) modificar, adaptar, traduzir ou criar obras derivadas com base no Software;
+  c) realizar engenharia reversa, descompilar, desmontar ou tentar extrair o
+     código-fonte ou lógica interna do Software, salvo na medida estritamente
+     permitida pela legislação aplicável;
+  d) remover, ocultar ou alterar avisos de direitos autorais, marcas, créditos
+     ou informações de licença;
+  e) burlar, desativar, adulterar ou compartilhar indevidamente mecanismos de
+     autenticação, licenciamento ou controle de dispositivos.
+
+3. REPOSITÓRIO E ARQUIVOS PÚBLICOS
+Quando disponibilizados publicamente para fins de transparência, documentação,
+personalização de overlays ou verificação de releases, os arquivos não sensíveis
+permanecem regidos por esta licença. A visualização pública desses arquivos não
+concede direitos adicionais de redistribuição ou uso comercial além dos
+expressamente descritos neste documento.
+
+4. COMPONENTES E ATIVOS DE TERCEIROS
+Este Software pode interagir com ou incluir referências a componentes e ativos de
+terceiros, que permanecem de propriedade de seus respectivos titulares e sujeitos
+às suas próprias licenças e termos de uso, incluindo:
+  - Microsoft Edge WebView2 SDK (Microsoft Corporation);
+  - Cloudflare Tunnel / cloudflared (Cloudflare, Inc., baixado sob demanda);
+  - ValveResourceFormat / Source 2 Viewer CLI (baixado sob demanda, se ativado);
+  - Ativos, nomes, ícones e dados do jogo Deadlock (Valve Corporation).
+Deadlock GSI é um projeto independente e não é afiliado, endossado ou
+patrocinado pela Valve Corporation.
+
+5. ISENÇÃO DE GARANTIAS E LIMITAÇÃO DE RESPONSABILIDADE
+O SOFTWARE É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA" ("AS IS"), SEM GARANTIAS
+DE QUALQUER TIPO, EXPRESSAS OU IMPLÍCITAS, INCLUINDO, SEM LIMITAÇÃO, GARANTIAS
+DE COMERCIALIZAÇÃO, ADEQUAÇÃO A UM PROPÓSITO ESPECÍFICO E NÃO VIOLAÇÃO. EM
+NENHUMA HIPÓTESE OS AUTORES OU DETENTORES DOS DIREITOS SERÃO RESPONSÁVEIS POR
+QUAISQUER DANOS DIRETOS, INDIRETOS, INCIDENTAIS, ESPECIAIS OU CONSEQUENCIAIS
+DECORRENTES DO USO OU DA INCAPACIDADE DE USO DO SOFTWARE.
+
+6. ENCERRAMENTO
+O descumprimento de qualquer termo desta licença encerra automaticamente os
+direitos de uso concedidos, podendo resultar na revogação da licença de acesso.
+
+Contato para licenciamento e autorizações:
+  GitHub: https://github.com/YoLeatch

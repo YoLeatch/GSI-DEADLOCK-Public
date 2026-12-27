@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabela de Souls (Top 12) - Deadlock GSI</title>
+  <link rel="stylesheet" href="styles/style.css">
+  <style>
+    :root {
+      --amber: #E7B659;
+      --amber-fill: rgba(231, 182, 89, 0.24);
+      --sapphire: #5B79E6;
+      --sapphire-fill: rgba(91, 121, 230, 0.26);
+      --bg-card: rgba(12, 14, 18, 0.86);
+      --border-card: rgba(255, 255, 255, 0.11);
+      --text-main: #f4f6fb;
+      --text-muted: rgba(244, 246, 251, 0.58);
+      --card-w: 340px;
+      --card-h: 386px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: 'Valve Occult', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+    }
+
+    .souls-table-card {
+      position: fixed;
+      width: var(--card-w);
+      height: var(--card-h);
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      padding: 9px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .souls-table-card.pos-bottom-left {
+      left: 18px;
+      bottom: 18px;
+    }
+
+    .souls-table-card.pos-bottom-right {
+      right: 18px;
+      bottom: 18px;
+    }
+
+    .souls-table-card.pos-top-left {
+      left: 18px;
+      top: 18px;
+    }
+
+    .souls-table-card.pos-top-right {
+      right: 18px;
+      top: 18px;
+    }
+
+    .souls-table-card.pos-center {
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .souls-table-card.is-empty {
+      opacity: 0.78;
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 20px;
+      padding: 0 2px;
+    }
+
+    .table-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .table-icon {
+      width: 13px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .table-title {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .table-top-badge {
+      font-size: 10px;
+      color: var(--amber);
+      background: rgba(231, 182, 89, 0.12);
+      border: 1px solid rgba(231, 182, 89, 0.28);
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-weight: 700;
+    }
+
+    .rows {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-height: 0;
+    }
+
+    .row {
+      position: relative;
+      height: 26px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.045);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding: 0 7px 0 5px;
+      gap: 6px;
+    }
+
+    .row.is-top1 {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .row-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      transition: width 240ms ease;
+      pointer-events: none;
+    }
+
+    .row.team-amber .row-fill {
+      background: var(--amber-fill);
+      border-bottom: 2px solid var(--amber);
+    }
+
+    .row.team-sapphire .row-fill {
+      background: var(--sapphire-fill);
+      border-bottom: 2px solid var(--sapphire);
+    }
+
+    .row-rank,
+    .row-portrait,
+    .row-name,
+    .row-metrics {
+      position: relative;
+      z-index: 1;
+    }
+
+    .row-rank {
+      width: 16px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .row.is-top1 .row-rank {
+      color: #ffd875;
+    }
+
+    .row-portrait {
+      width: 19px;
+      height: 19px;
+      border-radius: 4px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .row.team-amber .row-portrait {
+      border-color: rgba(231, 182, 89, 0.65);
+    }
+
+    .row.team-sapphire .row-portrait {
+      border-color: rgba(91, 121, 230, 0.72);
+    }
+
+    .row-name {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: system-ui, -apple-system, sans-serif;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    }
+
+    .row-metrics {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-family: system-ui, -apple-system, sans-serif;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    }
+
+    .row-souls {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .row-pct {
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(244, 246, 251, 0.72);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .row.is-top1 .row-pct {
+      color: #ffd875;
+    }
+
+    .empty-msg {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+  </style>
+</head>
+
+<body>
+  <section class="souls-table-card pos-bottom-left is-empty" id="card">
+    <header class="table-header">
+      <div class="table-title-wrap">
+        <img class="table-icon" src="assets/icon_soul.svg" alt="">
+        <span class="table-title">Top 12 Souls</span>
+      </div>
+      <span class="table-top-badge" id="top-badge">Top 1: --</span>
+    </header>
+
+    <div class="rows" id="rows">
+      <div class="empty-msg">Aguardando partida...</div>
+    </div>
+  </section>
+
+  <script src="data/catalog.js"></script>
+  <script src="scripts/common.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const params = new URLSearchParams(window.location.search);
+      const isMock = params.get('mock') === '1';
+      const RECONNECT_MS = 1500;
+      const O = window.DeadlockOverlay || {};
+
+      const els = {
+        card: document.getElementById('card'),
+        topBadge: document.getElementById('top-badge'),
+        rows: document.getElementById('rows')
+      };
+
+      const pos = params.get('pos') || 'bottom-left';
+      const allowedPos = new Set(['bottom-left', 'bottom-right', 'top-left', 'top-right', 'center']);
+      els.card.className = 'souls-table-card pos-' + (allowedPos.has(pos) ? pos : 'bottom-left');
+      const customW = Number(params.get('w'));
+      const customH = Number(params.get('h'));
+      if (Number.isFinite(customW) && customW >= 240 && customW <= 900) {
+        document.documentElement.style.setProperty('--card-w', Math.round(customW) + 'px');
+      }
+      if (Number.isFinite(customH) && customH >= 220 && customH <= 900) {
+        document.documentElement.style.setProperty('--card-h', Math.round(customH) + 'px');
+      }
+
+      let wsUrl = params.get('ws') || 'ws://127.0.0.1:31337';
+
+      function formatSouls(amount) {
+        const val = Math.max(0, Math.round(Number(amount) || 0));
+        if (val >= 100000) return Math.round(val / 1000) + 'k';
+        if (val >= 1000) return (val / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+        return String(val);
+      }
+
+      function formatPct(pct) {
+        if (pct >= 99.95) return '100%';
+        if (pct <= 0) return '0%';
+        return pct.toFixed(1).replace(/\.0$/, '') + '%';
+      }
+
+      function resolvePortrait(player) {
+        if (typeof O.heroPortrait === 'function') {
+          return O.heroPortrait(player.hero || '', player.hero_id);
+        }
+        return './assets/panorama/images/heroes/genericperson_sm_psd.png';
+      }
+
+      function escapeHtml(text) {
+        return String(text || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderPlayers(players) {
+        const list = Array.isArray(players)
+          ? players.filter((p) => p && (p.team === 2 || p.team === 3))
+          : [];
+
+        if (list.length === 0) {
+          els.card.classList.add('is-empty');
+          els.topBadge.textContent = 'Top 1: --';
+          els.rows.innerHTML = '<div class="empty-msg">Aguardando partida...</div>';
+          return;
+        }
+
+        els.card.classList.remove('is-empty');
+
+        const sorted = list
+          .map((p) => ({
+            ...p,
+            networth: Math.max(0, Math.round(Number(p.networth) || 0))
+          }))
+          .sort((a, b) => {
+            if (b.networth !== a.networth) return b.networth - a.networth;
+            const ka = Number(a.kills) || 0;
+            const kb = Number(b.kills) || 0;
+            if (kb !== ka) return kb - ka;
+            return (Number(a.id) || 0) - (Number(b.id) || 0);
+          })
+          .slice(0, 12);
+
+        const top1 = sorted[0].networth;
+        els.topBadge.textContent = 'Top 1: ' + formatSouls(top1);
+
+        const fallbackSrc = './assets/panorama/images/heroes/genericperson_sm_psd.png';
+        let html = '';
+
+        for (let i = 0; i < sorted.length; i++) {
+          const p = sorted[i];
+          const pct = top1 > 0 ? Math.min(100, Math.max(0, (p.networth / top1) * 100)) : 0;
+          const teamClass = p.team === 3 ? 'team-sapphire' : 'team-amber';
+          const topClass = i === 0 && top1 > 0 ? ' is-top1' : '';
+          const labelName = (p.display_name || p.name || p.hero || ('Player ' + (i + 1))).trim();
+          const portrait = resolvePortrait(p);
+
+          html +=
+            `<div class="row ${teamClass}${topClass}">` +
+              `<div class="row-fill" style="width:${pct.toFixed(2)}%"></div>` +
+              `<span class="row-rank">${i + 1}</span>` +
+              `<img class="row-portrait" src="${escapeHtml(portrait)}" alt="" onerror="this.onerror=null;this.src='${fallbackSrc}'">` +
+              `<span class="row-name">${escapeHtml(labelName)}</span>` +
+              `<span class="row-metrics">` +
+                `<span class="row-souls">${formatSouls(p.networth)}</span>` +
+                `<span class="row-pct">${formatPct(pct)}</span>` +
+              `</span>` +
+            `</div>`;
+        }
+
+        els.rows.innerHTML = html;
+      }
+
+      const pageToken = (typeof URLSearchParams === 'function' && location.search)
+        ? (new URLSearchParams(location.search).get('token') || '')
+        : '';
+      const withToken = (url) => {
+        if (!pageToken) return url;
+        return url + (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(pageToken);
+      };
+
+      async function resolveGsiUrl() {
+        if (params.has('ws') || !/^https?:$/.test(location.protocol)) return;
+        try {
+          const res = await fetch(withToken('/api/status'), { cache: 'no-store' });
+          if (!res.ok) return;
+          const st = await res.json();
+          if (st && st.gsi_url) wsUrl = st.gsi_url;
+        } catch (err) { }
+      }
+
+      async function connect() {
+        await resolveGsiUrl();
+        let socket;
+        try {
+          socket = new WebSocket(wsUrl);
+        } catch (err) {
+          setTimeout(connect, RECONNECT_MS);
+          return;
+        }
+        socket.onmessage = (ev) => {
+          try {
+            const data = JSON.parse(ev.data);
+            if (!data || (data.type && data.type !== 'GAME_STATE')) return;
+            renderPlayers(data.players);
+          } catch (err) { }
+        };
+        socket.onclose = () => {
+          renderPlayers([]);
+          setTimeout(connect, RECONNECT_MS);
+        };
+        socket.onerror = () => socket.close();
+      }
+
+      function startMock() {
+        const mockPlayers = [
+          { id: 1, team: 2, hero: 'Haze', display_name: 'CarryOne', networth: 12000 },
+          { id: 2, team: 3, hero: 'Infernus', display_name: 'FlameKing', networth: 10000 },
+          { id: 3, team: 2, hero: 'Seven', display_name: 'VoltMaster', networth: 9400 },
+          { id: 4, team: 3, hero: 'Wraith', display_name: 'CardSharp', networth: 9100 },
+          { id: 5, team: 2, hero: 'Lash', display_name: 'SkyHook', networth: 8450 },
+          { id: 6, team: 3, hero: 'Pocket', display_name: 'Suitcase', networth: 8100 },
+          { id: 7, team: 2, hero: 'Abrams', display_name: 'Brawler', networth: 7600 },
+          { id: 8, team: 3, hero: 'Paradox', display_name: 'TimeSwap', networth: 7200 },
+          { id: 9, team: 2, hero: 'Ivy', display_name: 'StoneWing', networth: 6850 },
+          { id: 10, team: 3, hero: 'Dynamo', display_name: 'PulseBot', networth: 6400 },
+          { id: 11, team: 2, hero: 'Kelvin', display_name: 'IceBeam', networth: 5900 },
+          { id: 12, team: 3, hero: 'Viscous', display_name: 'GooBall', networth: 5300 }
+        ];
+        renderPlayers(mockPlayers);
+
+        setInterval(() => {
+          for (const p of mockPlayers) {
+            p.networth += Math.round(80 + Math.random() * 260);
+          }
+          renderPlayers(mockPlayers);
+        }, 1200);
+      }
+
+      if (isMock) {
+        startMock();
+      } else {
+        renderPlayers([]);
+        connect();
+      }
+    })();
+  </script>
+</body>
+
+</html>

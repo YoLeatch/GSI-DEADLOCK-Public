@@ -1,0 +1,1385 @@
+[
+  {
+    "hero_folder": "Hero",
+    "abilities": [
+      {
+        "token": "weapon",
+        "file": "hud/abilities/weapon_damage.psd"
+      },
+      {
+        "token": "melee",
+        "file": "hud/abilities/melee_damage.psd"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Artist",
+    "abilities": [
+      {
+        "token": "836615329",
+        "file": "overlay/assets/panorama/images/hud/abilities/artist/artist_livingink_psd.png"
+      },
+      {
+        "token": "3389503777",
+        "file": "overlay/assets/panorama/images/hud/abilities/artist/artist_brush_psd.png"
+      },
+      {
+        "token": "3612874202",
+        "file": "overlay/assets/panorama/images/hud/abilities/artist/artist_portrait_psd.png"
+      },
+      {
+        "token": "2516700978",
+        "file": "overlay/assets/panorama/images/hud/abilities/artist/artist_landscape_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Astro",
+    "abilities": [
+      {
+        "token": "1235098866",
+        "file": "overlay/assets/panorama/images/hud/abilities/astro/holliday_powder_keg_psd.png"
+      },
+      {
+        "token": "2240607294",
+        "file": "overlay/assets/panorama/images/hud/abilities/astro/holliday_bounce_pad_psd.png"
+      },
+      {
+        "token": "4179229681",
+        "file": "overlay/assets/panorama/images/hud/abilities/astro/holliday_crackshot_psd.png"
+      },
+      {
+        "token": "3190606822",
+        "file": "overlay/assets/panorama/images/hud/abilities/astro/holliday_spirit_lasso_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Atlas",
+    "abilities": [
+      {
+        "token": "4072270083",
+        "file": "overlay/assets/panorama/images/hud/abilities/atlas/bull_drain_psd.png"
+      },
+      {
+        "token": "2824119765",
+        "file": "overlay/assets/panorama/images/hud/abilities/atlas/bull_charge_psd.png"
+      },
+      {
+        "token": "509856396",
+        "file": "overlay/assets/panorama/images/hud/abilities/atlas/bull_jump_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Baba",
+    "abilities": [
+      {
+        "token": "1282689113",
+        "file": "overlay/assets/panorama/images/hud/abilities/baba/threadsap_psd.png"
+      },
+      {
+        "token": "3122124161",
+        "file": "overlay/assets/panorama/images/hud/abilities/baba/strafing_run_psd.png"
+      },
+      {
+        "token": "2003165630",
+        "file": "overlay/assets/panorama/images/hud/abilities/baba/teapot_brew_psd.png"
+      },
+      {
+        "token": "299875845",
+        "file": "overlay/assets/panorama/images/hud/abilities/baba/pigeon_launcher_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Bebop",
+    "abilities": [
+      {
+        "token": "3089858203",
+        "file": "overlay/assets/panorama/images/hud/abilities/bebop/bebop_uppercut_psd.png"
+      },
+      {
+        "token": "2521902222",
+        "file": "overlay/assets/panorama/images/hud/abilities/bebop/bebop_sticky_bomb_psd.png"
+      },
+      {
+        "token": "1928108461",
+        "file": "overlay/assets/panorama/images/hud/abilities/bebop/bebop_hook_psd.png"
+      },
+      {
+        "token": "3832675871",
+        "file": "overlay/assets/panorama/images/hud/abilities/bebop/bebop_hyper_beam_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Boho",
+    "abilities": [
+      {
+        "token": "3156905386",
+        "file": "overlay/assets/panorama/images/hud/abilities/magician/magician_magicbolt_psd.png"
+      },
+      {
+        "token": "2014234803",
+        "file": "overlay/assets/panorama/images/hud/abilities/magician/magician_cloneturret_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Nano",
+    "abilities": [
+      {
+        "token": "4131517918",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_clustergrenade_psd.png"
+      },
+      {
+        "token": "1426567660",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_dash_psd.png"
+      },
+      {
+        "token": "2054144742",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_shadow_pulse_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Bookworm",
+    "abilities": [
+      {
+        "token": "604448162",
+        "file": "overlay/assets/panorama/images/hud/abilities/bookworm/bookworm_dragon_psd.png"
+      },
+      {
+        "token": "3054993162",
+        "file": "overlay/assets/panorama/images/hud/abilities/bookworm/bookworm_blindinglight_psd.png"
+      },
+      {
+        "token": "1841901343",
+        "file": "overlay/assets/panorama/images/hud/abilities/bookworm/bookworm_charge_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "ChessMaster",
+    "abilities": [
+      {
+        "token": "4011110259",
+        "file": "overlay/assets/panorama/images/hud/abilities/chess/chessmaster_bishop_psd.png"
+      },
+      {
+        "token": "2424652896",
+        "file": "overlay/assets/panorama/images/hud/abilities/chess/chessmaster_rook_psd.png"
+      },
+      {
+        "token": "1389230689",
+        "file": "overlay/assets/panorama/images/hud/abilities/chess/chessmaster_queen_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Chrono",
+    "abilities": [
+      {
+        "token": "58655583",
+        "file": "overlay/assets/panorama/images/hud/abilities/chrono/chrono_time_bomb_psd.png"
+      },
+      {
+        "token": "1128670012",
+        "file": "overlay/assets/panorama/images/hud/abilities/chrono/duo_attack_psd.png"
+      },
+      {
+        "token": "2917891787",
+        "file": "overlay/assets/panorama/images/hud/abilities/chrono/chrono_swap_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Deadpack",
+    "abilities": [
+      {
+        "token": "2603013853",
+        "file": "overlay/assets/panorama/images/hud/abilities/deadpack/deadpack_salvo_psd.png"
+      },
+      {
+        "token": "1904698842",
+        "file": "overlay/assets/panorama/images/hud/abilities/deadpack/deadpack_chimera_psd.png"
+      },
+      {
+        "token": "374042410",
+        "file": "overlay/assets/panorama/images/hud/abilities/deadpack/deadpack_thermalmass_psd.png"
+      },
+      {
+        "token": "1026127931",
+        "file": "overlay/assets/panorama/images/hud/abilities/deadpack/deadpack_flight_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Doorman",
+    "abilities": [
+      {
+        "token": "103496908",
+        "file": "overlay/assets/panorama/images/hud/abilities/doorman/doorman_bell_psd.png"
+      },
+      {
+        "token": "1703045691",
+        "file": "overlay/assets/panorama/images/hud/abilities/doorman/doorman_elevator_psd.png"
+      },
+      {
+        "token": "1719512318",
+        "file": "overlay/assets/panorama/images/hud/abilities/doorman/doorman_luggagetrolley_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Drifter",
+    "abilities": [
+      {
+        "token": "1264175662",
+        "file": "overlay/assets/panorama/images/hud/abilities/drifter/drifter_claw_psd.png"
+      },
+      {
+        "token": "3120550633",
+        "file": "overlay/assets/panorama/images/hud/abilities/drifter/drifter_stalkersmark_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Dynamo",
+    "abilities": [
+      {
+        "token": "3760705623",
+        "file": "overlay/assets/panorama/images/hud/abilities/sumo/sumo_stomp_psd.png"
+      },
+      {
+        "token": "249410288",
+        "file": "overlay/assets/panorama/images/hud/abilities/sumo/sumo_vacuum_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Familiar",
+    "abilities": [
+      {
+        "token": "3692321247",
+        "file": "overlay/assets/panorama/images/hud/abilities/familiar/familiar_pillow_psd.png"
+      },
+      {
+        "token": "2396527575",
+        "file": "overlay/assets/panorama/images/hud/abilities/familiar/familiar_sleep_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Fencer",
+    "abilities": [
+      {
+        "token": "725153709",
+        "file": "overlay/assets/panorama/images/hud/abilities/fencer/fencer_sigil_psd.png"
+      },
+      {
+        "token": "2006773718",
+        "file": "overlay/assets/panorama/images/hud/abilities/fencer/fencer_riposte_psd.png"
+      },
+      {
+        "token": "147493976",
+        "file": "overlay/assets/panorama/images/hud/abilities/fencer/fencer_lungingstab_psd.png"
+      },
+      {
+        "token": "494112189",
+        "file": "overlay/assets/panorama/images/hud/abilities/fencer/fencer_ult_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Forge",
+    "abilities": [
+      {
+        "token": "3133377790",
+        "file": "overlay/assets/panorama/images/hud/forge/engineer_turret_psd.png"
+      },
+      {
+        "token": "1725685134",
+        "file": "overlay/assets/panorama/images/hud/forge/engineer_fissure_2_psd.png"
+      },
+      {
+        "token": "3503044146",
+        "file": "overlay/assets/panorama/images/hud/forge/engineer_rockets_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Frank",
+    "abilities": [
+      {
+        "token": "2043074967",
+        "file": "overlay/assets/panorama/images/hud/abilities/frank/frank_pain_battery_psd.png"
+      },
+      {
+        "token": "1472593493",
+        "file": "overlay/assets/panorama/images/hud/abilities/frank/frank_aura_of_suffering_psd.png"
+      },
+      {
+        "token": "3493884851",
+        "file": "overlay/assets/panorama/images/hud/abilities/frank/frank_shocking_reanimation_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Ghost",
+    "abilities": [
+      {
+        "token": "715325746",
+        "file": "overlay/assets/panorama/images/hud/abilities/spectre/blood_bomb_psd.png"
+      },
+      {
+        "token": "218284420",
+        "file": "overlay/assets/panorama/images/hud/abilities/spectre/life_drain_psd.png"
+      },
+      {
+        "token": "3230530872",
+        "file": "overlay/assets/panorama/images/hud/abilities/spectre/geist_dagger_psd.png"
+      },
+      {
+        "token": "1307289689",
+        "file": "overlay/assets/panorama/images/hud/abilities/spectre/blood_exchange_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Gigawatt",
+    "abilities": [
+      {
+        "token": "1065103387",
+        "file": "overlay/assets/panorama/images/hud/abilities/gigawatt/giga_ball_psd.png"
+      },
+      {
+        "token": "1074714947",
+        "file": "overlay/assets/panorama/images/hud/abilities/gigawatt/giga_static_psd.png"
+      },
+      {
+        "token": "539192269",
+        "file": "overlay/assets/panorama/images/hud/abilities/gigawatt/giga_chain_psd.png"
+      },
+      {
+        "token": "2061574352",
+        "file": "overlay/assets/panorama/images/hud/abilities/gigawatt/giga_storm_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Haze",
+    "abilities": [
+      {
+        "token": "2948410412",
+        "file": "overlay/assets/panorama/images/hud/abilities/haze/haze_sleep_dagger_psd.png"
+      },
+      {
+        "token": "1080948381",
+        "file": "overlay/assets/panorama/images/hud/abilities/haze/haze_fixation_psd.png"
+      },
+      {
+        "token": "731943444",
+        "file": "overlay/assets/panorama/images/hud/abilities/haze/haze_bullet_flurry_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Hornet",
+    "abilities": [
+      {
+        "token": "537527508",
+        "file": "overlay/assets/panorama/images/hud/abilities/hornet/vindicta_stake_psd.png"
+      },
+      {
+        "token": "1796564033",
+        "file": "overlay/assets/panorama/images/hud/abilities/hornet/vindicta_flight_psd.png"
+      },
+      {
+        "token": "2048438176",
+        "file": "overlay/assets/panorama/images/hud/abilities/hornet/hornet_crow_psd.png"
+      },
+      {
+        "token": "775377419",
+        "file": "overlay/assets/panorama/images/hud/abilities/hornet/hornet_assassinate_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Inferno",
+    "abilities": [
+      {
+        "token": "491391007",
+        "file": "overlay/assets/panorama/images/hud/abilities/inferno/inferno_molotov_psd.png"
+      },
+      {
+        "token": "3516947824",
+        "file": "overlay/assets/panorama/images/hud/abilities/inferno/inferno_dash_psd.png"
+      },
+      {
+        "token": "1593133799",
+        "file": "overlay/assets/panorama/images/hud/abilities/inferno/inferno_deflect_psd.png"
+      },
+      {
+        "token": "1142270357",
+        "file": "overlay/assets/panorama/images/hud/abilities/inferno/inferno_bomb_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Kali",
+    "abilities": [
+      {
+        "token": "645773760",
+        "file": "overlay/assets/panorama/images/hud/abilities/kali/viper_debuffdagger_psd.png"
+      },
+      {
+        "token": "3428732129",
+        "file": "overlay/assets/panorama/images/hud/abilities/kali/viper_venom_psd.png"
+      },
+      {
+        "token": "1594727071",
+        "file": "overlay/assets/panorama/images/hud/abilities/kali/viper_petrifybola_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Kelvin",
+    "abilities": [
+      {
+        "token": "18921423",
+        "file": "overlay/assets/panorama/images/hud/abilities/kelvin/freezing_grenade_psd.png"
+      },
+      {
+        "token": "2351041382",
+        "file": "overlay/assets/panorama/images/hud/abilities/kelvin/ice_beam_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Lash",
+    "abilities": [
+      {
+        "token": "3561817145",
+        "file": "overlay/assets/panorama/images/hud/abilities/lash/lash_death_slam_psd.png"
+      },
+      {
+        "token": "519124136",
+        "file": "overlay/assets/panorama/images/hud/abilities/lash/lash_flog_psd.png"
+      },
+      {
+        "token": "397010810",
+        "file": "overlay/assets/panorama/images/hud/abilities/lash/lash_counter_lash_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Mirage",
+    "abilities": [
+      {
+        "token": "3733594387",
+        "file": "overlay/assets/panorama/images/hud/abilities/mirage/mirage_fire_beetles_psd.png"
+      },
+      {
+        "token": "1336069669",
+        "file": "overlay/assets/panorama/images/hud/abilities/mirage/mirage_tornado_psd.png"
+      },
+      {
+        "token": "2221949202",
+        "file": "overlay/assets/panorama/images/hud/abilities/mirage/mirage_sand_phantom_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Mo and Krill",
+    "abilities": [
+      {
+        "token": "1454278799",
+        "file": "overlay/assets/panorama/images/hud/abilities/grappler/grappler_regen_psd.png"
+      },
+      {
+        "token": "2406758797",
+        "file": "overlay/assets/panorama/images/hud/abilities/grappler/grappler_spin_psd.png"
+      },
+      {
+        "token": "1914797280",
+        "file": "overlay/assets/panorama/images/hud/abilities/grappler/grappler_throw_sand_psd.png"
+      },
+      {
+        "token": "1917840730",
+        "file": "overlay/assets/panorama/images/hud/abilities/grappler/grappler_combo_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Necro",
+    "abilities": [
+      {
+        "token": "3214055642",
+        "file": "hud/abilities/necro/necro_hands.psd"
+      },
+      {
+        "token": "3214055642",
+        "file": "hud/abilities/necro/necro_skull.psd"
+      },
+      {
+        "token": "1789419264 - 4110547059",
+        "file": "hud/abilities/necro/necro_gravestone.psd"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Nurse",
+    "abilities": [
+      {
+        "token": "267712790",
+        "file": "overlay/assets/panorama/images/hud/abilities/nurse/leech_psd.png"
+      },
+      {
+        "token": "3427093887",
+        "file": "overlay/assets/panorama/images/hud/abilities/nurse/medicine_bag_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Orion",
+    "abilities": [
+      {
+        "token": "548943648",
+        "file": "overlay/assets/panorama/images/hud/abilities/archer/archer_charged_shot_psd.png"
+      },
+      {
+        "token": "512733154",
+        "file": "overlay/assets/panorama/images/hud/abilities/archer/imobolize_trap_psd.png"
+      },
+      {
+        "token": "3242902780",
+        "file": "overlay/assets/panorama/images/hud/abilities/archer/archer_guided_arrow_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Priest",
+    "abilities": [
+      {
+        "token": "911307831",
+        "file": "overlay/assets/panorama/images/hud/abilities/priest/priest_grenade_psd.png"
+      },
+      {
+        "token": "1764146857",
+        "file": "overlay/assets/panorama/images/hud/abilities/priest/priest_shotgun_psd.png"
+      },
+      {
+        "token": "11154161",
+        "file": "overlay/assets/panorama/images/hud/abilities/priest/priest_trap_psd.png"
+      },
+      {
+        "token": "2918874166",
+        "file": "overlay/assets/panorama/images/hud/abilities/priest/priest_crossbow_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "PunkGoat",
+    "abilities": [
+      {
+        "token": "1841661392",
+        "file": "overlay/assets/panorama/images/hud/abilities/punkgoat/goat_sigilslam_psd.png"
+      },
+      {
+        "token": "1792773251",
+        "file": "overlay/assets/panorama/images/hud/abilities/punkgoat/goat_risingram_psd.png"
+      },
+      {
+        "token": "3762861984",
+        "file": "overlay/assets/panorama/images/hud/abilities/punkgoat/goat_chaingang_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "RatKing",
+    "abilities": [
+      {
+        "token": "3002308408",
+        "file": "overlay/assets/panorama/images/hud/abilities/ratking/ratking_grenade_psd.png"
+      },
+      {
+        "token": "3681399397",
+        "file": "overlay/assets/panorama/images/hud/abilities/ratking/ratking_swarm_psd.png"
+      },
+      {
+        "token": "1627989937",
+        "file": "overlay/assets/panorama/images/hud/abilities/ratking/ratking_flag_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Shiv",
+    "abilities": [
+      {
+        "token": "2460791803",
+        "file": "overlay/assets/panorama/images/hud/abilities/shiv/shiv_toss_psd.png"
+      },
+      {
+        "token": "1458044103",
+        "file": "overlay/assets/panorama/images/hud/abilities/shiv/shiv_flash_psd.png"
+      },
+      {
+        "token": "1835738020",
+        "file": "overlay/assets/panorama/images/hud/abilities/shiv/shiv_killing_blow_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Synth",
+    "abilities": [
+      {
+        "token": "938149308",
+        "file": "overlay/assets/panorama/images/hud/abilities/synth/synth_barrage_psd.png"
+      },
+      {
+        "token": "1976701714",
+        "file": "overlay/assets/panorama/images/hud/abilities/synth/synth_plasma_flux_psd.png"
+      },
+      {
+        "token": "3747867012",
+        "file": "overlay/assets/panorama/images/hud/abilities/synth/synth_pulse_psd.png"
+      },
+      {
+        "token": "2954330093",
+        "file": "overlay/assets/panorama/images/hud/abilities/synth/synth_affliction_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Tengu",
+    "abilities": [
+      {
+        "token": "4111222521",
+        "file": "overlay/assets/panorama/images/hud/abilities/tengu/tengu_storm_flask_psd.png"
+      },
+      {
+        "token": "3642273386",
+        "file": "overlay/assets/panorama/images/hud/abilities/tengu/tengu_stone_form_psd.png"
+      },
+      {
+        "token": "1247583368",
+        "file": "overlay/assets/panorama/images/hud/abilities/tengu/tengu_lightning_crash_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Unicorn",
+    "abilities": [
+      {
+        "token": "3443575800",
+        "file": "overlay/assets/panorama/images/hud/abilities/unicorn/unicorn_flare_psd.png"
+      },
+      {
+        "token": "1011349580",
+        "file": "overlay/assets/panorama/images/hud/abilities/unicorn/unicorn_luminousflux_psd.png"
+      },
+      {
+        "token": "2590796390",
+        "file": "overlay/assets/panorama/images/hud/abilities/unicorn/unicorn_orb_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "VampireBat",
+    "abilities": [
+      {
+        "token": "193508101",
+        "file": "overlay/assets/panorama/images/hud/abilities/vampirebat/vampirebat_rake_psd.png"
+      },
+      {
+        "token": "1233782561",
+        "file": "overlay/assets/panorama/images/hud/abilities/vampirebat/vampirebat_love_bites_psd.png"
+      },
+      {
+        "token": "3379486147",
+        "file": "overlay/assets/panorama/images/hud/abilities/vampirebat/vampirebat_nox_nostra_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Viscous",
+    "abilities": [
+      {
+        "token": "3247040238",
+        "file": "overlay/assets/panorama/images/hud/abilities/viscous/viscous_goo_ball_psd.png"
+      },
+      {
+        "token": "1020817390",
+        "file": "overlay/assets/panorama/images/hud/abilities/viscous/viscous_goo_punch_psd.png"
+      },
+      {
+        "token": "4206531918",
+        "file": "overlay/assets/panorama/images/hud/abilities/viscous/viscous_goo_sphere_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Warden",
+    "abilities": [
+      {
+        "token": "2656490109",
+        "file": "overlay/assets/panorama/images/hud/abilities/warden/warden_crowd_control_psd.png"
+      },
+      {
+        "token": "1656913918",
+        "file": "overlay/assets/panorama/images/hud/abilities/warden/warden_lock_down_psd.png"
+      },
+      {
+        "token": "Last Stand",
+        "file": "overlay/assets/panorama/images/hud/abilities/warden/warden_riot_protocol_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Werewolf",
+    "abilities": [
+      {
+        "token": "1385849824 - 3922245490",
+        "file": "overlay/assets/panorama/images/hud/abilities/werewolf/werewolf_slamfire_psd.png"
+      },
+      {
+        "token": "2717130900",
+        "file": "overlay/assets/panorama/images/hud/abilities/werewolf/werewolf_jumpback_psd.png"
+      },
+      {
+        "token": "3983754897",
+        "file": "overlay/assets/panorama/images/hud/abilities/werewolf/werewolf_bola_psd.png"
+      },
+      {
+        "token": "2565763509",
+        "file": "overlay/assets/panorama/images/hud/abilities/werewolf/werewolf_bite_psd.png"
+      },
+      {
+        "token": "4009459244",
+        "file": "overlay/assets/panorama/images/hud/abilities/werewolf/werewolf_wolfforward_psd.png"
+      },
+      {
+        "token": "3117047651",
+        "file": "overlay/assets/panorama/images/hud/abilities/werewolf/werewolf_tailwhack_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Wraith",
+    "abilities": [
+      {
+        "token": "1999680326",
+        "file": "overlay/assets/panorama/images/hud/abilities/wraith/wraith_card_trick_psd.png"
+      },
+      {
+        "token": "1842576017",
+        "file": "overlay/assets/panorama/images/hud/abilities/wraith/wraith_aura_psd.png"
+      },
+      {
+        "token": "2981692841",
+        "file": "overlay/assets/panorama/images/hud/abilities/wraith/wraith_lift_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Yamato",
+    "abilities": [
+      {
+        "token": "3255651252",
+        "file": "overlay/assets/panorama/images/hud/abilities/yamato/yamato_power_slash_psd.png"
+      },
+      {
+        "token": "2566573207",
+        "file": "overlay/assets/panorama/images/hud/abilities/yamato/yamato_flying_strike_psd.png"
+      },
+      {
+        "token": "2366960452",
+        "file": "overlay/assets/panorama/images/hud/abilities/yamato/yamato_blinding_steel_psd.png"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Spectre",
+    "abilities": [
+      {
+        "token": "715325746",
+        "file": "overlay/assets/panorama/images/hud/abilities/spectre/blood_bomb_psd.png"
+      },
+      {
+        "token": "218284420",
+        "file": "overlay/assets/panorama/images/hud/abilities/spectre/life_drain_psd.png"
+      },
+      {
+        "token": "3230530872",
+        "file": "overlay/assets/panorama/images/hud/abilities/spectre/geist_dagger_psd.png"
+      },
+      {
+        "token": "1307289689",
+        "file": "overlay/assets/panorama/images/hud/abilities/spectre/blood_exchange_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Bull",
+    "abilities": [
+      {
+        "token": "4072270083",
+        "file": "overlay/assets/panorama/images/hud/abilities/bull_drain_psd.png"
+      },
+      {
+        "token": "2824119765",
+        "file": "overlay/assets/panorama/images/hud/abilities/bull_charge_psd.png"
+      },
+      {
+        "token": "715762406",
+        "file": "overlay/assets/panorama/images/hud/abilities/bull_beef_psd.png"
+      },
+      {
+        "token": "509856396",
+        "file": "overlay/assets/panorama/images/hud/abilities/bull_jump_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Engineer",
+    "abilities": [
+      {
+        "token": "3133377790",
+        "file": "overlay/assets/panorama/images/hud/abilities/engineer_turret_psd.png"
+      },
+      {
+        "token": "2142734020",
+        "file": "overlay/assets/panorama/images/hud/abilities/engineer_resupply_psd.png"
+      },
+      {
+        "token": "1725685134",
+        "file": "overlay/assets/panorama/images/hud/abilities/engineer_fissure_2_psd.png"
+      },
+      {
+        "token": "3503044146",
+        "file": "overlay/assets/panorama/images/hud/abilities/engineer_rockets_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Sumo",
+    "abilities": [
+      {
+        "token": "3760705623",
+        "file": "overlay/assets/panorama/images/hud/abilities/sumo/sumo_stomp_psd.png"
+      },
+      {
+        "token": "2031714424",
+        "file": "overlay/assets/panorama/images/hud/abilities/sumo/sumo_quantum_psd.png"
+      },
+      {
+        "token": "492030745",
+        "file": "overlay/assets/panorama/images/hud/abilities/sumo/sumo_pork_bun_psd.png"
+      },
+      {
+        "token": "249410288",
+        "file": "overlay/assets/panorama/images/hud/abilities/sumo/sumo_vacuum_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Archer",
+    "abilities": [
+      {
+        "token": "548943648",
+        "file": "overlay/assets/panorama/images/hud/abilities/archer/archer_charged_shot_psd.png"
+      },
+      {
+        "token": "3452399392",
+        "file": "overlay/assets/panorama/images/hud/abilities/archer/archer_power_jump_psd.png"
+      },
+      {
+        "token": "512733154",
+        "file": "overlay/assets/panorama/images/hud/abilities/archer/imobolize_trap_psd.png"
+      },
+      {
+        "token": "3242902780",
+        "file": "overlay/assets/panorama/images/hud/abilities/archer/archer_guided_arrow_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Digger",
+    "abilities": [
+      {
+        "token": "1454278799",
+        "file": "overlay/assets/panorama/images/hud/abilities/grappler/grappler_regen_psd.png"
+      },
+      {
+        "token": "2406758797",
+        "file": "overlay/assets/panorama/images/hud/abilities/grappler/grappler_spin_psd.png"
+      },
+      {
+        "token": "1914797280",
+        "file": "overlay/assets/panorama/images/hud/abilities/grappler/grappler_throw_sand_psd.png"
+      },
+      {
+        "token": "1917840730",
+        "file": "overlay/assets/panorama/images/hud/abilities/grappler/grappler_combo_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Gunslinger",
+    "abilities": [
+      {
+        "token": "58655583",
+        "file": "overlay/assets/panorama/images/hud/abilities/chrono/chrono_time_bomb_psd.png"
+      },
+      {
+        "token": "289749826",
+        "file": "overlay/assets/panorama/images/hud/abilities/tokamak/tokamak_hot_shot_psd.png"
+      },
+      {
+        "token": "3673718559",
+        "file": "overlay/assets/panorama/images/hud/abilities/hornet/hornet_assassinate_psd.png"
+      },
+      {
+        "token": "3248109871",
+        "file": "overlay/assets/panorama/images/hud/abilities/tokamak/tokamak_hot_shot_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Yakuza",
+    "abilities": [
+      {
+        "token": "3577477084",
+        "file": "overlay/assets/panorama/images/hud/abilities/theboss/the_boss_shakedown_psd.png"
+      },
+      {
+        "token": "2984400727",
+        "file": "overlay/assets/panorama/images/hud/abilities/theboss/the_boss_hired_muscle_psd.png"
+      },
+      {
+        "token": "1584495732",
+        "file": "overlay/assets/panorama/images/hud/abilities/theboss/the_boss_protection_racket_psd.png"
+      },
+      {
+        "token": "3908497730",
+        "file": "overlay/assets/panorama/images/hud/abilities/theboss/the_boss_setting_sun_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Genericperson",
+    "abilities": [
+      {
+        "token": "1087935946",
+        "file": "overlay/assets/panorama/images/hud/abilities/genericperson/genericperson_ability_1_psd.png"
+      },
+      {
+        "token": "451176394",
+        "file": "overlay/assets/panorama/images/hud/abilities/genericperson/genericperson_ability_2_psd.png"
+      },
+      {
+        "token": "2046089634",
+        "file": "overlay/assets/panorama/images/hud/abilities/genericperson/genericperson_ability_3_psd.png"
+      },
+      {
+        "token": "1254152082",
+        "file": "overlay/assets/panorama/images/hud/abilities/genericperson/genericperson_ability_4_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Wrecker",
+    "abilities": [
+      {
+        "token": "2153275594",
+        "file": "overlay/assets/panorama/images/hud/abilities/wrecker/wrecking_ball_psd.png"
+      },
+      {
+        "token": "208809857",
+        "file": "overlay/assets/panorama/images/hud/abilities/wrecker/salvage_psd.png"
+      },
+      {
+        "token": "3422822440",
+        "file": "overlay/assets/panorama/images/hud/abilities/wrecker/scrap_blast_psd.png"
+      },
+      {
+        "token": "3426178920",
+        "file": "overlay/assets/panorama/images/hud/abilities/mirage/mirage_sunfire_cataclysm_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Rutger",
+    "abilities": [
+      {
+        "token": "4182904284",
+        "file": "overlay/assets/panorama/images/hud/abilities/rutger/rutger_rocket_launcher_psd.png"
+      },
+      {
+        "token": "639385332",
+        "file": "overlay/assets/panorama/images/hud/abilities/rutger/rutger_force_field_psd.png"
+      },
+      {
+        "token": "1613872264",
+        "file": "overlay/assets/panorama/images/hud/abilities/rutger/rutger_cheat_death_psd.png"
+      },
+      {
+        "token": "363299194",
+        "file": "overlay/assets/panorama/images/hud/abilities/rutger/rutger_pulse_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Thumper",
+    "abilities": [
+      {
+        "token": "348689004",
+        "file": "overlay/assets/panorama/images/hud/abilities/thumper/thumper_ability_1_psd.png"
+      },
+      {
+        "token": "2086284285",
+        "file": "overlay/assets/panorama/images/hud/abilities/thumper/thumper_ability_2_psd.png"
+      },
+      {
+        "token": "2489807574",
+        "file": "overlay/assets/panorama/images/hud/abilities/thumper/thumper_ability_3_psd.png"
+      },
+      {
+        "token": "2563620507",
+        "file": "overlay/assets/panorama/images/hud/abilities/thumper/thumper_ability_4_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Slork",
+    "abilities": [
+      {
+        "token": "347080770",
+        "file": "overlay/assets/panorama/images/hud/abilities/slork/slork_scald_psd.png"
+      },
+      {
+        "token": "2732213553",
+        "file": "overlay/assets/panorama/images/hud/abilities/tokamak/tokamak_dying_star_psd.png"
+      },
+      {
+        "token": "1898352041",
+        "file": "overlay/assets/panorama/images/hud/abilities/haze/haze_sleep_dagger_psd.png"
+      },
+      {
+        "token": "1851171544",
+        "file": "overlay/assets/panorama/images/hud/abilities/slork/slork_invis_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Cadence",
+    "abilities": [
+      {
+        "token": "1157620447",
+        "file": "overlay/assets/panorama/images/hud/abilities/cadence/cadence_ability_1_psd.png"
+      },
+      {
+        "token": "421275722",
+        "file": "overlay/assets/panorama/images/hud/abilities/cadence/cadence_ability_2_psd.png"
+      },
+      {
+        "token": "957095276",
+        "file": "overlay/assets/panorama/images/hud/abilities/cadence/cadence_ability_3_psd.png"
+      },
+      {
+        "token": "599532073",
+        "file": "overlay/assets/panorama/images/hud/abilities/cadence/cadence_ability_4_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Targetdummy",
+    "abilities": [
+      {
+        "token": "3433393074",
+        "file": "overlay/assets/panorama/images/hud/abilities/targetdummy/targetdummy_ability_1_psd.png"
+      },
+      {
+        "token": "1420202211",
+        "file": "overlay/assets/panorama/images/hud/abilities/targetdummy/targetdummy_ability_2_psd.png"
+      },
+      {
+        "token": "983726794",
+        "file": "overlay/assets/panorama/images/hud/abilities/targetdummy/targetdummy_ability_3_psd.png"
+      },
+      {
+        "token": "3440874880",
+        "file": "overlay/assets/panorama/images/hud/abilities/targetdummy/targetdummy_ability_4_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Bomber",
+    "abilities": [
+      {
+        "token": "3338528319",
+        "file": "overlay/assets/panorama/images/hud/abilities/bebop/bebop_sticky_bomb_psd.png"
+      },
+      {
+        "token": "3875361929",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "token": "4081662205",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "token": "3232290270",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_tunnel_vision_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Shieldguy",
+    "abilities": [
+      {
+        "token": "2935955509",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "token": "2322200384",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "token": "1105433407",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "token": "2824729668",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_tunnel_vision_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Vandal",
+    "abilities": [
+      {
+        "token": "1288133032",
+        "file": "overlay/assets/panorama/images/hud/abilities/wraith_lift_psd.png"
+      },
+      {
+        "token": "2833514487",
+        "file": "overlay/assets/panorama/images/hud/abilities/tokamak/tokamak_blinding_radiance_psd.png"
+      },
+      {
+        "token": "371372145",
+        "file": "overlay/assets/panorama/images/hud/abilities/inferno_deflect_psd.png"
+      },
+      {
+        "token": "916959628",
+        "file": "overlay/assets/panorama/images/hud/abilities/wraith_lift_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Magician",
+    "abilities": [
+      {
+        "token": "3156905386",
+        "file": "overlay/assets/panorama/images/hud/abilities/magician/magician_magicbolt_psd.png"
+      },
+      {
+        "token": "12456023",
+        "file": "overlay/assets/panorama/images/hud/abilities/magician/magician_cloneturret_psd.png"
+      },
+      {
+        "token": "2142213586",
+        "file": "overlay/assets/panorama/images/hud/abilities/magician/magician_animalcurse_psd.png"
+      },
+      {
+        "token": "191022746",
+        "file": "overlay/assets/panorama/images/hud/abilities/magician/magician_copyult_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Trapper",
+    "abilities": [
+      {
+        "token": "2675680636",
+        "file": "overlay/assets/panorama/images/hud/abilities/trapper/trapper_poison_jar_psd.png"
+      },
+      {
+        "token": "3360792911",
+        "file": "overlay/assets/panorama/images/hud/abilities/trapper/trapper_web_wall_psd.png"
+      },
+      {
+        "token": "3322902852",
+        "file": "overlay/assets/panorama/images/hud/abilities/trapper/trapper_spider_shield_psd.png"
+      },
+      {
+        "token": "2876116869",
+        "file": "overlay/assets/panorama/images/hud/abilities/trapper/trapper_spider_wave_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Operative",
+    "abilities": [
+      {
+        "token": "1773588524",
+        "file": "overlay/assets/panorama/images/hud/abilities/operative/operative_blindside_psd.png"
+      },
+      {
+        "token": "1842576017",
+        "file": "overlay/assets/panorama/images/hud/abilities/wraith_aura_psd.png"
+      },
+      {
+        "token": "1101238302",
+        "file": "overlay/assets/panorama/images/hud/abilities/sumo/sumo_pork_bun_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Skyrunner",
+    "abilities": [
+      {
+        "token": "201562678",
+        "file": "overlay/assets/panorama/images/hud/abilities/lash/lash_flog_psd.png"
+      },
+      {
+        "token": "3449758496",
+        "file": "overlay/assets/panorama/images/hud/abilities/kelvin/freezing_grenade_psd.png"
+      },
+      {
+        "token": "3248109871",
+        "file": "overlay/assets/panorama/images/hud/abilities/tokamak/tokamak_hot_shot_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Swan",
+    "abilities": [
+      {
+        "token": "2619369142",
+        "file": "overlay/assets/panorama/images/hud/abilities/mirage/mirage_fire_beetles_psd.png"
+      },
+      {
+        "token": "682591488",
+        "file": "overlay/assets/panorama/images/hud/abilities/bull_jump_psd.png"
+      },
+      {
+        "token": "1418303954",
+        "file": "overlay/assets/panorama/images/hud/abilities/kelvin/ice_path_psd.png"
+      },
+      {
+        "token": "1048488396",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_tunnel_vision_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Druid",
+    "abilities": [
+      {
+        "token": "3923533266",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "token": "2082403219",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "token": "2510227556",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_tunnel_vision_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Graf",
+    "abilities": [
+      {
+        "token": "2627122290",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "token": "4197612718",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "token": "2949458312",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "token": "2561043068",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_tunnel_vision_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Fortuna",
+    "abilities": [
+      {
+        "token": "309803113",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "token": "3803152704",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "token": "620778714",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "token": "3632058121",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_tunnel_vision_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  },
+  {
+    "hero_folder": "Opera",
+    "abilities": [
+      {
+        "token": "808611817",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "token": "1777250969",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "token": "3819597066",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_roller_bomb_psd.png"
+      },
+      {
+        "token": "463497510",
+        "file": "overlay/assets/panorama/images/hud/abilities/nano/nano_tunnel_vision_psd.png",
+        "type": "ultimate"
+      }
+    ]
+  }
+]

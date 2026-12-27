@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <link rel="stylesheet" href="styles/style.css">
+    <title>Preview V2 — Overlay Deadlock</title>
+    <style>
+        /* OBS: sem fundo de pagina, so os cards aparecem sobre o jogo. Sem
+           este bloco o CEF compoe a pagina como um retangulo opaco (cinza)
+           e o jogo fica coberto quando o overlay e ligado. */
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+            background: transparent;
+            overflow: hidden;
+        }
+
+        /* Estado dinamico; o estilo base continua em styles/style.css. */
+        .health-bar {
+            width: 0;
+            transition: width 120ms linear;
+        }
+
+        /* Card morto: escurece o conteudo, mas nao o contador de respawn.
+           A opacidade nao fica no .player-card porque o grupo levaria o
+           texto junto; ela vai para os filhos diretos, exceto .respawn,
+           que mantem a opacidade propria (so a animacao de pulso). */
+        .player-card.dead>*:not(.respawn) {
+            opacity: .42;
+            filter: brightness(.8) saturate(.75);
+        }
+
+        /* O fade do card morto agora fica nos filhos; a transicao permanente
+           mantem a animacao nos dois sentidos (entrar e sair do estado morto). */
+        .player-card>* {
+            transition: opacity 260ms ease, filter 260ms ease;
+        }
+
+        .player-card.dead .hero-portrait {
+            filter: grayscale(1);
+        }
+
+        /* Flash curto sobre o card: vermelho ao morrer, dourado ao renascer.
+           O ::after fica por cima do conteudo apenas durante a animacao. */
+        .player-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            border-radius: 4px;
+            pointer-events: none;
+            opacity: 0;
+            background: var(--card-flash, transparent);
+        }
+
+        /* Card morrendo: tremor mais seco, com leve inclinacao. */
+        @keyframes card-shake {
+
+            0%,
+            100% {
+                transform: translateX(0) rotate(0);
+            }
+
+            12% {
+                transform: translateX(-5px) rotate(-1.2deg);
+            }
+
+            28% {
+                transform: translateX(5px) rotate(1.2deg);
+            }
+
+            44% {
+                transform: translateX(-4px) rotate(-.8deg);
+            }
+
+            60% {
+                transform: translateX(4px) rotate(.8deg);
+            }
+
+            76% {
+                transform: translateX(-2px) rotate(-.3deg);
+            }
+
+            90% {
+                transform: translateX(1px) rotate(0);
+            }
+        }
+
+        .player-card.shake {
+            --card-flash: rgba(255, 60, 60, .45);
+            animation: card-shake 560ms cubic-bezier(.36, .07, .19, .97);
+        }
+
+        /* Card renascendo: pulo com overshoot suave. */
+        @keyframes card-jump {
+            0% {
+                transform: translateY(0) scale(1);
+            }
+
+            40% {
+                transform: translateY(-4px) scale(1.01);
+            }
+
+            70% {
+                transform: translateY(-1px) scale(1.003);
+            }
+
+            100% {
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .player-card.jump {
+            --card-flash: rgba(255, 214, 90, .55);
+            animation: card-jump 500ms cubic-bezier(.22, .9, .32, 1.15);
+        }
+
+        .player-card.shake::after,
+        .player-card.jump::after {
+            animation: card-flash 560ms ease-out;
+        }
+
+        @keyframes card-flash {
+            0% {
+                opacity: 0;
+            }
+
+            12% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        /* Contador de respawn pulsando para chamar atencao. O pulso e so de
+           escala: a opacidade fica sempre em 1 para o texto nao baixar junto
+           com o card na morte. */
+        .respawn {
+            animation: respawn-pulse 850ms ease-in-out infinite alternate;
+        }
+
+        @keyframes respawn-pulse {
+            from {
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            to {
+                transform: translate(-50%, -50%) scale(1.08);
+            }
+        }
+
+        /* Contador de respawn: segundos, centralizado na frente do card. */
+        .respawn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 3;
+            color: #ff4d4d;
+            font-family: 'Valve Occult';
+            font-size: 30px;
+            line-height: 30px;
+            text-shadow: 0 0 4px black, 0 0 2px black;
+            pointer-events: none;
+        }
+
+        /* Nome longo nunca aumenta a largura do card. O title conserva o nome
+           completo e o script tambem limita a quantidade de caracteres. */
+        .player-name {
+            display: inline-block;
+            max-width: 86px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        /* Icone do item centralizado no slot: o flex tira o espaco de
+           baseline do img inline e o object-fit mantem o icone no meio
+           mesmo quando a proporcao nao bate com o quadrado do slot. */
+        .item-slot {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            line-height: 0;
+            position: relative;
+        }
+
+        .item-slot img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: opacity 0.2s ease;
+        }
+
+        /* Pizza de recarga do item: o arco escuro cobre a fatia do cooldown
+           que ainda falta para o item voltar (0deg = pronto, 360deg = recem
+           usado), e o angulo vai encolhendo conforme o item recarrega. O veu
+           fica com opacidade baixa por cima do icone, sem apagar o slot por
+           completo. */
+        .item-slot::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 5%;
+            pointer-events: none;
+            z-index: 2;
+            background: conic-gradient(from -90deg,
+                    rgba(0, 0, 0, 0.82) 0deg,
+                    rgba(0, 0, 0, 0.82) var(--item-cd, 0deg),
+                    transparent var(--item-cd, 0deg));
+            opacity: 0;
+            transition: background 0.1s linear, opacity 0.15s ease;
+        }
+
+        .item-slot.cooldown::after {
+            opacity: 0.92;
+        }
+
+        /* Item em recarga fica mais apagado que o normal, mas ainda legivel
+           por baixo da pizza. O fade acompanha o inicio/fim do cooldown. */
+        .item-slot.cooldown img {
+            opacity: 0.45;
+        }
+
+        .item-slot.empty {
+            opacity: .25;
+            border-style: dashed;
+        }
+
+        #ult-indicator.ready {
+            box-shadow: 0 0 6px 1px rgba(242, 205, 12, 0.75);
+        }
+
+        /* Indicador de conexao: so aparece quando o WebSocket esta fora. */
+        #link-dot {
+            position: fixed;
+            top: 6px;
+            left: 6px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgb(200, 60, 60);
+            opacity: .85;
+            z-index: 10;
+        }
+
+        #link-dot.online {
+            opacity: 0;
+        }
+    </style>
+    <link rel="stylesheet" href="styles/v2.css">
+    <style>
+        html,
+        body {
+            background: rgb(90, 90, 90);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="link-dot" title="GSI desconectado"></div>
+
+    <!-- Os cards sao montados pelo script a partir dos players do payload. -->
+    <div id="left-side"></div>
+    <div id="right-side"></div>
+
+    <!-- Catalogo e helpers compartilhados: scripts comuns, sem fetch, para a
+         pagina funcionar tambem aberta do disco (file://). -->
+    <script src="./data/catalog.js"></script>
+    <script src="./scripts/common.js"></script>
+
+    <script>
+        (() => {
+            'use strict';
+
+            // Itens, ultimates, retratos e formatacao vem de
+            // ./scripts/common.js, carregado junto com ./data/catalog.js.
+            const O = globalThis.DeadlockOverlay;
+            const heroIcon = (player) => {
+                const src = O.heroIcon(player);
+                return src && !failedImages.has(src) ? src : '';
+            };
+            const ultIcon = (player) => {
+                const src = O.ultIcon(player);
+                return src && !failedImages.has(src) ? src : '';
+            };
+            const itemIcon = O.itemIcon;
+            const itemLabel = O.itemLabel;
+            const formatSouls = O.formatSouls;
+            const formatPlayerName = O.formatPlayerName;
+
+            let WS_URL = 'ws://127.0.0.1:31337';
+            const RECONNECT_MS = 1500;
+            const ASSET_ROOT = './assets/panorama/images';
+            const CARDS_PER_SIDE = 6;
+            const ITEM_SLOTS = 12;
+            const PLAYER_NAME_MAX_CHARS = 12;
+
+            // Powerups (bridge buffs): assets por nome vindo do GSI.
+            const POWERUP_ICONS = {
+                gun: './assets/powerup_gun.svg',
+                spirit: './assets/powerup_spirit.svg',
+                stamina: './assets/powerup_movement.svg',
+                survival: './assets/powerup_survival.svg',
+                // Nao ha asset proprio de souls; reaproveita o de survival.
+                souls: './assets/powerup_survival.svg'
+            };
+
+            // Duracao presumida de cada bridge buff em segundos. O payload
+            // do GSI manda so o nome do powerup; quando o extrator tambem
+            // enviar remaining/duration a pizza reflete o tempo real.
+            const POWERUP_DURATION = { gun: 120, spirit: 120, stamina: 120, survival: 120, souls: 120 };
+
+            // Times do payload: 2 = Amber (esquerda), 3 = Sapphire (direita).
+            const TEAM_LEFT = 2;
+            const TEAM_RIGHT = 3;
+
+            // Retratos por nome e fallback por hero_id: tabelas
+            // compartilhadas em ./scripts/common.js.
+
+            const byId = (id) => document.getElementById(id);
+            const linkDot = byId('link-dot');
+
+            const failedImages = new Set();
+
+            function formatClock(seconds) {
+                const value = Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
+                const total = Math.floor(value);
+                const minutes = Math.floor(total / 60);
+                const rest = total % 60;
+                return minutes + ':' + String(rest).padStart(2, '0');
+            }
+
+            // formatSouls e formatPlayerName vem de ./scripts/common.js.
+
+            // Tabela de itens (development_name -> categoria/arquivo/nome) e
+            // aliases de id vivem em ./scripts/common.js.
+
+            // Ultimates e indice de icones de habilidade: resolvidos por
+            // ./scripts/common.js a partir do catalog.js.
+
+            function createCard(isLeft) {
+                const card = document.createElement('div');
+                card.className = 'player-card';
+
+                const bar = document.createElement('div');
+                bar.id = 'health-bar';
+                const respawn = document.createElement('span');
+                respawn.className = 'respawn';
+
+                const info = document.createElement('div');
+                info.id = 'player-info';
+
+                const portrait = document.createElement('img');
+                portrait.className = 'hero-portrait';
+                portrait.style.visibility = 'hidden';
+                portrait.addEventListener('error', () => {
+                    failedImages.add(portrait.getAttribute('src') || '');
+                    portrait.style.visibility = 'hidden';
+                });
+
+                const name = document.createElement('span');
+                name.className = 'player-name';
+                const kda = document.createElement('span');
+                kda.className = 'player-kda';
+                const souls = document.createElement('span');
+                souls.className = 'player-souls';
+
+                if (isLeft) {
+                    info.append(portrait, name, kda, souls);
+                } else {
+                    info.append(souls, kda, name, portrait);
+                }
+
+                const ult = document.createElement('div');
+                ult.id = 'ult-indicator';
+                const ultImg = document.createElement('img');
+                ultImg.className = 'ult-icon';
+                ultImg.alt = '';
+                ultImg.addEventListener('error', () => {
+                    failedImages.add(ultImg.getAttribute('src') || '');
+                    ultImg.removeAttribute('src');
+                });
+                const ultText = document.createElement('span');
+                ultText.id = 'ult-cooldown';
+                ult.append(ultImg, ultText);
+
+                const items = [];
+                const rows = [];
+                for (let row = 0; row < 2; row++) {
+                    const container = document.createElement('div');
+                    container.id = 'items';
+                    for (let i = 0; i < ITEM_SLOTS / 2; i++) {
+                        const slotEl = document.createElement('div');
+                        slotEl.className = 'item-slot empty';
+                        const img = document.createElement('img');
+                        img.style.visibility = 'hidden';
+                        img.addEventListener('error', () => {
+                            failedImages.add(img.getAttribute('src') || '');
+                            img.style.visibility = 'hidden';
+                            slotEl.classList.add('empty');
+                        });
+                        slotEl.appendChild(img);
+                        container.appendChild(slotEl);
+                        items.push({ slotEl, img });
+                    }
+                    rows.push(container);
+                }
+
+                // Indicador do Rejuvenator, o buff que nasce no poco do Midboss.
+                const rejuv = document.createElement('div');
+                rejuv.id = 'rejuvenator-indicator';
+                rejuv.style.visibility = 'hidden';
+                const rejuvIcon = document.createElement('img');
+                rejuvIcon.src = './assets/midboss.svg';
+                rejuvIcon.alt = 'Rejuvenator';
+                rejuv.appendChild(rejuvIcon);
+
+                // Indicadores dos powerups ativos (um icone por buff). O
+                // container fica dentro do badge de ult: assim as pílulas
+                // acompanham o circulo e ocupam as pontas diagonais dele.
+                const powerup = document.createElement('div');
+                powerup.id = 'powerup-indicator';
+                powerup.style.visibility = 'hidden';
+
+                const pills = [];
+                for (let i = 0; i < 4; i++) {
+                    const pill = document.createElement('div');
+                    pill.className = 'powerup-pill p' + i;
+                    const img = document.createElement('img');
+                    img.alt = 'Powerup';
+                    pill.appendChild(img);
+                    powerup.appendChild(pill);
+                    pills.push({ pill, img });
+                }
+                ult.appendChild(powerup);
+
+                card.append(bar, info, ult, ...rows, respawn, rejuv);
+                card.style.visibility = 'hidden';
+
+                return {
+                    card, bar, respawn, portrait, name, kda, souls, ult, ultImg,
+                    ultText, items, rejuv, powerup, pills, wasDead: null,
+                    powerupStates: new Map(), hasPowerups: false
+                };
+            }
+
+            function buildSide(container, isLeft) {
+                const slots = [];
+                for (let i = 0; i < CARDS_PER_SIDE; i++) {
+                    const slot = createCard(isLeft);
+                    container.appendChild(slot.card);
+                    slots.push(slot);
+                }
+                return slots;
+            }
+
+            const leftSlots = buildSide(byId('left-side'), true);
+            const rightSlots = buildSide(byId('right-side'), false);
+
+            // Jogador -> indice do card. As posicoes nao dependem mais do
+            // networth nem da ordem das entidades no payload.
+            const slotAssignments = new Map([
+                [TEAM_LEFT, new Map()],
+                [TEAM_RIGHT, new Map()]
+            ]);
+            let currentMatchId = '';
+
+            function resetSlotAssignments() {
+                slotAssignments.get(TEAM_LEFT).clear();
+                slotAssignments.get(TEAM_RIGHT).clear();
+                currentMatchId = '';
+            }
+
+            // Animacao pontual do card (tremer ao morrer, pular ao renascer):
+            // a classe e removida no fim para poder repetir na proxima vez.
+            function playCardAnimation(card, name, duration) {
+                card.classList.remove('shake', 'jump');
+                void card.offsetWidth;
+                card.classList.add(name);
+                clearTimeout(card.animationTimer);
+                card.animationTimer = setTimeout(() => {
+                    card.classList.remove(name);
+                }, duration);
+            }
+
+            function clearCard(slot) {
+                slot.card.style.visibility = 'hidden';
+                slot.card.classList.remove('dead', 'shake', 'jump', 'midboss-complete');
+                slot.wasDead = null;
+                slot.respawn.textContent = '';
+                slot.rejuv.style.visibility = 'hidden';
+                slot.powerup.style.visibility = 'hidden';
+                slot.pills.forEach((entry) => {
+                    entry.pill.style.visibility = 'hidden';
+                    entry.img.removeAttribute('src');
+                });
+                slot.bar.style.width = '0%';
+                slot.ult.style.visibility = 'hidden';
+                slot.ultImg.removeAttribute('src');
+                slot.ultText.textContent = '';
+                slot.ult.classList.remove('ready');
+                slot.items.forEach((entry) => {
+                    entry.slotEl.classList.add('empty');
+                    entry.slotEl.classList.remove('cooldown');
+                    entry.slotEl.style.setProperty('--item-cd', '0deg');
+                    entry.slotEl.removeAttribute('title');
+                    entry.img.style.visibility = 'hidden';
+                    entry.img.removeAttribute('src');
+                });
+            }
+
+            function updateCard(slot, player) {
+                if (!player) {
+                    clearCard(slot);
+                    return;
+                }
+
+                slot.card.style.visibility = 'visible';
+
+                const maxHealth = player.max_health > 0 ? player.max_health : 0;
+                const health = player.health > 0 ? player.health : 0;
+                const ratio = maxHealth > 0 ? Math.min(health / maxHealth, 1) : 0;
+                slot.bar.style.width = (ratio * 100).toFixed(1) + '%';
+
+                slot.rejuv.style.visibility =
+                    player.has_rejuvenator === true ? '' : 'hidden';
+
+                // Powerups: icones nas pontas diagonais do badge de ult, com
+                // animacao de pizza enquanto o buff expira.
+                //
+                // O GSI manda powerup_details com name/duration/remaining.
+                // O formato antigo (powerups como array de strings) continua
+                //aceito: ai o overlay conta o tempo desde que o buff apareceu.
+                const powerupDetails = Array.isArray(player.powerup_details)
+                    ? player.powerup_details
+                    : null;
+                const powerups = powerupDetails
+                    ? powerupDetails
+                    : (Array.isArray(player.powerups) ? player.powerups : []);
+                const now = performance.now();
+                const states = slot.powerupStates;
+                const key = playerKey(player);
+                const live = new Set();
+
+                let shown = 0;
+                powerups.forEach((entry, index) => {
+                    const pill = slot.pills[index];
+                    if (!pill) return;
+                    const norm = typeof entry === 'string' ? { name: entry } : entry;
+                    const src = POWERUP_ICONS[norm.name];
+                    if (!src || failedImages.has(src)) {
+                        pill.pill.style.visibility = 'hidden';
+                        return;
+                    }
+
+                    const duration = Number.isFinite(norm.duration) && norm.duration > 0
+                        ? norm.duration
+                        : POWERUP_DURATION[norm.name] || 120;
+
+                    // Tempo restante: exato quando o GSI manda, estimado pelo
+                    // relogio local no formato antigo.
+                    let remaining;
+                    if (Number.isFinite(norm.remaining)) {
+                        remaining = norm.remaining;
+                    } else {
+                        let state = states.get(key + '|' + norm.name);
+                        if (!state) {
+                            state = { start: now, duration };
+                            states.set(key + '|' + norm.name, state);
+                        }
+                        remaining = state.duration - (now - state.start) / 1000;
+                    }
+                    live.add(key + '|' + norm.name);
+
+                    // Buff permanente (remaining -1) nao tem pizza: fica
+                    // inteiro enquanto o modificador estiver ativo.
+                    const permanent = norm.permanent === true || remaining < 0;
+
+                    if (!permanent && remaining <= 0) {
+                        // Tempo esgotado: a pizza cobriria o icone inteiro, o
+                        // buff sai do card.
+                        pill.pill.style.visibility = 'hidden';
+                        return;
+                    }
+
+                    if (pill.img.getAttribute('src') !== src) {
+                        pill.img.setAttribute('src', src);
+                    }
+                    pill.img.style.visibility = '';
+                    pill.pill.style.visibility = '';
+
+                    // Pizza: quanto do circulo ja foi consumido pelo tempo
+                    // que passou (0deg = intacto, 360deg = expirado).
+                    const deg = permanent
+                        ? 0
+                        : 360 * Math.max(0, Math.min(1, 1 - remaining / duration));
+                    pill.pill.style.setProperty('--pizza-deg', deg + 'deg');
+                    pill.pill.classList.toggle('expiring', deg > 0);
+                    pill.pill.classList.toggle('fading', !permanent && remaining <= 5);
+                    shown++;
+                });
+
+                // Buffs que sairam do payload: zera o relogio local para que
+                // o proximo buff do mesmo tipo recomece a contagem.
+                for (const stateKey of Array.from(states.keys())) {
+                    if (stateKey.startsWith(key + '|') && !live.has(stateKey)) {
+                        states.delete(stateKey);
+                    }
+                }
+
+                // Pills sobrando (buff acabou) ficam escondidos.
+                for (let i = powerups.length; i < slot.pills.length; i++) {
+                    slot.pills[i].pill.style.visibility = 'hidden';
+                }
+                slot.powerup.style.visibility = shown ? '' : 'hidden';
+                slot.hasPowerups = shown > 0;
+
+                // Borda amarela so quando o jogador tem o buff do Rejuvenator.
+                slot.card.classList.toggle('midboss-complete',
+                    player.has_rejuvenator === true);
+
+                const dead = player.alive === false;
+                if (slot.wasDead !== null && slot.wasDead !== dead) {
+                    playCardAnimation(slot.card, dead ? 'shake' : 'jump',
+                        dead ? 560 : 500);
+                }
+                slot.wasDead = dead;
+                slot.card.classList.toggle('dead', dead);
+                slot.respawn.textContent = dead && player.respawn_remaining > 0
+                    ? String(Math.ceil(player.respawn_remaining)).padStart(2, '0')
+                    : '';
+
+                const portraitSrc = heroIcon(player);
+                if (portraitSrc) {
+                    if (slot.portrait.getAttribute('src') !== portraitSrc) {
+                        slot.portrait.setAttribute('src', portraitSrc);
+                    }
+                    slot.portrait.alt = player.hero || '';
+                    slot.portrait.style.visibility = '';
+                } else {
+                    slot.portrait.removeAttribute('src');
+                    slot.portrait.alt = '';
+                    slot.portrait.style.visibility = 'hidden';
+                }
+
+                const originalName = String(player.name || '');
+                const displayName = String(player.display_name || originalName);
+                slot.name.textContent = formatPlayerName(displayName);
+                slot.name.title = displayName !== originalName && originalName
+                    ? displayName + ' (' + originalName + ')'
+                    : displayName;
+                slot.kda.textContent =
+                    (player.kills | 0) + '/' + (player.deaths | 0) + '/' + (player.assists | 0);
+                slot.souls.textContent = formatSouls(player.networth);
+
+                const details = [player.hero, player.level > 0 ? 'Nv ' + player.level : '']
+                    .filter(Boolean)
+                    .join(' \u00b7 ');
+                slot.card.title = details ? displayName + ' \u00b7 ' + details
+                    : displayName;
+
+                // O cooldown depende da skill no slot 3, mas o icone nao:
+                // se a captura de habilidades falhar, a ult continua visivel.
+                const ultimate = (player.skills || []).find((skill) => skill.slot === 3);
+                const ultRow = O.ultimateRow(player.hero);
+                const iconSrc = ultIcon(player);
+                if (ultimate || iconSrc) {
+                    const remaining = ultimate && ultimate.cooldown_remaining > 0.05
+                        ? Math.ceil(ultimate.cooldown_remaining)
+                        : 0;
+                    const ultUnlocked = Boolean(
+                        ultimate && (ultimate.unlocked || ultimate.upgrade_level > 0)
+                    );
+                    slot.ult.style.visibility = '';
+                    slot.ultText.textContent =
+                        ultimate && remaining > 0 ? String(remaining) : '';
+                    slot.ult.classList.toggle('ready', ultUnlocked && remaining === 0);
+                    slot.ult.title = ultimate
+                        ? (ultimate.name || ultimate.id || '')
+                        : (ultRow ? ultRow.ultimate : '');
+
+                    if (iconSrc) {
+                        if (slot.ultImg.getAttribute('src') !== iconSrc) {
+                            slot.ultImg.setAttribute('src', iconSrc);
+                        }
+                        slot.ultImg.alt = ultimate
+                            ? (ultimate.name || (ultRow ? ultRow.ultimate : ''))
+                            : (ultRow ? ultRow.ultimate : '');
+                    } else {
+                        slot.ultImg.removeAttribute('src');
+                    }
+                } else {
+                    slot.ult.style.visibility = 'hidden';
+                    slot.ultImg.removeAttribute('src');
+                    slot.ultText.textContent = '';
+                    slot.ult.classList.remove('ready');
+                }
+
+                // O payload entrega os itens em coluna: 0 = 1o da fileira de
+                // cima, 1 = 1o da fileira de baixo, 2 = 2o de cima e assim por
+                // diante. Os slots do HTML estao em ordem de linha (0..5 em
+                // cima, 6..11 embaixo), entao a conversao e feita aqui.
+                const items = (player.items || []).slice(0, ITEM_SLOTS);
+                const perRow = ITEM_SLOTS / 2;
+                const itemsBySlot = new Array(ITEM_SLOTS).fill(null);
+                items.forEach((item, index) => {
+                    const row = index % 2;
+                    const column = Math.floor(index / 2);
+                    const slotIndex = row * perRow + column;
+                    if (slotIndex < ITEM_SLOTS) itemsBySlot[slotIndex] = item;
+                });
+
+                slot.items.forEach((entry, index) => {
+                    const item = itemsBySlot[index];
+                    const src = itemIcon(item);
+                    if (src && !failedImages.has(src)) {
+                        if (entry.img.getAttribute('src') !== src) {
+                            entry.img.setAttribute('src', src);
+                        }
+                        entry.img.alt = itemLabel(item);
+                        entry.img.style.visibility = '';
+                        entry.slotEl.classList.remove('empty');
+                        entry.slotEl.title = itemLabel(item);
+
+                        // Pizza de recarga: remaining/duration vem do GSI.
+                        // Sem cooldown valido o slot fica intacto.
+                        const cdRemaining = Number(item.cooldown_remaining);
+                        const cdDuration = Number(item.cooldown_duration);
+                        const onCooldown =
+                            Number.isFinite(cdRemaining) && cdRemaining > 0.05 &&
+                            Number.isFinite(cdDuration) && cdDuration > 0;
+                        const cdDeg = onCooldown
+                            ? 360 * Math.max(0, Math.min(1, cdRemaining / cdDuration))
+                            : 0;
+                        entry.slotEl.style.setProperty('--item-cd', cdDeg.toFixed(1) + 'deg');
+                        entry.slotEl.classList.toggle('cooldown', onCooldown);
+                    } else {
+                        entry.img.style.visibility = 'hidden';
+                        entry.img.removeAttribute('src');
+                        entry.slotEl.classList.add('empty');
+                        entry.slotEl.classList.remove('cooldown');
+                        entry.slotEl.style.setProperty('--item-cd', '0deg');
+                        entry.slotEl.removeAttribute('title');
+                    }
+                });
+            }
+
+            function playerKey(player) {
+                const steamId = String(player.steam_id ?? '0');
+                return steamId && steamId !== '0'
+                    ? 'steam:' + steamId
+                    : 'entity:' + String(player.id);
+            }
+
+            function assignPlayersToSlots(players, team) {
+                const assignments = slotAssignments.get(team);
+                const layout = new Array(CARDS_PER_SIDE);
+                const occupied = new Set(assignments.values());
+                const seen = new Set();
+
+                players.forEach((player) => {
+                    const key = playerKey(player);
+                    if (seen.has(key)) return;
+                    seen.add(key);
+
+                    let index = assignments.get(key);
+                    if (index === undefined) {
+                        index = -1;
+                        for (let candidate = 0; candidate < CARDS_PER_SIDE; candidate++) {
+                            if (!occupied.has(candidate)) {
+                                index = candidate;
+                                break;
+                            }
+                        }
+                        if (index === -1) return;
+
+                        assignments.set(key, index);
+                        occupied.add(index);
+                    }
+
+                    layout[index] = player;
+                });
+
+                return layout;
+            }
+
+            function renderEmpty() {
+                resetSlotAssignments();
+                leftSlots.forEach(clearCard);
+                rightSlots.forEach(clearCard);
+            }
+
+            function render(data) {
+                if (!data || data.status) {
+                    renderEmpty();
+                    return;
+                }
+
+                const left = [];
+                const right = [];
+                (data.players || []).forEach((player) => {
+                    if (player.team === TEAM_LEFT) left.push(player);
+                    else if (player.team === TEAM_RIGHT) right.push(player);
+                });
+
+                const matchId = String(data.match_id ?? '');
+                if (matchId && matchId !== '0') {
+                    if (currentMatchId && currentMatchId !== matchId) {
+                        resetSlotAssignments();
+                    }
+                    currentMatchId = matchId;
+                }
+
+                const leftLayout = assignPlayersToSlots(left, TEAM_LEFT);
+                const rightLayout = assignPlayersToSlots(right, TEAM_RIGHT);
+
+                leftSlots.forEach((slot, index) => updateCard(slot, leftLayout[index]));
+                rightSlots.forEach((slot, index) => updateCard(slot, rightLayout[index]));
+            }
+
+            function setOnline(online) {
+                linkDot.classList.toggle('online', online);
+                linkDot.title = online ? 'GSI conectado' : 'GSI desconectado (' + WS_URL + ')';
+            }
+
+            const pageToken = (typeof URLSearchParams === 'function' && location.search)
+                ? (new URLSearchParams(location.search).get('token') || '')
+                : '';
+            const withToken = (url) => {
+                if (!pageToken) return url;
+                return url + (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(pageToken);
+            };
+
+            async function resolveGsiUrl() {
+                if (!/^https?:$/.test(location.protocol)) return;
+                try {
+                    const response = await fetch(withToken('/api/status'), { cache: 'no-store' });
+                    const status = await response.json();
+                    if (status.gsi_url) WS_URL = status.gsi_url;
+                } catch (error) {
+                    // Mantem a ultima URL valida; o retry volta a consultar.
+                }
+            }
+
+            async function connect() {
+                await resolveGsiUrl();
+                let socket;
+                try {
+                    socket = new WebSocket(WS_URL);
+                } catch (error) {
+                    setTimeout(connect, RECONNECT_MS);
+                    return;
+                }
+
+                socket.onopen = () => setOnline(true);
+
+                socket.onmessage = (event) => {
+                    let data;
+                    try {
+                        data = JSON.parse(event.data);
+                    } catch (error) {
+                        return;
+                    }
+                    render(data);
+                };
+
+                socket.onclose = () => {
+                    setOnline(false);
+                    renderEmpty();
+                    setTimeout(connect, RECONNECT_MS);
+                };
+
+                socket.onerror = () => socket.close();
+            }
+
+            // ---- MODO MOCK ------------------------------------------------
+            // Dados ficticios para preview do overlay sem o jogo/GSI no ar.
+            // O formato e o mesmo do payload real (ver GameExtractor.cpp), com
+            // hero_id, itens por development_name e skills[slot 3] = ult.
+            const MOCK_MATCH_ID = 'mock-match-0001';
+
+            function mockItem(developmentName, name, cdRemaining, cdDuration) {
+                return {
+                    id: developmentName,
+                    name: name,
+                    category: '',
+                    tier: 1,
+                    slot: 0,
+                    upgrade_level: 1,
+                    upgrade_bits: 0,
+                    unlocked: true,
+                    cooldown_remaining: cdRemaining || 0,
+                    cooldown_duration: cdDuration || 120,
+                    charges: 0,
+                    is_ready: !(cdRemaining > 0),
+                    channeling: false,
+                    toggle_state: 0,
+                    active_reason_bits: 0
+                };
+            }
+
+            function mockSkill(slot, name, id, cdRemaining, cdDuration) {
+                return {
+                    name: name,
+                    category: 'hero',
+                    tier: 1,
+                    slot: slot,
+                    upgrade_level: 1,
+                    upgrade_bits: 0,
+                    unlocked: true,
+                    cooldown_remaining: cdRemaining || 0,
+                    cooldown_duration: cdDuration || 0,
+                    charges: 0,
+                    is_ready: !(cdRemaining > 0),
+                    channeling: false,
+                    toggle_state: 0,
+                    active_reason_bits: 0,
+                    id: id
+                };
+            }
+
+            function mockPlayer(options) {
+                const o = options || {};
+                const alive = o.alive !== false;
+                const skills = [
+                    mockSkill(1, 'Ability 1', 'ability_1', 0, 0),
+                    mockSkill(2, 'Ability 2', 'ability_2', 0, 0),
+                    mockSkill(3, o.ultimate || 'Ultimate', o.ultimate_id || 'ultimate',
+                        o.ultimate_cd || 0, o.ultimate_cd_duration || 90)
+                ];
+
+                return {
+                    id: o.id,
+                    steam_id: o.steam_id || String(o.id),
+                    name: o.name || 'Player',
+                    display_name: o.display_name || o.name || 'Player',
+                    hero: o.hero || 'Grey Talon',
+                    hero_id: o.hero_id || 17,
+                    team: o.team,
+                    level: o.level || 1,
+                    kills: o.kills || 0,
+                    deaths: o.deaths || 0,
+                    assists: o.assists || 0,
+                    networth: o.networth || 0,
+                    health: alive ? (o.health != null ? o.health : 1000) : 0,
+                    max_health: o.max_health || 1000,
+                    alive: alive,
+                    has_rejuvenator: o.has_rejuvenator === true,
+                    powerups: (o.powerup_details || []).map((p) => p.name),
+                    powerup_details: o.powerup_details || [],
+                    respawn_time: alive ? 0 : (o.respawn_remaining || 0),
+                    respawn_remaining: alive ? 0 : (o.respawn_remaining || 0),
+                    respawn_at: alive ? 0 : (o.respawn_remaining || 0),
+                    last_hits: 0,
+                    hero_damage: 0,
+                    ability_damage: [],
+                    item_damage: [],
+                    skills: skills,
+                    abilities: skills,
+                    items: o.items || [],
+                    equipped_item_ids: (o.items || []).map((i) => i.id)
+                };
+            }
+
+            function mockPayload() {
+                const players = [
+                    // ---- Time da esquerda (Amber / team 2) ----
+                    mockPlayer({
+                        id: 0, steam_id: '76561190000000001', team: TEAM_LEFT,
+                        hero: 'Grey Talon', hero_id: 17,
+                        name: 'TalonPlayer', display_name: 'TalonPlayer',
+                        level: 14, kills: 6, deaths: 2, assists: 9,
+                        health: 820, max_health: 1000, networth: 1420,
+                        items: [
+                            mockItem('upgrade_regenerating_bullet_shield', 'Battle Vest', 0, 120),
+                            mockItem('upgrade_health', 'Extra Health', 42, 120),
+                            mockItem('upgrade_grit', 'Grit', 0, 120)
+                        ],
+                        powerup_details: [
+                            { name: 'gun', duration: 120, remaining: 74, permanent: false }
+                        ],
+                        ultimate: 'Guided Owl', ultimate_id: 'archer_guided_arrow',
+                        ultimate_cd: 0, ultimate_cd_duration: 90
+                    }),
+                    mockPlayer({
+                        id: 1, steam_id: '76561190000000002', team: TEAM_LEFT,
+                        hero: 'Violet', hero_id: 86,
+                        name: 'VioletPlayer', display_name: 'VioletPlayer',
+                        level: 22, kills: 14, deaths: 6, assists: 7,
+                        health: 430, max_health: 500, networth: 2875,
+                        items: [
+                            mockItem('upgrade_vampire', 'Bullet Lifesteal', 0, 120),
+                            mockItem('upgrade_magic_shield', "Enchanter's Emblem", 18, 120),
+                            mockItem('upgrade_cooldown_reduction', 'Superior Cooldown', 0, 120),
+                            mockItem('upgrade_ability_power_shard', 'Echo Shard', 0, 120)
+                        ],
+                        powerup_details: [
+                            { name: 'spirit', duration: 120, remaining: 31, permanent: false }
+                        ],
+                        ultimate: 'Abstract Landscape', ultimate_id: 'artist_landscape',
+                        ultimate_cd: 24, ultimate_cd_duration: 90
+                    }),
+                    mockPlayer({
+                        id: 2, steam_id: '76561190000000003', team: TEAM_LEFT,
+                        hero: 'Baba', hero_id: 88,
+                        name: 'BabaPlayer', display_name: 'BabaPlayer',
+                        level: 8, kills: 1, deaths: 7, assists: 3,
+                        alive: false, respawn_remaining: 8.4,
+                        health: 0, max_health: 550, networth: 620,
+                        items: [
+                            mockItem('upgrade_health', 'Extra Health', 0, 120)
+                        ],
+                        powerup_details: [],
+                        ultimate: 'Feed The Birds', ultimate_id: 'pigeon_launcher',
+                        ultimate_cd: 61, ultimate_cd_duration: 90
+                    }),
+                    mockPlayer({
+                        id: 3, steam_id: '76561190000000004', team: TEAM_LEFT,
+                        hero: 'Haze', hero_id: 13,
+                        name: 'VeryLongPlayerNameHere', display_name: 'VeryLongPlayerNameHere',
+                        level: 19, kills: 9, deaths: 4, assists: 11,
+                        health: 610, max_health: 750, networth: 1980,
+                        has_rejuvenator: true,
+                        items: [
+                            mockItem('upgrade_banshee_slugs', 'Crippling Headshot', 0, 120),
+                            mockItem('upgrade_bullet_armor_reduction_aura', "Hunter's Aura", 0, 120)
+                        ],
+                        powerup_details: [
+                            { name: 'survival', duration: 120, remaining: 4, permanent: false }
+                        ],
+                        ultimate: 'Bullet Dance', ultimate_id: 'haze_bullet_flurry',
+                        ultimate_cd: 0, ultimate_cd_duration: 90
+                    }),
+                    mockPlayer({
+                        id: 4, steam_id: '76561190000000005', team: TEAM_LEFT,
+                        hero: 'Abrams', name: 'AbramsPlayer', display_name: 'AbramsPlayer',
+                        level: 17, kills: 5, deaths: 3, assists: 12,
+                        health: 1120, max_health: 1400, networth: 2360,
+                        items: [
+                            mockItem('upgrade_health', 'Extra Health', 0, 120),
+                            mockItem('upgrade_bullet_armor', 'Bullet Armor', 24, 120),
+                            mockItem('upgrade_tech_armor', 'Spirit Armor', 0, 120)
+                        ],
+                        powerup_details: [
+                            { name: 'gun', duration: 120, remaining: 80, permanent: false },
+                            { name: 'spirit', duration: 120, remaining: 55, permanent: false },
+                            { name: 'stamina', duration: 120, remaining: 35, permanent: false },
+                            { name: 'survival', duration: 120, remaining: 15, permanent: false }
+                        ],
+                        ultimate_cd: 0, ultimate_cd_duration: 90
+                    }),
+                    mockPlayer({
+                        id: 5, steam_id: '76561190000000006', team: TEAM_LEFT,
+                        hero: 'Dynamo', name: 'DynamoPlayer', display_name: 'DynamoPlayer',
+                        level: 20, kills: 3, deaths: 5, assists: 18,
+                        health: 350, max_health: 1000, networth: 1840,
+                        items: [
+                            mockItem('upgrade_cooldown_reduction', 'Superior Cooldown', 65, 120),
+                            mockItem('upgrade_ability_power_shard', 'Echo Shard', 0, 120)
+                        ],
+                        powerup_details: [
+                            { name: 'spirit', duration: 120, remaining: 90, permanent: false }
+                        ],
+                        ultimate_cd: 32, ultimate_cd_duration: 120
+                    }),
+
+                    // ---- Time da direita (Sapphire / team 3) ----
+                    mockPlayer({
+                        id: 10, steam_id: '76561190000000010', team: TEAM_RIGHT,
+                        hero: 'Infernus', hero_id: 1,
+                        name: 'InfernusPlayer', display_name: 'InfernusPlayer',
+                        level: 27, kills: 18, deaths: 5, assists: 6,
+                        health: 760, max_health: 900, networth: 3240,
+                        items: [
+                            mockItem('upgrade_active_reload', 'Active Reload', 0, 120),
+                            mockItem('upgrade_hollow_point_rounds', 'Hollow Point', 55, 120),
+                            mockItem('upgrade_aprounds', 'Armor Piercer', 0, 120),
+                            mockItem('upgrade_ricochet', 'Ricochet', 0, 120)
+                        ],
+                        powerup_details: [
+                            { name: 'stamina', duration: 120, remaining: 96, permanent: false }
+                        ],
+                        ultimate: 'Concussive Combustion', ultimate_id: 'inferno_bomb',
+                        ultimate_cd: 0, ultimate_cd_duration: 90
+                    }),
+                    mockPlayer({
+                        id: 11, steam_id: '76561190000000011', team: TEAM_RIGHT,
+                        hero: 'Seven', hero_id: 2,
+                        name: 'SevenPlayer', display_name: 'SevenPlayer',
+                        level: 31, kills: 11, deaths: 3, assists: 14,
+                        health: 660, max_health: 700, networth: 2760,
+                        items: [
+                            mockItem('upgrade_clip_size', 'Extended Magazine', 0, 120),
+                            mockItem('upgrade_high_velocity_mag', 'High-Velocity Rounds', 0, 120)
+                        ],
+                        powerup_details: [],
+                        ultimate: 'Storm Cloud', ultimate_id: 'giga_storm',
+                        ultimate_cd: 12, ultimate_cd_duration: 90
+                    }),
+                    mockPlayer({
+                        id: 12, steam_id: '76561190000000012', team: TEAM_RIGHT,
+                        hero: 'Wraith', hero_id: 7,
+                        name: 'WraithPlayer', display_name: 'WraithPlayer',
+                        level: 12, kills: 2, deaths: 9, assists: 4,
+                        alive: false, respawn_remaining: 13.2,
+                        health: 0, max_health: 600, networth: 480,
+                        items: [],
+                        powerup_details: [],
+                        ultimate: 'Telekinesis', ultimate_id: 'wraith_lift',
+                        ultimate_cd: 44, ultimate_cd_duration: 90
+                    }),
+                    mockPlayer({
+                        id: 13, steam_id: '76561190000000013', team: TEAM_RIGHT,
+                        hero: 'Lady Geist', hero_id: 4,
+                        name: 'GeistPlayer', display_name: 'GeistPlayer',
+                        level: 24, kills: 7, deaths: 6, assists: 10,
+                        health: 540, max_health: 650, networth: 2210,
+                        items: [
+                            mockItem('upgrade_health_stealing_magic', 'Spirit Lifesteal', 0, 120),
+                            mockItem('upgrade_bullet_armor_reduction_aura', "Hunter's Aura", 0, 120)
+                        ],
+                        powerup_details: [
+                            { name: 'souls', duration: 120, remaining: 60, permanent: false },
+                            { name: 'gun', duration: 120, remaining: 15, permanent: false }
+                        ],
+                        ultimate: 'Soul Exchange', ultimate_id: 'blood_exchange',
+                        ultimate_cd: 0, ultimate_cd_duration: 90
+                    }),
+                    mockPlayer({
+                        id: 14, steam_id: '76561190000000015', team: TEAM_RIGHT,
+                        hero: 'Bebop', name: 'BebopPlayer', display_name: 'BebopPlayer',
+                        level: 18, kills: 8, deaths: 4, assists: 9,
+                        health: 780, max_health: 1100, networth: 2510,
+                        items: [
+                            mockItem('upgrade_active_reload', 'Active Reload', 0, 120),
+                            mockItem('upgrade_rapid_rounds', 'Swift Striker', 36, 120),
+                            mockItem('upgrade_health', 'Extra Health', 0, 120)
+                        ],
+                        powerup_details: [
+                            { name: 'survival', duration: 120, remaining: 70, permanent: false }
+                        ],
+                        ultimate_cd: 0, ultimate_cd_duration: 90
+                    }),
+                    mockPlayer({
+                        id: 15, steam_id: '76561190000000016', team: TEAM_RIGHT,
+                        hero: 'Kelvin', name: 'KelvinPlayer', display_name: 'KelvinPlayer',
+                        level: 15, kills: 4, deaths: 6, assists: 15,
+                        health: 600, max_health: 950, networth: 1690,
+                        items: [
+                            mockItem('upgrade_magic_shield', "Enchanter's Emblem", 0, 120),
+                            mockItem('upgrade_regenerating_bullet_shield', 'Battle Vest', 48, 120)
+                        ],
+                        powerup_details: [],
+                        ultimate_cd: 27, ultimate_cd_duration: 120
+                    })
+                ];
+
+                return {
+                    status: false,
+                    match_id: MOCK_MATCH_ID,
+                    players: players
+                };
+            }
+
+            // Aplica o payload mockado no overlay. MOCK_MODE liga/desliga o
+            // modo de preview; com o modo desligado o overlay volta a usar
+            // o WebSocket do GSI.
+            const MOCK_MODE = location.protocol === 'file:' ||
+                new URLSearchParams(window.location.search).get('mock') === '1';
+
+            function startMock() {
+                linkDot.classList.add('online');
+                linkDot.title = 'MOCK';
+
+                // Espelha o payload real: items[0..] vem em coluna (0 = 1o de
+                // cima, 1 = 1o de baixo...) e o render converte para linhas.
+                render(mockPayload());
+            }
+
+            if (MOCK_MODE) {
+                renderEmpty();
+                startMock();
+            } else {
+                renderEmpty();
+                connect();
+            }
+        })();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <link rel="stylesheet" href="styles/style.css">
+    <title>Overlay dano por jogador</title>
+    <style>
+        /* Grafico de colunas do dano por jogador, sem painel: so as colunas
+           sobre o jogo, com cores fortes e o minimo de rotulo.
+
+           Cada coluna e um personagem e as pilhas sao as quatro habilidades
+           (com o icone de cada uma) mais o dano dos itens. Os dados chegam
+           do servidor por SSE ou diretamente do GSI por WebSocket. */
+
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+        }
+
+        /* OBS: sem fundo de pagina, so o grafico aparece sobre o jogo. */
+        body {
+            background: transparent;
+            overflow: hidden;
+        }
+
+        /* Sem fundo, borda ou sombra: o grafico flutua sobre o jogo. */
+        #damage-chart {
+            position: fixed;
+            left: 50%;
+            bottom: 12px;
+            transform: translateX(-50%);
+            width: 1180px;
+            font-family: 'Valve Occult';
+            color: #ffffff;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 260ms ease, transform 260ms ease, visibility 0s linear 0s;
+        }
+
+        #damage-chart.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateX(-50%) translateY(8px);
+            transition: opacity 260ms ease, transform 260ms ease, visibility 0s linear 260ms;
+        }
+
+        .chart-body {
+            display: flex;
+            align-items: flex-end;
+            gap: 26px;
+        }
+
+        .team {
+            flex: 1 1 0;
+            min-width: 0;
+        }
+
+        .team-head {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            margin-bottom: 5px;
+        }
+
+        .team-name {
+            font-size: 10px;
+            letter-spacing: 0.10em;
+            text-transform: uppercase;
+            color: var(--team-color);
+            filter: brightness(1.35);
+            -webkit-text-stroke: 0.7px rgba(0, 0, 0, 0.9);
+            paint-order: stroke fill;
+        }
+
+        .team-damage {
+            margin-left: auto;
+            font-size: 12px;
+            line-height: 1;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+            -webkit-text-stroke: 1px rgba(0, 0, 0, 0.9);
+            paint-order: stroke fill;
+        }
+
+        .team-cols {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .col {
+            position: relative;
+            flex: 1 1 0;
+            max-width: 62px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Numero de dano do jogador, como o .seg-dmg da barra de dano. */
+        .total {
+            font-size: 13px;
+            line-height: 1;
+            text-align: center;
+            color: #ffffff;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+            -webkit-text-stroke: 1px rgba(0, 0, 0, 0.9);
+            paint-order: stroke fill;
+        }
+
+        /* Corpo da coluna: blocos retangulares com divisoria escura. */
+        .bar {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .slice {
+            position: relative;
+            width: 100%;
+            box-sizing: border-box;
+            overflow: hidden;
+            border-top: 1px solid rgba(0, 0, 0, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 0 2px;
+            background-color: var(--seg-color);
+            /* So um leve realce no topo: a cor fica saturada. */
+            background-image: linear-gradient(180deg,
+                    rgba(255, 255, 255, 0.16) 0%,
+                    rgba(255, 255, 255, 0) 40%,
+                    rgba(0, 0, 0, 0.10) 100%);
+        }
+
+        /* Icone da habilidade ou do item dentro da fatia. */
+        .slice img {
+            flex: 0 0 auto;
+            width: auto;
+            height: auto;
+            min-height: 8px;
+            /* Altura mínima para sempre aparecer */
+            max-height: 20px;
+            /* Altura máxima para não estourar */
+            object-fit: contain;
+            filter: drop-shadow(0 0 2px black);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Valor dentro da fatia, sempre se tentar exibir */
+        .slice-value {
+            font-size: 11px;
+            line-height: 1;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+            pointer-events: none;
+            white-space: nowrap;
+            -webkit-text-stroke: 0.8px rgba(0, 0, 0, 0.9);
+            paint-order: stroke fill;
+            margin-left: 3px;
+            /* Espaço entre icone e valor */
+        }
+
+        /* Quando o valor é oculto por causa do tamanho pequeno */
+        .slice img:only-child {
+            margin-left: 0;
+        }
+
+        /* Placa do personagem: bloco chapado na cor do time. */
+        .plate {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 3px 2px 4px;
+            box-sizing: border-box;
+            background-color: var(--team-color);
+        }
+
+        .plate .hero-portrait {
+            height: 36px;
+            width: 36px;
+            object-fit: contain;
+            filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9));
+        }
+
+        .plate .hero {
+            font-size: 11px;
+            line-height: 1;
+            color: #ffffff;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            -webkit-text-stroke: 0.8px rgba(0, 0, 0, 0.9);
+            paint-order: stroke fill;
+        }
+
+        .plate .player {
+            font-size: 9px;
+            line-height: 1;
+            color: #ffffff;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            -webkit-text-stroke: 0.6px rgba(0, 0, 0, 0.9);
+            paint-order: stroke fill;
+        }
+
+        /* Detalhe de cada fatia no hover da coluna. */
+        .tip {
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 8px);
+            transform: translateX(-50%) translateY(4px);
+            width: 178px;
+            padding: 6px 7px;
+            box-sizing: border-box;
+            border-radius: 3px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-top: 2px solid var(--team-color);
+            background: rgba(8, 10, 14, 0.92);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 140ms ease, transform 140ms ease;
+            z-index: 10;
+        }
+
+        .col:hover .tip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .tip-title {
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+            padding-bottom: 3px;
+            margin-bottom: 3px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+        }
+
+        .tip-hero {
+            font-size: 11px;
+            color: #ffffff;
+        }
+
+        .tip-total {
+            margin-left: auto;
+            font-size: 11px;
+            color: var(--team-color);
+            filter: brightness(1.5);
+        }
+
+        .tip-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.86);
+        }
+
+        .tip-row img {
+            width: 13px;
+            height: 13px;
+            object-fit: contain;
+            flex: 0 0 auto;
+            filter: drop-shadow(0 0 2px black);
+        }
+
+        .tip-row .tip-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .tip-row .tip-value {
+            margin-left: auto;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tip-row .tip-pct {
+            width: 30px;
+            text-align: right;
+            color: rgba(255, 255, 255, 0.5);
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="damage-chart">
+        <div id="chart-body" class="chart-body"></div>
+    </div>
+
+            <!-- Catalogo e helpers compartilhados: scripts comuns, sem fetch, para a
+         pagina funcionar tambem aberta do disco (file://). -->
+    <script src="./data/catalog.js"></script>
+    <script src="./scripts/common.js"></script>
+
+    <script>
+        (() => {
+            'use strict';
+
+            // Itens, habilidades e helpers vem de ./scripts/common.js,
+            // carregado junto com ./data/catalog.js (sincrono, sem fetch).
+            const O = globalThis.DeadlockOverlay;
+            const HERO_PORTRAITS = O.HERO_PORTRAITS;
+            const ABILITY_ROOT = O.ABILITY_ROOT;
+
+            const WS_URL = 'ws://127.0.0.1:31337';
+            const RECONNECT_MS = 1500;
+            const USE_SERVER = /^https?:$/.test(location.protocol);
+
+            const TEAM_AMBER = 2;
+            const TEAM_SAPPHIRE = 3;
+            const FALLBACK_ICON = 'genericperson';
+
+            // Tabela de herois: compartilhada em ./scripts/common.js.
+
+            // Fallback por hero_id: compartilhado em ./scripts/common.js.
+
+            // Altura em px da maior barra; as outras entram em proporcao.
+            const PLOT_HEIGHT = 320;
+
+            // Altura minima da fatia para caber o valor dentro dela.
+            const VALUE_MIN_HEIGHT = 16;
+
+            // Uma unica cor por equipe: as fatias usam tons dela, do mais
+            // escuro (habilidade 1) ao mais claro (itens).
+            const TEAMS = {
+                amber: {
+                    label: 'Amber',
+                    color: 'rgb(212, 133, 11)',
+                    shades: [
+                        'rgb(166, 95, 7)',
+                        'rgb(201, 120, 12)',
+                        'rgb(230, 144, 32)',
+                        'rgb(255, 171, 61)',
+                        'rgb(255, 201, 120)'
+                    ]
+                },
+                blue: {
+                    label: 'Sapphire',
+                    color: 'rgb(86, 113, 177)',
+                    shades: [
+                        'rgb(60, 87, 143)',
+                        'rgb(76, 107, 171)',
+                        'rgb(97, 131, 196)',
+                        'rgb(127, 159, 221)',
+                        'rgb(169, 193, 242)'
+                    ]
+                }
+            };
+
+            // Catalogo, mapas de token e ordenacao das habilidades (ultimate
+            // por ultimo) vem de ./scripts/common.js, carregado junto com
+            // ./data/catalog.js. Nada aqui depende de fetch.
+
+            let lastRenderedState = null;
+            let lastRenderSignature = '';
+
+            const chartRoot = document.getElementById('damage-chart');
+            const el = (id) => document.getElementById(id);
+
+            // Itens e habilidades: mesma tabela e prioridade por token dos
+            // cards, em ./scripts/common.js.
+            const findItem = O.findItem;
+            const heroAbilityIcons = O.heroAbilityIcons;
+            const resolveItemIcon = O.itemIcon;
+            const itemLabel = (item) => O.itemLabel(item, 'Itens');
+            const resolveAbilityIcon = O.resolveAbilityIcon;
+
+            function hideChart() {
+                chartRoot.classList.add('hidden');
+            }
+
+            const heroSlug = O.heroSlug;
+
+            function mapPlayer(raw) {
+                const slug = heroSlug(raw) || FALLBACK_ICON;
+                const heroIcons = heroAbilityIcons(slug);
+                const abilitySources = Array.isArray(raw.ability_damage) ? raw.ability_damage : [];
+                const itemSources = Array.isArray(raw.item_damage) ? raw.item_damage : [];
+
+                const abilityRows = [];
+                abilitySources.forEach((src) => {
+                    if (!src) return;
+                    const dmg = Number(src.damage) || 0;
+                    if (dmg <= 0) return;
+                    const slotFallback = (typeof src.slot === 'number' &&
+                        src.slot >= 0 && src.slot < heroIcons.length)
+                        ? heroIcons[src.slot]
+                        : '';
+                    const iconPath = resolveAbilityIcon(src, slug, slotFallback);
+                    const label = (src.name || src.id)
+                        ? String(src.name || src.id)
+                        : (iconPath ? prettyName(iconPath)
+                            : (src.token ? `Token ${src.token}` : 'Habilidade'));
+                    abilityRows.push({ label, damage: dmg, icon: iconPath });
+                });
+                abilityRows.sort((a, b) => b.damage - a.damage);
+
+                const itemRows = [];
+                itemSources.forEach((src) => {
+                    const dmg = Number(src.damage) || 0;
+                    if (dmg <= 0) return;
+                    itemRows.push({
+                        label: itemLabel(src),
+                        damage: dmg,
+                        icon: resolveItemIcon(src)
+                    });
+                });
+                itemRows.sort((a, b) => b.damage - a.damage);
+
+                return {
+                    name: raw.name || '',
+                    hero: raw.hero || slug,
+                    icon: slug,
+                    abilityRows,
+                    itemRows,
+                    heroDamage: Number(raw.hero_damage) || 0
+                };
+            }
+
+            function playerTotal(player) {
+                const abilitySum = player.abilityRows.reduce((acc, row) => acc + row.damage, 0);
+                const itemSum = player.itemRows.reduce((acc, row) => acc + row.damage, 0);
+                const sum = abilitySum + itemSum;
+                return sum > 0 ? sum : player.heroDamage;
+            }
+
+            // 12.3k e "Sleep dagger": formatadores e rotulo de arquivo
+            // compartilhados com os outros overlays.
+            const formatDamage = O.formatDamage;
+            const prettyName = O.prettyName;
+
+            // Detalhe de cada fatia no hover: icone, nome e dano.
+            function buildTip(player, rows, total, team) {
+                const tip = document.createElement('div');
+                tip.className = 'tip';
+                tip.style.setProperty('--team-color', team.color);
+
+                const title = document.createElement('div');
+                title.className = 'tip-title';
+                const hero = document.createElement('span');
+                hero.className = 'tip-hero';
+                hero.textContent = player.hero;
+                const value = document.createElement('span');
+                value.className = 'tip-total';
+                value.textContent = formatDamage(total);
+                title.append(hero, value);
+
+                tip.append(title);
+                rows.forEach((row) => {
+                    const line = document.createElement('div');
+                    line.className = 'tip-row';
+
+                    if (row.icon) {
+                        const icon = document.createElement('img');
+                        icon.src = row.icon;
+                        icon.alt = '';
+                        icon.addEventListener('error', () => icon.remove());
+                        line.append(icon);
+                    }
+
+                    const name = document.createElement('span');
+                    name.className = 'tip-name';
+                    name.textContent = row.label;
+
+                    const damage = document.createElement('span');
+                    damage.className = 'tip-value';
+                    damage.textContent = formatDamage(row.damage);
+
+                    const pct = document.createElement('span');
+                    pct.className = 'tip-pct';
+                    pct.textContent = total > 0
+                        ? Math.round((row.damage / total) * 100) + '%'
+                        : '';
+
+                    line.append(name, damage, pct);
+                    tip.append(line);
+                });
+
+                return tip;
+            }
+
+            // Uma coluna: total em cima, pilha proporcional e a placa embaixo.
+            function buildColumn(player, team, maxTotal) {
+                const total = playerTotal(player);
+
+                const col = document.createElement('div');
+                col.className = 'col';
+                col.style.setProperty('--team-color', team.color);
+
+                const totalText = document.createElement('div');
+                totalText.className = 'total';
+                totalText.textContent = formatDamage(total);
+
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+
+                const rows = player.abilityRows.concat(player.itemRows);
+
+                rows.forEach((row, index) => {
+                    const slice = document.createElement('div');
+                slice.className = 'slice';
+                // Tom da propria equipe: escuro embaixo, claro em cima.
+                const shadeIndex = Math.min(index, team.shades.length - 1);
+                slice.style.setProperty('--seg-color', team.shades[shadeIndex]);
+
+                // Minimo de 16px para a fatia com dano comportar o icone sem sobrepor.
+                const height = row.damage > 0 && maxTotal > 0
+                    ? Math.max(16, (row.damage / maxTotal) * PLOT_HEIGHT)
+                    : 0;
+                slice.style.height = height.toFixed(1) + 'px';
+
+                // Icone sempre visivel dentro da fatia quando ha dano.
+                if (row.icon && height > 0) {
+                    const icon = document.createElement('img');
+                    icon.decoding = 'sync';
+                    icon.src = row.icon;
+                    icon.alt = '';
+                    const minIconHeight = Math.max(12, Math.min(22, height * 0.7));
+                    icon.style.height = minIconHeight.toFixed(1) + 'px';
+                    icon.addEventListener('error', () => icon.remove());
+                    slice.append(icon);
+                }
+
+                // Valor dentro da fatia, como o .tight da barra de dano.
+                if (height >= VALUE_MIN_HEIGHT) {
+                    const valueEl = document.createElement('span');
+                    valueEl.className = 'slice-value';
+                    valueEl.textContent = formatDamage(row.damage);
+                    slice.append(valueEl);
+                }
+
+                slice.title = row.label + ': ' + formatDamage(row.damage)
+                    + (total > 0 ? ' (' + Math.round((row.damage / total) * 100) + '%)' : '');
+
+                bar.append(slice);
+            });
+
+            const plate = document.createElement('div');
+            plate.className = 'plate';
+
+            const portrait = document.createElement('img');
+            portrait.className = 'hero-portrait';
+            portrait.decoding = 'sync';
+            portrait.src = HERO_PORTRAITS + player.icon + '_sm_psd.png';
+            portrait.alt = player.hero;
+            portrait.addEventListener('error', () => {
+                if (!portrait.dataset.fallback) {
+                    portrait.dataset.fallback = '1';
+                    portrait.src = HERO_PORTRAITS + FALLBACK_ICON + '_sm_psd.png';
+                }
+            });
+
+            const hero = document.createElement('span');
+            hero.className = 'hero';
+            hero.textContent = player.hero;
+
+            const name = document.createElement('span');
+            name.className = 'player';
+            name.textContent = player.name;
+
+            plate.append(portrait, hero, name);
+
+            col.append(totalText, bar, plate, buildTip(player, rows, total, team));
+            return col;
+        }
+
+            function render(data) {
+            if (!data || data.status || !Array.isArray(data.players) || data.players.length === 0) {
+                lastRenderedState = null;
+                lastRenderSignature = '';
+                hideChart();
+                return;
+            }
+
+            const amberRaw = [];
+            const sapphireRaw = [];
+            data.players.forEach((player) => {
+                if (player.team === TEAM_AMBER) amberRaw.push(player);
+                else if (player.team === TEAM_SAPPHIRE) sapphireRaw.push(player);
+            });
+
+            if (amberRaw.length === 0 && sapphireRaw.length === 0) {
+                lastRenderedState = null;
+                lastRenderSignature = '';
+                hideChart();
+                return;
+            }
+
+            lastRenderedState = data;
+            const groups = [
+                { id: 'amber', players: amberRaw.map(mapPlayer) },
+                { id: 'blue', players: sapphireRaw.map(mapPlayer) }
+            ];
+            const signature = JSON.stringify(groups);
+            if (signature === lastRenderSignature) return;
+            lastRenderSignature = signature;
+
+            // Escala unica: a maior coluna ocupa a altura toda.
+            let maxTotal = 0;
+            groups.forEach((group) => {
+                group.players.forEach((player) => {
+                    maxTotal = Math.max(maxTotal, playerTotal(player));
+                });
+            });
+
+            chartRoot.classList.remove('hidden');
+            const body = el('chart-body');
+            body.textContent = '';
+
+            groups.forEach((group) => {
+                const team = TEAMS[group.id];
+                const players = group.players
+                    .slice()
+                    .sort((a, b) => playerTotal(b) - playerTotal(a));
+                const teamTotal = players.reduce((sum, player) => sum + playerTotal(player), 0);
+
+                const teamRoot = document.createElement('div');
+                teamRoot.className = 'team';
+                teamRoot.style.setProperty('--team-color', team.color);
+
+                const head = document.createElement('div');
+                head.className = 'team-head';
+
+                const teamName = document.createElement('span');
+                teamName.className = 'team-name';
+                teamName.textContent = team.label;
+
+                const teamDamage = document.createElement('span');
+                teamDamage.className = 'team-damage';
+                teamDamage.textContent = formatDamage(teamTotal);
+
+                head.append(teamName, teamDamage);
+
+                const cols = document.createElement('div');
+                cols.className = 'team-cols';
+
+                players.forEach((player) => {
+                    cols.append(buildColumn(player, team, maxTotal));
+                });
+
+                teamRoot.append(head, cols);
+                body.append(teamRoot);
+            });
+        }
+
+        const pageToken = (typeof URLSearchParams === 'function' && location.search)
+            ? (new URLSearchParams(location.search).get('token') || '')
+            : '';
+        const withToken = (url) => {
+            if (!pageToken) return url;
+            return url + (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(pageToken);
+        };
+
+        function connectServer() {
+            const source = new EventSource(withToken('/api/events'));
+
+            source.onmessage = (event) => {
+                let data;
+                try {
+                    data = JSON.parse(event.data);
+                } catch (error) {
+                    return;
+                }
+                if (!data) return;
+                const control = data.control || {};
+                if (!control.visible || !data.state) {
+                    hideChart();
+                    return;
+                }
+                render(data.state);
+            };
+        }
+
+        function connect() {
+            let socket;
+            try {
+                socket = new WebSocket(WS_URL);
+            } catch (error) {
+                setTimeout(connect, RECONNECT_MS);
+                return;
+            }
+
+            socket.onmessage = (event) => {
+                let data;
+                    try {
+                        data = JSON.parse(event.data);
+                    } catch (error) {
+                        return;
+                    }
+                    render(data);
+                };
+
+                socket.onclose = () => {
+                    hideChart();
+                    setTimeout(connect, RECONNECT_MS);
+                };
+
+                socket.onerror = () => socket.close();
+            }
+
+            hideChart();
+            if (USE_SERVER) connectServer();
+            else connect();
+        }) ();
+    </script>
+
+</body>
+
+</html>

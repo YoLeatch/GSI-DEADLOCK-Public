@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Deadlock GSI - dump</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
+
+        body {
+            background: #101010;
+            color: #cfcfcf;
+            font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        #status {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 8px;
+            background: #000;
+            border-bottom: 1px solid #333;
+            color: #888;
+        }
+        #status-text.online { color: #8fbf8f; }
+        #status-text.offline { color: #c98a8a; }
+        #hold-note { color: #d9c46a; }
+
+        #pause {
+            margin-left: auto;
+            font: inherit;
+            color: #cfcfcf;
+            background: #1c1c1c;
+            border: 1px solid #444;
+            border-radius: 3px;
+            padding: 1px 8px;
+            cursor: pointer;
+        }
+        #pause:hover { border-color: #888; }
+        #pause.active {
+            color: #101010;
+            background: #d9c46a;
+            border-color: #d9c46a;
+        }
+
+        #dump {
+            padding: 8px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            tab-size: 4;
+        }
+
+        #raw {
+            padding: 0 8px 24px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            color: #777;
+        }
+        #raw summary { color: #5a5a5a; cursor: pointer; padding: 8px 0; }
+    </style>
+</head>
+<body>
+    <div id="status">
+        <span id="status-text" class="offline">ws://127.0.0.1:31337 - desconectado</span>
+        <span id="hold-note"></span>
+        <button id="pause" type="button">Pausar (P)</button>
+        <details id="rawbox" open style="margin-left: auto; position: relative; top: 0;">
+            <summary style="cursor: pointer; color: #888; padding: 4px 8px; font-size: 11px;"><b>JSON CRUD ou</b></summary>
+            <details id="formattedbox" style="margin-left: 10px; background: #1a1a1a; border: 1px solid #444; border-radius: 3px;">
+                <summary style="cursor: pointer; color: #888; padding: 6px 8px; font-size: 11px;"><b>FORMATAÇÃO EXPLÍCITA</b></summary>
+                <pre id="dump" style="padding: 8px; background: #101010;">aguardando dados...</pre>
+            </details>
+        </details>
+    </div>
+    <details id="rawdetails" open style="position: sticky; top: 0; background: #1a1a1a; border: 1px solid #444; border-radius: 3px; z-index: 0; margin-top: 4px;">
+        <summary style="cursor: pointer; color: #888; padding: 6px 8px; font-size: 11px;">JSON RUIM (Raw) - DOCTRINÉRIA DE CAMPOS ESCALARES</summary>
+        <pre id="raw" style="max-height: 200px; overflow-y: auto; padding: 8px; background: #0e0e0e; font-size: 11px; color: #777;">aguardando dados...</pre>
+    </details>
+
+    <script>
+        // ============================================================================
+        // Deadlock GSI - Dump completo de dados do GSI
+        // ============================================================================
+        // Conecta ao WebSocket do GSI e atualiza a URL pela /api/status do servidor.
+        // Em file:// usa o endereco padrao; em HTTP usa gsi_url da configuracao atual.
+        // ============================================================================
+        let STATUS_URL = 'ws://127.0.0.1:31337';
+        const statusEl = document.getElementById('status-text');
+        const holdNote = document.getElementById('hold-note');
+        const pauseBtn = document.getElementById('pause');
+        const dumpEl = document.getElementById('dump');
+        const rawBox = document.getElementById('rawbox');
+        const rawEl = document.getElementById('raw');
+
+        const TEAM_NAMES = { 2: 'Amber', 3: 'Sapphire' };
+        const LINE_WIDTH = 150;
+
+        let ws = null;
+
+        // O dump chega varias vezes por segundo e trocar o textContent apaga
+        // a selecao no meio do arrasto, impedindo copiar um trecho. Por isso
+        // os frames ficam represados enquanto o dump esta pausado (botao ou
+        // tecla P) ou enquanto houver texto selecionado em #dump / #raw.
+        let paused = false;
+        let latestFrame = null;   // ultimo frame recebido, para retomar dele
+        let pending = 0;          // frames que chegaram enquanto represado
+
+        function setStatus(text, state) {
+            statusEl.textContent = text;
+            statusEl.className = state;
+        }
+
+        function selectedInDump() {
+            const selection = window.getSelection();
+            if (!selection || selection.isCollapsed || !selection.rangeCount) return false;
+            const anchor = selection.anchorNode;
+            const focus = selection.focusNode;
+            return (dumpEl.contains(anchor) && dumpEl.contains(focus)) ||
+                   (rawEl.contains(anchor) && rawEl.contains(focus));
+        }
+
+        function isHolding() {
+            return paused || selectedInDump();
+        }
+
+        function paint(data) {
+            // JSON crú completo (100% do payload) - NATURAL FIELD LINES logic:
+            // All scalar fields and scalar arrays are formatted; objects are wrapped.
+            dumpEl.textContent = formatDump(data);
+            // JSON formatado - SEJA SEGURO SOB O SIGNIFICADO:
+            // Não confiando na heap/originality of fields:
+            rawEl.textContent = JSON.stringify(data, null, 2);
+            rawBox.style.display = '';
+        }
+
+        function updateHoldUi() {
+            holdNote.textContent = paused
+                ? '\u00b7 pausado'
+                : (selectedInDump() ? '\u00b7 selecao retida' : '');
+            pauseBtn.classList.toggle('active', paused);
+            pauseBtn.textContent = paused ? 'Retomar (P)' : 'Pausar (P)';
+            pauseBtn.title = pending > 0
+                ? pending + ' frame(s) novo(s) esperando'
+                : 'Congela o dump para copiar sem perder a selecao';
+            // Atualizar summary text se box estiver aberto
+            const dumpOpened = document.getElementById('formattedbox').open;
+            const rawOpened = document.getElementById('rawdetails').open;
+            if (dumpOpened) {
+                document.querySelector('#formattedbox > summary').textContent = 'FORMATAÇÃO EXPLÍCITA (aberto)';
+            } else {
+                document.querySelector('#formattedbox > summary').textContent = 'FORMATAÇÃO EXPLÍCITA';
+            }
+            if (rawOpened) {
+                document.querySelector('#rawdetails > summary').textContent = 'JSON CRUD RUIM FIELD LINES: CONFIRMADO 100% (aberto)';
+            } else {
+                document.querySelector('#rawdetails > summary').textContent = 'JSON CRUD RUIM FIELD LINES: 100% CONFIRMADO';
+            }
+        }
+
+        function resume() {
+            pending = 0;
+            if (latestFrame) paint(latestFrame);
+            updateHoldUi();
+        }
+
+        function togglePause() {
+            paused = !paused;
+            if (!paused) resume();
+            else updateHoldUi();
+        }
+
+        function receiveFrame(data) {
+            latestFrame = data;
+            if (isHolding()) {
+                pending++;
+                updateHoldUi();
+                return;
+            }
+            pending = 0;
+            paint(data);
+        }
+
+        pauseBtn.addEventListener('click', togglePause);
+
+        document.addEventListener('keydown', (event) => {
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            if (event.key === 'p' || event.key === 'P') togglePause();
+        });
+
+        // Ao soltar a selecao o dump volta a acompanhar o jogo sozinho.
+        document.addEventListener('selectionchange', () => {
+            if (!isHolding() && pending > 0) resume();
+            else updateHoldUi();
+        });
+
+        function quote(value) {
+            return `"${String(value)}"`;
+        }
+
+        // Valor escalar pronto para o dump. Chaves *_bits saem em hexa, porque
+        // em decimal nao dizem nada.
+        function scalarText(key, value) {
+            if (typeof value === 'string') return quote(value);
+            if (typeof value === 'boolean') return String(value);
+            if (typeof value === 'number') {
+                if (key.endsWith('_bits')) {
+                    return '0x' + (value >>> 0).toString(16).toUpperCase().padStart(8, '0');
+                }
+                return Number.isInteger(value) ? String(value) : value.toFixed(2);
+            }
+            if (value === null || value === undefined) return 'null';
+            return JSON.stringify(value);
+        }
+
+        function isScalarArray(value) {
+            return Array.isArray(value) &&
+                   value.every(entry => entry === null || typeof entry !== 'object');
+        }
+
+        function isObjectArray(value) {
+            return Array.isArray(value) && value.length > 0 &&
+                   value.every(entry => entry && typeof entry === 'object' &&
+                                        !Array.isArray(entry));
+        }
+
+        // Quebra uma lista de "chave=valor" em linhas de ate LINE_WIDTH.
+        function wrapFields(parts, indent) {
+            const lines = [];
+            let line = indent;
+            for (const part of parts) {
+                if (line.length > indent.length &&
+                    line.length + part.length + 1 > LINE_WIDTH) {
+                    lines.push(line);
+                    line = indent;
+                }
+                line += (line.length > indent.length ? ' ' : '') + part;
+            }
+            if (line.trim()) lines.push(line);
+            return lines;
+        }
+
+        // Todos os campos escalares (e arrays de escalares) do objeto. Campos
+        // novos no payload aparecem aqui sem precisar mudar esta pagina.
+        function fieldLines(object, indent, skip) {
+            const parts = [];
+            for (const [key, value] of Object.entries(object)) {
+                if (skip && skip.has(key)) continue;
+                if (Array.isArray(value)) {
+                    if (!isScalarArray(value)) continue;  // arrays de objeto: abaixo
+                    parts.push(`${key}=${JSON.stringify(value)}`);
+                    continue;
+                }
+                if (value !== null && typeof value === 'object') continue;
+                parts.push(`${key}=${scalarText(key, value)}`);
+            }
+            return wrapFields(parts, indent);
+        }
+
+        function formatAbilityArray(label, list, lines) {
+            lines.push(`    ${label}: ${list.length}`);
+            list.forEach((ability, index) => {
+                const parts = Object.entries(ability).map(([key, value]) =>
+                    `${key}=${scalarText(key, value)}`);
+                lines.push(`      [${index}] ${parts.join(' ')}`);
+                // Mostra os campos recursivamente se for um objeto complexo
+                Object.entries(ability).forEach(([key, value]) => {
+                    if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+                        const objParts = Object.entries(value).map(([k, v]) =>
+                            `      ${k}=${scalarText(k, v)}`);
+                        lines.push(...objParts);
+                    }
+                });
+            });
+        }
+
+        function formatPowerupDetails(list, lines) {
+            if (!Array.isArray(list) || list.length === 0) return;
+
+            lines.push(`    powerup_details: ${list.length}`);
+            list.forEach((powerup, index) => {
+                const name = powerup.name || '(powerup)';
+                const remaining = Number.isFinite(powerup.remaining)
+                    ? powerup.remaining.toFixed(2)
+                    : '0.00';
+                const duration = Number.isFinite(powerup.duration)
+                    ? powerup.duration.toFixed(2)
+                    : '0.00';
+                const permanent = powerup.permanent ? '  permanente' : '';
+                lines.push(`      [${index}] ${name}  ` +
+                           `restante=${remaining}s  duracao=${duration}s${permanent}`);
+            });
+        }
+
+        function formatPlayer(player, index) {
+            const lines = [];
+            const team = TEAM_NAMES[player.team] ? ` (${TEAM_NAMES[player.team]})` : '';
+            const header = player.hero
+                ? `${player.hero} (${player.hero_id})`
+                : `hero_id=${player.hero_id}`;
+
+            const displayName = player.display_name || player.name || '(sem nome)';
+            lines.push(`[${index}] ${displayName}`);
+            lines.push(`    ${header}  team=${player.team}${team}  ` +
+                       `id=${player.id}  steam_id=${player.steam_id}`);
+
+            // Mostra TODOS os campos do player, SEM FILTRAR:
+            // fieldLines agora mostra tudo (veja a lógica de wrapFields)
+            lines.push(...fieldLines(player, '    ',
+                new Set(['name', 'hero', 'hero_id', 'team', 'id', 'steam_id',
+                         'skills', 'abilities', 'items', 'display_name'])));
+
+            formatPowerupDetails(player.powerup_details || [], lines);
+            formatAbilityArray('ability_damage', player.ability_damage || [], lines);
+            formatAbilityArray('item_damage', player.item_damage || [], lines);
+            formatAbilityArray('skills', player.skills || [], lines);
+            formatAbilityArray('abilities', player.abilities || [], lines);
+            formatAbilityArray('items', player.items || [], lines);
+
+            return lines.join('\n');
+        }
+
+        function formatDump(data) {
+            if (!data || (data.status && !data.type)) {
+                const status = data && data.status ? data.status : 'sem dados';
+                return `status: ${status}\n(sem estado de jogo ainda)`;
+            }
+
+            const players = data.players || [];
+            const lines = [];
+
+            lines.push(`type=${data.type}  schema_revision=${data.schema_revision}`);
+
+            // Metadados da partida: tudo que nao for a lista de jogadores.
+            lines.push(...fieldLines(data, '',
+                new Set(['players', 'type', 'schema_revision'])));
+            lines.push(`players: ${players.length}`);
+
+            players.forEach((player, index) => {
+                lines.push('');
+                lines.push(formatPlayer(player, index));
+            });
+
+            if (players.length === 0) {
+                lines.push('');
+                lines.push('(nenhum player_controller encontrado - menu, lobby ou entity system sem probe)');
+            }
+
+            return lines.join('\n');
+        }
+
+        const pageToken = (typeof URLSearchParams === 'function' && location.search)
+            ? (new URLSearchParams(location.search).get('token') || '')
+            : '';
+        const withToken = (url) => {
+            if (!pageToken) return url;
+            return url + (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(pageToken);
+        };
+
+        async function resolveGsiUrl() {
+            if (!/^https?:$/.test(location.protocol)) return;
+            try {
+                const response = await fetch(withToken('/api/status'), { cache: 'no-store' });
+                const status = await response.json();
+                if (status.gsi_url) STATUS_URL = status.gsi_url;
+            } catch (error) {
+                // Mantem a ultima URL valida; o retry volta a consultar.
+            }
+        }
+
+        async function connect() {
+            await resolveGsiUrl();
+            setStatus(`conectando em ${STATUS_URL} ...`, '');
+            ws = new WebSocket(STATUS_URL);
+
+            ws.onopen = () => {
+                setStatus(`conectado em ${STATUS_URL}`, 'online');
+            };
+
+            ws.onmessage = (event) => {
+                let data;
+                try {
+                    data = JSON.parse(event.data);
+                } catch (error) {
+                    dumpEl.textContent = `JSON invalido: ${error.message}\n\n${String(event.data).slice(0, 2000)}`;
+                    return;
+                }
+
+                receiveFrame(data);
+            };
+
+            ws.onclose = () => {
+                setStatus(`${STATUS_URL} - reconectando...`, 'offline');
+                setTimeout(connect, 1500);
+            };
+
+            ws.onerror = () => {
+                ws.close();
+            };
+        }
+
+        connect();
+    </script>
+</body>
+</html>

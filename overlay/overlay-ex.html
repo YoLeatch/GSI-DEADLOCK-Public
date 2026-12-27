@@ -1,0 +1,2846 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <title>Overlay Deadlock Estendido</title>
+    <style>
+        @font-face {
+            font-family: 'Valve Occult';
+            src: url('./assets/ValveOccult-SemiBold.ttf') format('truetype');
+            font-weight: 600;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+            background: transparent;
+            overflow: hidden;
+            font-family: 'Valve Occult', 'Segoe UI', sans-serif;
+        }
+
+        #left-side {
+            --team-rgb: 212, 133, 11;
+            position: fixed;
+            bottom: 6px;
+            left: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transform: scale(0.82);
+            transform-origin: bottom left;
+        }
+
+        #right-side {
+            --team-rgb: 76, 117, 199;
+            position: fixed;
+            bottom: 6px;
+            right: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transform: scale(0.82);
+            transform-origin: bottom right;
+        }
+
+        /* Card estendido (822x120) baseado em overlay/card.html */
+        .player-card {
+            position: relative;
+            width: 822px;
+            height: 120px;
+            color: #ffffff;
+            user-select: none;
+            overflow: visible;
+            transition: box-shadow 180ms ease;
+        }
+
+        .card-ex {
+            --border-color: #757575;
+            position: relative;
+            width: 822px;
+            height: 120px;
+            background:
+                linear-gradient(rgba(var(--team-rgb), 0.55), rgba(var(--team-rgb), 0.55)),
+                rgba(10, 14, 22, 0.82);
+            box-shadow: inset 1px 0 0 var(--border-color), inset 0 1px 0 var(--border-color);
+            color: #ffffff;
+            overflow: hidden;
+            z-index: 1;
+            transition: opacity 260ms ease, filter 260ms ease;
+        }
+
+        /* Moldura amarela do Rejuvenator */
+        .card-ex::before {
+            display: none;
+            content: "";
+            position: absolute;
+            inset: 0;
+            border: 1.5px solid #f1c90c;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .player-card.midboss-complete .card-ex::before {
+            display: block;
+        }
+
+        /* Flash curto sobre o card: vermelho ao morrer, dourado ao renascer */
+        .card-ex::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 21;
+            pointer-events: none;
+            opacity: 0;
+            background: var(--card-flash, transparent);
+        }
+
+        @keyframes card-shake {
+            0%, 100% { transform: translateX(0) rotate(0); }
+            12% { transform: translateX(-5px) rotate(-1.2deg); }
+            28% { transform: translateX(5px) rotate(1.2deg); }
+            44% { transform: translateX(-4px) rotate(-.8deg); }
+            60% { transform: translateX(4px) rotate(.8deg); }
+            76% { transform: translateX(-2px) rotate(-.3deg); }
+            90% { transform: translateX(1px) rotate(0); }
+        }
+
+        .player-card.shake {
+            --card-flash: rgba(255, 60, 60, .45);
+            animation: card-shake 560ms cubic-bezier(.36, .07, .19, .97);
+        }
+
+        @keyframes card-jump {
+            0% { transform: translateY(0) scale(1); }
+            40% { transform: translateY(-4px) scale(1.01); }
+            70% { transform: translateY(-1px) scale(1.003); }
+            100% { transform: translateY(0) scale(1); }
+        }
+
+        .player-card.jump {
+            --card-flash: rgba(255, 214, 90, .55);
+            animation: card-jump 500ms cubic-bezier(.22, .9, .32, 1.15);
+        }
+
+        .player-card.shake .card-ex::after,
+        .player-card.jump .card-ex::after {
+            animation: card-flash 560ms ease-out;
+        }
+
+        @keyframes card-flash {
+            0% { opacity: 0; }
+            12% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* Destaque do jogador espectado */
+        .player-card.spectated {
+            box-shadow:
+                0 0 12px rgba(255, 255, 255, 0.30),
+                0 0 2px rgba(255, 255, 255, 0.55),
+                inset 0 0 8px rgba(255, 255, 255, 0.14);
+        }
+
+        .player-card.spectated.midboss-complete {
+            box-shadow:
+                0 0 14px rgba(241, 201, 12, 0.34),
+                0 0 2px rgba(255, 255, 255, 0.55),
+                inset 0 0 8px rgba(255, 255, 255, 0.12);
+        }
+
+        /* Icone de espectador (assets/icon_spec.svg) exibido a frente do card */
+        .spec-icon {
+            display: none;
+            position: absolute;
+            top: 50%;
+            width: 30px;
+            height: 30px;
+            transform: translateY(-50%);
+            pointer-events: none;
+            z-index: 32;
+            filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.65));
+        }
+
+        .player-card.spectated .spec-icon {
+            display: block;
+        }
+
+        #left-side .spec-icon {
+            right: -38px;
+        }
+
+        #right-side .spec-icon {
+            left: -38px;
+        }
+
+        /* Animacao estilizada de fogo azul (3+ kills consecutivas sem morrer) */
+        .fire-fx {
+            display: none;
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .player-card.on-fire:not(.dead) {
+            animation: card-fire-glow 900ms ease-in-out infinite alternate;
+        }
+
+        .player-card.on-fire.shake:not(.dead) {
+            animation: card-shake 560ms cubic-bezier(.36, .07, .19, .97);
+        }
+
+        .player-card.on-fire.jump:not(.dead) {
+            animation: card-jump 500ms cubic-bezier(.22, .9, .32, 1.15);
+        }
+
+        .player-card.on-fire:not(.dead) .fire-fx {
+            display: block;
+        }
+
+        .fire-fx::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top,
+                rgba(0, 150, 255, 0.18) 0%,
+                rgba(0, 195, 255, 0.06) 35%,
+                transparent 65%);
+            pointer-events: none;
+        }
+
+        .fire-canvas {
+            position: absolute;
+            left: -17px;
+            top: -26px;
+            width: 856px;
+            height: 148px;
+            opacity: 0.85;
+            pointer-events: none;
+            display: block;
+        }
+
+        @keyframes card-fire-glow {
+            from {
+                box-shadow: 0 0 5px 0 rgba(0, 155, 255, 0.42),
+                    0 0 10px 1px rgba(0, 110, 255, 0.22);
+            }
+            to {
+                box-shadow: 0 0 8px 1px rgba(0, 190, 255, 0.58),
+                    0 0 14px 1px rgba(0, 130, 255, 0.30);
+            }
+        }
+
+        /* Vida critica (< 20%): aura vermelha pulsante + card meio acinzentado */
+        .player-card.critical:not(.dead) {
+            animation: card-critical-aura 1100ms ease-in-out infinite alternate;
+        }
+
+        .player-card.critical.shake:not(.dead) {
+            animation: card-shake 560ms cubic-bezier(.36, .07, .19, .97);
+        }
+
+        .player-card.critical.jump:not(.dead) {
+            animation: card-jump 500ms cubic-bezier(.22, .9, .32, 1.15);
+        }
+
+        .player-card.critical:not(.dead) > .card-ex {
+            filter: saturate(0.42) brightness(0.88);
+        }
+
+        @keyframes card-critical-aura {
+            from {
+                box-shadow: 0 0 8px 1px rgba(235, 45, 45, 0.6),
+                    0 0 16px 2px rgba(190, 20, 20, 0.35),
+                    inset 0 0 14px rgba(220, 35, 35, 0.25);
+            }
+            to {
+                box-shadow: 0 0 13px 2px rgba(255, 55, 55, 0.88),
+                    0 0 24px 3px rgba(210, 25, 25, 0.5),
+                    inset 0 0 20px rgba(240, 40, 40, 0.38);
+            }
+        }
+
+        /* Estado morto: escurece os filhos diretos, preservando o contador de respawn */
+        .player-card.dead > *:not(.respawn-timer) {
+            opacity: .42;
+            filter: brightness(.8) saturate(.75);
+        }
+
+        .player-card.dead .hero-portrait {
+            filter: grayscale(1);
+        }
+
+        .player-card.dead .hero-portrait-shadow {
+            filter: brightness(0);
+        }
+
+        /* Contador de respawn */
+        @keyframes respawn-pulse {
+            from {
+                transform: translate(-50%, -50%) scale(1);
+            }
+            to {
+                transform: translate(-50%, -50%) scale(1.08);
+            }
+        }
+
+        .respawn-timer {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 35;
+            color: #ff4d4d;
+            font-family: 'Valve Occult', sans-serif;
+            font-size: 40px;
+            font-weight: 700;
+            text-shadow: 0 0 4px black, 0 0 2px black;
+            pointer-events: none;
+            animation: respawn-pulse 850ms ease-in-out infinite alternate;
+        }
+
+        .player-card.dead .respawn-timer.visible {
+            display: block;
+        }
+
+        /* Hero background art (centralizado) */
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: center center;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        #left-side .hero-bg {
+            transform: scaleX(-1);
+        }
+
+        /* Common text styling */
+        .txt {
+            position: absolute;
+            line-height: 1;
+            white-space: nowrap;
+            font-weight: 600;
+            font-kerning: none;
+            color: #ffffff;
+            z-index: 5;
+        }
+
+        .sep-arial {
+            font-family: 'Arial', sans-serif;
+            font-weight: 700;
+        }
+
+        /* Black skewed backing plates */
+        .plate {
+            position: absolute;
+            background: #000000;
+            transform-origin: center center;
+            z-index: 3;
+        }
+
+        @keyframes plate-skew-phases {
+            0% {
+                transform: matrix(1, -0.0233, 0.0233, 1, 0, 0);
+            }
+            25%, 75% {
+                transform: matrix(1, 0, 0, 1, 0, 0);
+            }
+            50% {
+                transform: matrix(1, 0.0233, -0.0233, 1, 0, 0);
+            }
+        }
+
+        @keyframes plate-name-phases {
+            0% {
+                transform: matrix(1, -0.014, 0.014, 1, 0, 0);
+            }
+            25%, 75% {
+                transform: matrix(1, 0, 0, 1, 0, 0);
+            }
+            50% {
+                transform: matrix(1, 0.014, -0.014, 1, 0, 0);
+            }
+        }
+
+        .plate-skew {
+            transform: matrix(1, -0.0233, 0.0233, 1, 0, 0);
+            animation: plate-skew-phases 1.8s steps(1, end) infinite;
+        }
+
+        .plate-name {
+            transform: matrix(1, -0.014, 0.014, 1, 0, 0);
+            animation: plate-name-phases 1.8s steps(1, end) infinite;
+        }
+
+        /* 1. Stat rows (left column on right-side, mirrored on left-side) */
+        .stat-row {
+            position: absolute;
+            width: 97px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            z-index: 4;
+        }
+
+        #right-side .stat-row {
+            left: 13.4px;
+        }
+
+        #left-side .stat-row {
+            right: 13.4px;
+        }
+
+        .stat-plate {
+            inset: 0;
+            z-index: 0;
+        }
+
+        .stat-icon {
+            position: relative;
+            margin-left: 6.6px;
+            width: 24px;
+            height: 24px;
+            display: block;
+            object-fit: contain;
+            pointer-events: none;
+            flex-shrink: 0;
+            z-index: 2;
+        }
+
+        .stat-val {
+            position: relative;
+            margin-left: 12px;
+            font-size: 15px;
+            line-height: 28px;
+            z-index: 2;
+        }
+
+        /* 2. KDA / Souls row */
+        .kda-row {
+            position: absolute;
+            top: 10.4px;
+            width: 176.7px;
+            height: 31px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 9px;
+            gap: 4px;
+            z-index: 4;
+        }
+
+        #right-side .kda-row {
+            left: 171.8px;
+        }
+
+        #left-side .kda-row {
+            right: 171.8px;
+        }
+
+        /* Buffs de powerup (bridge): tamanho dinamico conforme quantidade (1 a 4) */
+        .powerup-indicator {
+            position: absolute;
+            top: 7px;
+            width: 48px;
+            height: 36px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            align-content: center;
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        #right-side .powerup-indicator {
+            left: 118px;
+        }
+
+        #left-side .powerup-indicator {
+            right: 118px;
+        }
+
+        .powerup-pill {
+            position: relative;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            flex-shrink: 0;
+        }
+
+        .powerup-pill img {
+            width: 12px;
+            height: 12px;
+            position: relative;
+            z-index: 1;
+            display: block;
+        }
+
+        /* 1 buff solo: grande e centralizado */
+        .powerup-indicator[data-count="1"] .powerup-pill {
+            width: 30px;
+            height: 30px;
+        }
+
+        .powerup-indicator[data-count="1"] .powerup-pill img {
+            width: 22px;
+            height: 22px;
+        }
+
+        /* 2 buffs: medios lado a lado com espaco */
+        .powerup-indicator[data-count="2"] {
+            gap: 5px;
+        }
+
+        .powerup-indicator[data-count="2"] .powerup-pill {
+            width: 21px;
+            height: 21px;
+        }
+
+        .powerup-indicator[data-count="2"] .powerup-pill img {
+            width: 15px;
+            height: 15px;
+        }
+
+        /* 3 buffs: um pouco menores (2 em cima, 1 centralizado embaixo) */
+        .powerup-indicator[data-count="3"] {
+            gap: 2px 6px;
+        }
+
+        .powerup-indicator[data-count="3"] .powerup-pill {
+            width: 17px;
+            height: 17px;
+        }
+
+        .powerup-indicator[data-count="3"] .powerup-pill img {
+            width: 12px;
+            height: 12px;
+        }
+
+        /* 4 buffs: grade 2x2 */
+        .powerup-indicator[data-count="4"] {
+            gap: 3px 5px;
+        }
+
+        .powerup-pill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 2;
+            background: conic-gradient(from -90deg,
+                    rgba(0, 0, 0, 0.8) 0deg,
+                    rgba(0, 0, 0, 0.8) var(--pizza-deg, 0deg),
+                    transparent var(--pizza-deg, 0deg));
+            opacity: var(--pizza-opacity, 0);
+            transition: opacity 0.15s ease;
+        }
+
+        .powerup-pill.expiring {
+            --pizza-opacity: 1;
+        }
+
+        .powerup-pill.fading {
+            opacity: 0.45;
+            transition: opacity 0.2s ease;
+        }
+
+        .kda-plate {
+            inset: 0;
+            z-index: 0;
+        }
+
+        .kda-txt {
+            position: relative;
+            font-size: 15px;
+            z-index: 2;
+        }
+
+        .souls-inline {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            z-index: 2;
+        }
+
+        .soul-icon {
+            width: 11.2px;
+            height: 18.8px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        /* 3. Items grid (7 cols x 2 rows) */
+        .items-grid {
+            position: absolute;
+            top: 48.6px;
+            display: grid;
+            grid-template-rows: 31px 31px;
+            grid-auto-flow: column;
+            column-gap: 3.1px;
+            row-gap: 2.1px;
+            z-index: 3;
+        }
+
+        #right-side .items-grid {
+            left: 132.4px;
+            direction: rtl;
+            grid-template-columns: repeat(6, 30.4px) 31px;
+        }
+
+        #right-side .quickbuy-slot:nth-child(1) {
+            grid-column: 7;
+            grid-row: 1;
+        }
+
+        #right-side .quickbuy-slot:nth-child(2) {
+            grid-column: 7;
+            grid-row: 2;
+        }
+
+        #left-side .items-grid {
+            right: 132.4px;
+            direction: ltr;
+            grid-template-columns: repeat(6, 30.4px) 31px;
+        }
+
+        #left-side .quickbuy-slot:nth-child(1) {
+            grid-column: 7;
+            grid-row: 1;
+        }
+
+        #left-side .quickbuy-slot:nth-child(2) {
+            grid-column: 7;
+            grid-row: 2;
+        }
+
+        .item-slot {
+            position: relative;
+            width: 30.4px;
+            height: 30.4px;
+            background: rgba(0, 0, 0, 0.25);
+            direction: ltr;
+        }
+
+        .item-slot img {
+            position: absolute;
+            left: 2.6px;
+            top: 2.5px;
+            width: 27.9px;
+            height: 27.9px;
+            object-fit: cover;
+            opacity: 0.8;
+            display: block;
+        }
+
+        .item-slot.empty img {
+            visibility: hidden;
+        }
+
+        /* Slots da fila de Quickbuy (coluna ativa com badges azuis 1 e 2) */
+        .item-slot.quickbuy-slot {
+            width: 31px;
+            height: 31px;
+            background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB8AAAAfCAYAAAAfrhY5AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAP0lEQVRIie3NIQ4AIAzAwEIwYPn/UyGYBYUepk2qrwAdGOS3W8DzB14/oDdxcXFxcXFxcXFxcXHxZw3YcXbrAFBWBWdN6KOkAAAAAElFTkSuQmCC") center/cover no-repeat;
+        }
+
+        .item-slot.quickbuy-slot img {
+            left: 3.1px;
+            top: 3px;
+            opacity: 0.6;
+        }
+
+        .slot-badge {
+            position: absolute;
+            top: -2.5px;
+            width: 8.7px;
+            height: 8.4px;
+            border-radius: 50%;
+            background: rgba(0, 157, 255, 0.4);
+            color: #ffffff;
+            font-size: 6.4px;
+            font-weight: 600;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        #right-side .slot-badge {
+            left: -6.8px;
+        }
+
+        #left-side .slot-badge {
+            right: -6.8px;
+        }
+
+        .item-slot.empty .slot-badge {
+            display: none;
+        }
+
+        /* Efeito pizza de recarga em itens ativos */
+        .item-slot::after {
+            content: "";
+            position: absolute;
+            inset: 2.5px 0 0 2.6px;
+            pointer-events: none;
+            opacity: 0;
+            background: conic-gradient(
+                rgba(0, 0, 0, 0.72) var(--item-cd, 0deg),
+                transparent 0deg
+            );
+            z-index: 5;
+        }
+
+        .item-slot.quickbuy-slot::after {
+            inset: 3px 0 0 3.1px;
+        }
+
+        .item-slot.cooldown::after {
+            opacity: 1;
+        }
+
+        /* 4. Player name (centralizado e largura dinamica conforme o nome) */
+        .name-wrap {
+            position: absolute;
+            top: 14.1px;
+            height: 22.9px;
+            transform: translateX(-50%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 24px;
+            max-width: 260px;
+            z-index: 4;
+        }
+
+        #right-side .name-wrap {
+            left: 510.5px;
+        }
+
+        #left-side .name-wrap {
+            left: 311.5px;
+        }
+
+        .name-plate {
+            inset: 0;
+            z-index: 0;
+        }
+
+        .player-name {
+            position: relative;
+            font-size: 16.8px;
+            z-index: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 5 & 6. Abilities + level/stack badge */
+        .abilities-row {
+            position: absolute;
+            top: 38.9px;
+            display: flex;
+            align-items: flex-end;
+            gap: 20.5px;
+            z-index: 5;
+        }
+
+        #right-side .abilities-row {
+            left: 378.25px;
+        }
+
+        #left-side .abilities-row {
+            right: 378.25px;
+        }
+
+        .ability-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 47.2px;
+        }
+
+        .ability-stack.level-badge {
+            min-width: 24px;
+            height: 24px;
+            padding: 0 6px;
+            margin-bottom: 2px;
+            border-radius: 999px;
+            background: #4f4f4f;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            font-kerning: none;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            z-index: 6;
+        }
+
+        .ability-stack.level-badge.visible {
+            visibility: visible;
+        }
+
+        .ability-wrap {
+            position: relative;
+            width: 47.2px;
+            height: 47.2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+        }
+
+        .ability-ring {
+            position: absolute;
+            inset: 0;
+            width: 47.2px;
+            height: 47.2px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .tier-arc {
+            fill: none;
+            stroke: rgba(114, 111, 115, 0.45);
+            stroke-width: 5.2;
+            stroke-linecap: butt;
+            transition: stroke 180ms ease;
+        }
+
+        .tier-arc.active {
+            stroke: #edc8ff;
+        }
+
+        .ability-badge {
+            position: relative;
+            width: 39.7px;
+            height: 39.7px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.91);
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .ability-badge img {
+            position: absolute;
+            left: 5px;
+            top: 4.9px;
+            width: 29.8px;
+            height: 29.8px;
+            object-fit: contain;
+            display: block;
+            transition: opacity 160ms ease, filter 160ms ease;
+        }
+
+        /* Habilidade ainda nao desbloqueada: apagada */
+        .ability-badge.locked img {
+            opacity: 0.24;
+            filter: grayscale(1);
+        }
+
+        /* Efeito pizza de recarga nas habilidades */
+        .ability-badge::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            background: conic-gradient(
+                rgba(0, 0, 0, 0.76) var(--ab-cd, 0deg),
+                transparent 0deg
+            );
+            z-index: 2;
+        }
+
+        .ability-badge.cooldown::after {
+            opacity: 1;
+        }
+
+        .ability-badge.cooldown img {
+            opacity: 0.55;
+        }
+
+        .ability-cd-text {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 1px 2px #000, 0 0 4px #000;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* 7. Health bar (base exata: health.svg + SVGs vetoriais de hud/) */
+        .hb-wrap {
+            position: absolute;
+            top: 10.9px;
+            width: 126px;
+            height: 41px;
+            pointer-events: none;
+            z-index: 4;
+            --hp: 1;
+        }
+
+        #right-side .hb-wrap {
+            left: 662.5px;
+        }
+
+        #left-side .hb-wrap {
+            right: 662.5px;
+            transform: scaleX(-1);
+        }
+
+        .hb-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            overflow: visible;
+        }
+
+        .hb-white {
+            clip-path: inset(0 calc((1 - var(--hp)) * 100%) 0 0);
+            transition: clip-path 180ms ease;
+        }
+
+        .nw-value.hp-current {
+            font-size: 15px;
+            color: #000000;
+            transition: left 180ms ease, right 180ms ease, top 180ms ease, color 180ms ease;
+            z-index: 11;
+        }
+
+        #right-side .nw-value.hp-current {
+            transform-origin: 0 80%;
+            transform: rotate(5.41deg);
+        }
+
+        #left-side .nw-value.hp-current {
+            transform-origin: 100% 80%;
+            transform: rotate(-5.41deg);
+        }
+
+        .nw-delta-bg {
+            position: absolute;
+            top: 0px;
+            width: 56px;
+            height: 15.5px;
+            background: rgb(20, 35, 2);
+            z-index: 7;
+        }
+
+        #right-side .nw-delta-bg {
+            left: 760px;
+            transform-origin: 0 0;
+            transform: rotate(7.58deg);
+        }
+
+        #left-side .nw-delta-bg {
+            right: 760px;
+            transform-origin: 100% 0;
+            transform: rotate(-7.58deg);
+        }
+
+        .nw-delta-txt.hp-total {
+            top: 2px;
+            font-size: 13px;
+            color: #ffffff;
+            z-index: 8;
+        }
+
+        #right-side .nw-delta-txt.hp-total {
+            left: 767px;
+            transform-origin: 0 80%;
+            transform: rotate(4.2deg);
+        }
+
+        #left-side .nw-delta-txt.hp-total {
+            right: 767px;
+            transform-origin: 100% 80%;
+            transform: rotate(-4.2deg);
+        }
+
+        /* 8. Hero portrait & name (duplicados para sombra solida do objeto) */
+        .hero-portrait {
+            position: absolute;
+            top: 36px;
+            width: 47px;
+            height: 64px;
+            object-fit: contain;
+            pointer-events: none;
+            z-index: 8;
+        }
+
+        #right-side .hero-portrait {
+            left: 702.5px;
+        }
+
+        #left-side .hero-portrait {
+            right: 702.5px;
+        }
+
+        .hero-portrait-shadow {
+            filter: brightness(0);
+            z-index: 7;
+        }
+
+        #right-side .hero-portrait-shadow {
+            transform: translate(4px, 4.3px);
+        }
+
+        #left-side .hero-portrait-shadow {
+            transform: translate(-4px, 4.3px);
+        }
+
+        .hero-name {
+            position: absolute;
+            top: 86px;
+            width: 85px;
+            height: 27px;
+            object-fit: contain;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #right-side .hero-name {
+            left: 683.5px;
+        }
+
+        #left-side .hero-name {
+            right: 683.5px;
+        }
+
+        .hero-name-shadow {
+            filter: brightness(0);
+            z-index: 9;
+        }
+
+        #right-side .hero-name-shadow {
+            transform: translate(2px, 2px);
+        }
+
+        #left-side .hero-name-shadow {
+            transform: translate(-2px, 2px);
+        }
+
+        /* Gold corner badge (outside overflow-hidden card) */
+        .corner-badge.rejuv-icon {
+            position: absolute;
+            top: -22px;
+            width: 64px;
+            height: 64px;
+            overflow: visible;
+            pointer-events: none;
+            z-index: 30;
+        }
+
+        #right-side .corner-badge.rejuv-icon {
+            left: -22px;
+        }
+
+        #left-side .corner-badge.rejuv-icon {
+            right: -22px;
+            transform: scaleX(-1);
+        }
+
+
+        #link-dot {
+            position: fixed;
+            top: 6px;
+            left: 6px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(200, 70, 70, 0.65);
+            z-index: 20;
+        }
+
+        #link-dot.online {
+            background: rgba(80, 210, 110, 0.55);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Filtros SVG compartilhados para colorir os icones brancos dos stats -->
+    <svg width="0" height="0" style="position: absolute;" aria-hidden="true">
+        <defs>
+            <filter id="tint-spirit" color-interpolation-filters="sRGB">
+                <feColorMatrix type="matrix" values="0.6235 0 0 0 0  0 0.4902 0 0 0  0 0 1 0 0  0 0 0 1 0" />
+            </filter>
+            <filter id="tint-fortitude" color-interpolation-filters="sRGB">
+                <feColorMatrix type="matrix" values="0.3490 0 0 0 0  0 0.6196 0 0 0  0 0 0.1529 0 0  0 0 0 1 0" />
+            </filter>
+            <filter id="tint-weapon" color-interpolation-filters="sRGB">
+                <feColorMatrix type="matrix" values="0.8078 0 0 0 0  0 0.5490 0 0 0  0 0 0.2784 0 0  0 0 0 1 0" />
+            </filter>
+        </defs>
+    </svg>
+    <div id="link-dot" title="GSI desconectado"></div>
+    <div id="left-side"></div>
+    <div id="right-side"></div>
+
+    <script src="./data/catalog.js"></script>
+    <script src="./scripts/common.js"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            let WS_URL = 'ws://127.0.0.1:31337';
+            const RECONNECT_MS = 2000;
+            const CARDS_PER_SIDE = 6;
+            const TEAM_LEFT = 2;   // Amber
+            const TEAM_RIGHT = 3;  // Sapphire
+            const ABILITY_SLOTS = 4;
+            const QUICKBUY_SLOTS = 2;
+            const INVENTORY_SLOTS = 12;
+
+            // Marcos oficiais de investimento (deadlock.wiki/Items - Item Types)
+            const INVESTMENT_THRESHOLDS = [
+                800, 1600, 2400, 3200, 4800, 7200, 9600, 16000, 22400, 28800
+            ];
+            const TIER_COSTS = { 1: 800, 2: 1600, 3: 3200, 4: 6400 };
+
+            const HERO_BG_BY_SLUG = {
+                bull: 'abrams',
+                punkgoat: 'billy',
+                nano: 'calico',
+                sumo: 'dynamo',
+                spectre: 'geist',
+                archer: 'grey_talon',
+                inferno: 'infernus',
+                tengu: 'ivy',
+                digger: 'krill',
+                engineer: 'mcginnis',
+                vampirebat: 'mina',
+                bookworm: 'patience',
+                chrono: 'paradox',
+                synth: 'pocket',
+                gigawatt: 'seven',
+                frank: 'victor',
+                hornet: 'vindicta',
+                kali: 'vyper'
+            };
+
+            const HERO_NAME_SVG_BY_SLUG = {
+                bull: 'abrams',
+                punkgoat: 'billy',
+                nano: 'calico',
+                sumo: 'dynamo',
+                archer: 'grey_talon',
+                astro: 'holliday',
+                inferno: 'infernus',
+                tengu: 'ivy',
+                spectre: 'lady_geist',
+                engineer: 'mcginnis',
+                vampirebat: 'mina',
+                digger: 'mo_krill',
+                bookworm: 'paige',
+                chrono: 'paradox',
+                synth: 'pocket',
+                gigawatt: 'seven',
+                magician: 'sinclair',
+                chessmaster: 'solomon',
+                frank: 'victor',
+                hornet: 'vindicta',
+                artist: 'violet',
+                kali: 'vyper'
+            };
+
+            const params = typeof URLSearchParams === 'function' && typeof location !== 'undefined'
+                ? new URLSearchParams(location.search || '')
+                : null;
+            const IS_MOCK = Boolean(params && (params.get('mock') === '1' || params.get('preview') === '1'));
+
+            const Overlay = globalThis.DeadlockOverlay;
+            const byId = (id) => document.getElementById(id);
+            const linkDot = byId('link-dot');
+            const failedImages = new Set();
+
+            const slotAssignments = new Map([
+                [TEAM_LEFT, new Map()],
+                [TEAM_RIGHT, new Map()]
+            ]);
+            const quickbuyCache = new Map();
+            const killstreakState = new Map();
+            let currentMatchId = '';
+            let laneOrderAppliedLeft = false;
+            let laneOrderAppliedRight = false;
+            let manualOrder = { amber: [], sapphire: [] };
+            let lastCardOrderVersion = -1;
+            let lastRenderData = null;
+
+            // Powerups (bridge buffs): mesmos assets e duracoes de overlay.html
+            const POWERUP_ICONS = {
+                gun: './assets/powerup_gun.svg',
+                spirit: './assets/powerup_spirit.svg',
+                stamina: './assets/powerup_movement.svg',
+                survival: './assets/powerup_survival.svg',
+                souls: './assets/powerup_survival.svg'
+            };
+            const POWERUP_DURATION = { gun: 120, spirit: 120, stamina: 120, survival: 120, souls: 120 };
+
+            // Fogo azul cel-shaded (mesma estetica de overlay.html adaptada a 822x120)
+            const FIRE_W = 856;
+            const FIRE_H = 148;
+            const FIRE_COLOR = '#00a8ff';
+            const activeFireCards = new Set();
+            let fireRafId = 0;
+            let fireLastTime = 0;
+
+            function spawnCutout(c, prewarm) {
+                const side = Math.random();
+                if (side < 0.78) {
+                    c.x = 18 + Math.random() * (FIRE_W - 36);
+                    c.y = 14 + Math.random() * 14;
+                    c.vx = (Math.random() - 0.5) * 16;
+                    c.vy = -(28 + Math.random() * 24);
+                    c.rx = 6 + Math.random() * 7;
+                    c.ry = c.rx * (0.9 + Math.random() * 0.4);
+                } else if (side < 0.89) {
+                    c.x = 2 + Math.random() * 14;
+                    c.y = 22 + Math.random() * 54;
+                    c.vx = -(4 + Math.random() * 8);
+                    c.vy = -(26 + Math.random() * 22);
+                    c.rx = 4.5 + Math.random() * 5.5;
+                    c.ry = c.rx * (0.9 + Math.random() * 0.35);
+                } else {
+                    c.x = FIRE_W - 16 + Math.random() * 14;
+                    c.y = 22 + Math.random() * 54;
+                    c.vx = 4 + Math.random() * 8;
+                    c.vy = -(26 + Math.random() * 22);
+                    c.rx = 4.5 + Math.random() * 5.5;
+                    c.ry = c.rx * (0.9 + Math.random() * 0.35);
+                }
+                c.rot = (Math.random() - 0.5) * 0.7;
+                c.life = 0.52 + Math.random() * 0.44;
+                c.age = prewarm ? Math.random() * c.life : 0;
+                if (prewarm) {
+                    c.x += c.vx * c.age;
+                    c.y += c.vy * c.age;
+                }
+            }
+
+            function spawnShard(s, prewarm) {
+                const side = Math.random();
+                if (side < 0.76) {
+                    s.x = 18 + Math.random() * (FIRE_W - 36);
+                    s.y = 10 + Math.random() * 9;
+                    s.vx = (Math.random() - 0.5) * 14;
+                } else if (side < 0.88) {
+                    s.x = 2 + Math.random() * 12;
+                    s.y = 18 + Math.random() * 44;
+                    s.vx = -(6 + Math.random() * 10);
+                } else {
+                    s.x = FIRE_W - 14 + Math.random() * 12;
+                    s.y = 18 + Math.random() * 44;
+                    s.vx = 6 + Math.random() * 10;
+                }
+                s.vy = -(20 + Math.random() * 20);
+                s.size = 1.5 + Math.random() * 1.8;
+                s.rot = Math.random() * Math.PI * 2;
+                s.vrot = (Math.random() - 0.5) * 3;
+                s.life = 0.45 + Math.random() * 0.48;
+                s.age = prewarm ? Math.random() * s.life : 0;
+                if (prewarm) {
+                    s.x += s.vx * s.age;
+                    s.y += s.vy * s.age;
+                }
+            }
+
+            function drawSingleFlameBand(ctx, time) {
+                ctx.fillStyle = FIRE_COLOR;
+                ctx.beginPath();
+                const peakCount = 20;
+                const leftEdge = 17;
+                const rightEdge = FIRE_W - 17;
+                const span = rightEdge - leftEdge;
+
+                const ls1 = Math.sin(time * 2.8) * 2.5;
+                const ls2 = Math.sin(time * 3.2 + 1.5) * 2.5;
+                const rs1 = Math.sin(time * 2.9 + 0.8) * 2.5;
+                const rs2 = Math.sin(time * 3.1 + 2.3) * 2.5;
+
+                // Lateral esquerda
+                ctx.moveTo(leftEdge, 76);
+                ctx.quadraticCurveTo(9, 62, 3 + ls1, 50);
+                ctx.quadraticCurveTo(11, 46, 13, 39);
+                ctx.quadraticCurveTo(4, 30, 1 + ls2, 18);
+                ctx.quadraticCurveTo(9, 19, leftEdge - 2, 17);
+
+                // Pontas ao longo do topo
+                for (let i = 0; i < peakCount; i++) {
+                    const px = leftEdge + ((i + 0.5) / peakCount) * span;
+                    const h = 15 + ((i * 7) % 6);
+                    const s = 2.4 + ((i * 3) % 8) * 0.1;
+                    const p = i * 0.85;
+                    const sway = Math.sin(time * s + p) * 4.5;
+                    const lift = Math.sin(time * (s * 1.3) + p) * 2.5;
+                    const tipX = px + sway;
+                    const tipY = Math.max(1, 22 - h + lift);
+                    const nextX = i < peakCount - 1
+                        ? leftEdge + ((i + 1) / peakCount) * span
+                        : rightEdge + 2;
+                    const valleyY = 17 + Math.sin(time * 2.2 + i) * 2;
+
+                    ctx.quadraticCurveTo(px - 9, 19, tipX, tipY);
+                    ctx.quadraticCurveTo(px + 9, 19, nextX, valleyY);
+                }
+
+                // Lateral direita
+                ctx.quadraticCurveTo(FIRE_W - 9, 19, FIRE_W - 1 + rs2, 18);
+                ctx.quadraticCurveTo(FIRE_W - 4, 30, FIRE_W - 13, 39);
+                ctx.quadraticCurveTo(FIRE_W - 11, 46, FIRE_W - 3 + rs1, 50);
+                ctx.quadraticCurveTo(FIRE_W - 9, 62, rightEdge, 76);
+
+                ctx.lineTo(rightEdge, 28);
+                ctx.lineTo(leftEdge, 28);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            function stepFireLoop(now) {
+                if (activeFireCards.size === 0) {
+                    fireRafId = 0;
+                    return;
+                }
+                const dt = fireLastTime ? Math.min(0.05, (now - fireLastTime) / 1000) : 0.016;
+                fireLastTime = now;
+                const time = now / 1000;
+
+                activeFireCards.forEach((fx) => {
+                    const ctx = fx.ctx;
+                    if (!ctx) return;
+                    ctx.clearRect(0, 0, FIRE_W, FIRE_H);
+
+                    ctx.globalCompositeOperation = 'source-over';
+                    drawSingleFlameBand(ctx, time);
+
+                    ctx.globalCompositeOperation = 'destination-out';
+                    ctx.fillStyle = '#000';
+                    for (let i = 0; i < fx.cutouts.length; i++) {
+                        const c = fx.cutouts[i];
+                        c.age += dt;
+                        if (c.age >= c.life) {
+                            spawnCutout(c, false);
+                            continue;
+                        }
+                        c.x += c.vx * dt;
+                        c.y += c.vy * dt;
+                        const t = c.age / c.life;
+                        const grow = 0.45 + t * 0.95;
+                        ctx.beginPath();
+                        ctx.ellipse(c.x, c.y, c.rx * grow, c.ry * grow, c.rot, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.fillStyle = FIRE_COLOR;
+                    for (let i = 0; i < fx.shards.length; i++) {
+                        const s = fx.shards[i];
+                        s.age += dt;
+                        if (s.age >= s.life) {
+                            spawnShard(s, false);
+                            continue;
+                        }
+                        s.x += s.vx * dt;
+                        s.y += s.vy * dt;
+                        s.rot += s.vrot * dt;
+                        const t = s.age / s.life;
+                        const sz = s.size * (1 - t * 0.75);
+                        if (sz <= 0.4) continue;
+                        ctx.save();
+                        ctx.translate(s.x, s.y);
+                        ctx.rotate(s.rot);
+                        ctx.beginPath();
+                        ctx.moveTo(0, -sz * 1.5);
+                        ctx.lineTo(sz * 0.75, sz * 0.2);
+                        ctx.lineTo(-sz * 0.2, sz * 1.1);
+                        ctx.lineTo(-sz * 0.85, -sz * 0.1);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                });
+
+                fireRafId = requestAnimationFrame(stepFireLoop);
+            }
+
+            function setCardFireActive(fx, active) {
+                if (!fx || !fx.ctx) return;
+                if (active) {
+                    if (!activeFireCards.has(fx)) {
+                        activeFireCards.add(fx);
+                        if (!fireRafId && typeof requestAnimationFrame === 'function') {
+                            fireLastTime = 0;
+                            fireRafId = requestAnimationFrame(stepFireLoop);
+                        }
+                    }
+                } else if (activeFireCards.delete(fx)) {
+                    fx.ctx.clearRect(0, 0, FIRE_W, FIRE_H);
+                }
+            }
+
+            function createFireFx() {
+                const wrap = document.createElement('div');
+                wrap.className = 'fire-fx';
+
+                const canvas = document.createElement('canvas');
+                canvas.className = 'fire-canvas';
+                canvas.width = FIRE_W;
+                canvas.height = FIRE_H;
+                wrap.appendChild(canvas);
+
+                const ctx = typeof canvas.getContext === 'function'
+                    ? canvas.getContext('2d')
+                    : null;
+
+                const cutouts = [];
+                for (let i = 0; i < 28; i++) {
+                    const c = {};
+                    spawnCutout(c, true);
+                    cutouts.push(c);
+                }
+                const shards = [];
+                for (let i = 0; i < 10; i++) {
+                    const s = {};
+                    spawnShard(s, true);
+                    shards.push(s);
+                }
+
+                return { wrap, canvas, ctx, cutouts, shards };
+            }
+
+            function createRejuvSvg() {
+                const svg = createSvgElement('svg', {
+                    class: 'corner-badge rejuv-icon',
+                    width: '64',
+                    height: '64',
+                    viewBox: '0 0 64 64',
+                    'aria-label': 'Rejuvenator'
+                });
+                const g1 = createSvgElement('g', {
+                    transform: 'matrix(0.387576,0.135595,-0.135595,0.387576,22.081,22.606)'
+                });
+                const g2 = createSvgElement('g', {
+                    transform: 'matrix(1,0,0,1,-41.666667,-43.75)'
+                });
+                const g3 = createSvgElement('g', {
+                    transform: 'matrix(4.166667,0,0,4.166667,0,0)'
+                });
+                const p1 = createSvgElement('path', {
+                    d: 'M0.007,5.541L5.111,5.534C5.667,6.754 6.658,7.72 7.89,8.244C8.345,7.834 8.92,7.556 9.558,7.467C9.261,7.309 9.053,6.994 9.053,6.633L9.053,5.061C9.053,4.536 9.476,4.113 10,4.113C10.524,4.113 10.948,4.536 10.948,5.061L10.948,6.64C10.948,7.006 10.739,7.316 10.442,7.474C11.08,7.562 11.655,7.84 12.11,8.251C13.342,7.72 14.334,6.754 14.889,5.541L19.994,5.541C19.994,5.541 20.265,8.067 17.334,8.067L16.835,8.067C16.835,8.08 17.1,10.594 14.176,10.594L13.152,10.594C13.152,13.753 11.586,16.981 9.994,20.07C8.231,16.734 6.835,13.753 6.835,10.594L5.812,10.594C2.894,10.594 3.153,8.086 3.153,8.067L2.654,8.067C-0.265,8.067 0.007,5.541 0.007,5.541Z',
+                    fill: 'rgb(241,201,12)',
+                    'fill-rule': 'nonzero'
+                });
+                const p2 = createSvgElement('path', {
+                    d: 'M11.578,6.222L11.578,5.072C12.058,4.637 12.368,4.018 12.368,3.323C12.368,2.015 11.306,0.954 9.999,0.954C8.691,0.954 7.63,2.015 7.63,3.323C7.63,4.018 7.939,4.643 8.42,5.072L8.42,6.216C7.39,5.654 6.682,4.573 6.682,3.316C6.682,1.484 8.173,0 9.999,0C11.824,0 13.315,1.484 13.315,3.316C13.315,4.58 12.608,5.66 11.578,6.222Z',
+                    fill: 'rgb(241,201,12)',
+                    'fill-rule': 'nonzero'
+                });
+                g3.append(p1, p2);
+                g2.appendChild(g3);
+                g1.appendChild(g2);
+                svg.appendChild(g1);
+                return svg;
+            }
+
+            function createSvgElement(tag, attrs) {
+                const ns = 'http://www.w3.org/2000/svg';
+                const el = typeof document.createElementNS === 'function'
+                    ? document.createElementNS(ns, tag)
+                    : document.createElement(tag);
+                if (attrs) {
+                    Object.keys(attrs).forEach((key) => el.setAttribute(key, attrs[key]));
+                }
+                return el;
+            }
+
+            function createApSvg() {
+                const svg = createSvgElement('svg', {
+                    class: 'ap-icon',
+                    viewBox: '0 0 130 130',
+                    'aria-hidden': 'true'
+                });
+                const path = createSvgElement('path', {
+                    d: 'M122.87,50.193L79.125,6.478C71.208,-1.433 58.318,-1.433 50.401,6.478L6.758,50.193C-1.159,58.104 -1.159,70.985 6.758,78.896L50.503,122.611C58.42,130.522 71.31,130.522 79.226,122.611L122.972,78.896C130.787,70.985 130.787,58.002 122.87,50.193ZM94.349,59.727L59.13,108.918C57.811,110.744 56.796,110.338 56.796,108.209L56.796,72.405L36.902,72.405C34.669,72.405 33.959,70.985 35.278,69.159L70.498,19.968C71.817,18.142 72.832,18.548 72.832,20.677L72.832,56.481L92.725,56.481C94.857,56.583 95.567,58.002 94.349,59.727Z',
+                    fill: '#edc8ff'
+                });
+                svg.appendChild(path);
+                return svg;
+            }
+
+            function createSoulSvg() {
+                const svg = createSvgElement('svg', {
+                    class: 'soul-icon',
+                    viewBox: '0 0 36 67',
+                    'aria-hidden': 'true'
+                });
+                const path = createSvgElement('path', {
+                    d: 'M26.914,31.444C26.914,27.5 23.994,24.517 20.122,23.393C18.029,22.785 15.847,22.481 13.725,21.962C11.501,21.417 9.965,20.06 9.083,17.979C8.367,16.289 7.938,14.577 8.276,12.73C8.721,10.322 10.112,8.69 12.481,7.919C13.599,7.554 14.763,7.304 15.921,7.087C17.992,6.702 19.042,5.506 19.021,3.432C19.015,2.919 18.956,2.404 18.984,1.892C19.072,0.277 19.928,-0.214 21.456,0.453C24.567,1.814 26.538,5.504 25.869,8.736C25.424,10.892 23.881,12.074 21.937,12.886C21.576,13.037 21.206,13.182 20.828,13.287C19.886,13.542 19.26,14.074 19.219,15.07C19.177,16.105 19.876,16.62 20.769,16.889C23.386,17.678 25.864,18.703 28.011,20.427C35.759,26.647 36.284,38.057 28.57,45.211C28.013,45.728 27.517,45.922 26.914,45.259C24.223,42.309 20.742,40.938 16.789,40.714C13.392,40.522 10.845,37.142 10.632,34.76C10.534,33.675 10.902,32.516 11.239,31.444C11.505,30.599 11.992,29.728 11.082,29.128C10.115,28.491 9.004,28.925 8.623,29.836C8.026,31.255 7.516,32.814 7.477,34.329C7.37,38.334 11.301,42.919 16.535,43.805C17.915,44.04 19.303,44.251 20.671,44.545C23.943,45.247 25.41,47.631 26.119,50.5C26.77,53.126 26.524,55.772 24.087,57.465C22.718,58.417 20.961,59.003 19.29,59.326C16.418,59.88 15.502,60.838 15.525,63.733C15.532,64.56 15.375,65.704 14.825,66.15C13.946,66.856 12.938,66.096 12.104,65.521C10.109,64.146 8.797,62.389 8.648,59.908C8.456,56.7 9.627,54.832 12.696,53.634C13.063,53.491 13.447,53.394 13.816,53.258C15.552,52.624 15.897,50.884 14.434,49.755C13.802,49.265 12.997,48.928 12.217,48.686C0.086,44.884 -3.586,30.232 5.363,21.367C6.227,20.512 6.803,20.387 7.686,21.356C10.3,24.227 13.704,25.6 17.573,25.807C21.252,26.003 24.106,29.754 24.019,32.766C23.995,33.58 23.591,34.398 23.277,35.183C22.945,36.016 22.56,36.901 23.505,37.482C24.506,38.096 25.519,37.627 25.961,36.723C26.21,36.213 26.914,35.388 26.914,31.444Z',
+                    fill: '#adffe5'
+                });
+                svg.appendChild(path);
+                return svg;
+            }
+
+            function formatCompact(value) {
+                if (Overlay && typeof Overlay.formatCompact === 'function') {
+                    return String(Overlay.formatCompact(value)).toUpperCase();
+                }
+                const n = Math.max(0, Math.round(Number(value) || 0));
+                if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+                return String(n);
+            }
+
+            function formatDotNumber(value) {
+                const n = Math.max(0, Math.round(Number(value) || 0));
+                return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            }
+
+            function setImgSrc(img, url) {
+                if (!url || failedImages.has(url)) {
+                    img.removeAttribute('src');
+                    img.style.visibility = 'hidden';
+                    return false;
+                }
+                if (img.getAttribute('src') !== url) {
+                    img.setAttribute('src', url);
+                }
+                img.style.visibility = 'visible';
+                return true;
+            }
+
+            function computeInvestmentPercent(souls) {
+                const s = Math.max(0, Number(souls) || 0);
+                if (s <= 0) return 0;
+                for (let i = 0; i < INVESTMENT_THRESHOLDS.length; i++) {
+                    const target = INVESTMENT_THRESHOLDS[i];
+                    if (s <= target) {
+                        const prev = i === 0 ? 0 : INVESTMENT_THRESHOLDS[i - 1];
+                        const frac = (s - prev) / (target - prev);
+                        return Math.min(100, Math.max(0, (i + frac) * 10));
+                    }
+                }
+                return 100;
+            }
+
+            function computeCategoryInvestments(items) {
+                const totals = { weapon: 0, vitality: 0, spirit: 0 };
+                (items || []).forEach((item) => {
+                    if (!item) return;
+                    const known = Overlay && typeof Overlay.findItem === 'function'
+                        ? Overlay.findItem(item)
+                        : null;
+                    const cat = String(item.category || (known && known.category) || '').toLowerCase();
+                    if (!(cat in totals)) return;
+                    const cost = Overlay && typeof Overlay.itemCost === 'function'
+                        ? Overlay.itemCost(item)
+                        : (Number(item.cost) > 0 ? Number(item.cost) : (TIER_COSTS[Number(item.tier)] || 0));
+                    totals[cat] += cost;
+                });
+                return totals;
+            }
+
+            function playerKey(player) {
+                if (!player) return '';
+                if (player.steam_id && player.steam_id !== '0') return 's:' + player.steam_id;
+                if (player.id != null) return 'i:' + player.id;
+                return 'n:' + (player.name || '');
+            }
+
+            function canonicalPlayerKey(player) {
+                const steamId = player && player.steam_id != null ? String(player.steam_id).trim() : '';
+                if (steamId && steamId !== '0') return 'steam:' + steamId;
+                return 'entity:' + String(player && player.id != null ? player.id : '');
+            }
+
+            function applyManualCardOrder(players, team, orderedKeys) {
+                if (!Array.isArray(orderedKeys) || orderedKeys.length === 0 || players.length === 0) return false;
+                const byCanonical = new Map();
+                players.forEach((player) => {
+                    byCanonical.set(canonicalPlayerKey(player), player);
+                });
+
+                const next = new Map();
+                const occupied = new Set();
+                let matched = 0;
+
+                orderedKeys.forEach((cKey) => {
+                    const player = byCanonical.get(cKey);
+                    if (!player) return;
+                    const key = playerKey(player);
+                    if (next.has(key)) return;
+                    const target = occupied.size;
+                    if (target >= CARDS_PER_SIDE) return;
+                    next.set(key, target);
+                    occupied.add(target);
+                    matched++;
+                });
+
+                if (matched === 0) return false;
+
+                players.forEach((player) => {
+                    const key = playerKey(player);
+                    if (next.has(key)) return;
+                    for (let candidate = 0; candidate < CARDS_PER_SIDE; candidate++) {
+                        if (!occupied.has(candidate)) {
+                            next.set(key, candidate);
+                            occupied.add(candidate);
+                            break;
+                        }
+                    }
+                });
+
+                const map = slotAssignments.get(team);
+                map.clear();
+                next.forEach((slotIdx, key) => map.set(key, slotIdx));
+                return true;
+            }
+
+            function setManualCardOrder(nextOrder) {
+                const amber = nextOrder && Array.isArray(nextOrder.amber) ? nextOrder.amber.slice() : [];
+                const sapphire = nextOrder && Array.isArray(nextOrder.sapphire) ? nextOrder.sapphire.slice() : [];
+                manualOrder = { amber, sapphire };
+                if (amber.length === 0) laneOrderAppliedLeft = false;
+                if (sapphire.length === 0) laneOrderAppliedRight = false;
+                if (lastRenderData) render(lastRenderData);
+            }
+
+            function resolveHeroPortraitUrl(player, mode) {
+                if (Overlay && typeof Overlay.heroCardIcon === 'function') {
+                    return Overlay.heroCardIcon(player, mode, failedImages);
+                }
+                const slug = Overlay && typeof Overlay.heroPortraitSlug === 'function'
+                    ? Overlay.heroPortraitSlug(player)
+                    : '';
+                if (!slug) return '';
+                const base = './assets/panorama/images/heroes/' + slug;
+                const candidates = [];
+                if (mode === 'critical') candidates.push(base + '_card_critical_psd.png');
+                else if (mode === 'gloat') candidates.push(base + '_card_gloat_psd.png');
+                candidates.push(base + '_card_psd.png', base + '_sm_psd.png');
+                for (const url of candidates) {
+                    if (!failedImages.has(url)) return url;
+                }
+                return '';
+            }
+
+            function resolveHeroBgUrl(player) {
+                const slug = Overlay && typeof Overlay.heroPortraitSlug === 'function'
+                    ? Overlay.heroPortraitSlug(player)
+                    : '';
+                const bgName = (slug && (HERO_BG_BY_SLUG[slug] || slug)) || 'generic';
+                return './assets/panorama/images/heroes/backgrounds/' + bgName + '_bg_psd.png';
+            }
+
+            function resolveHeroNameSvgUrl(player) {
+                const slug = Overlay && typeof Overlay.heroPortraitSlug === 'function'
+                    ? Overlay.heroPortraitSlug(player)
+                    : '';
+                if (!slug) return '';
+                const nameFile = HERO_NAME_SVG_BY_SLUG[slug] || slug;
+                return './assets/panorama/images/heroes/hero_names/' + nameFile + '.svg';
+            }
+
+            function updateKillstreak(key, player) {
+                if (!key || !player) return 0;
+                const kills = Number(player.kills) || 0;
+                const deaths = Number(player.deaths) || 0;
+                const alive = player.alive !== false;
+                if (Number.isFinite(player.kill_streak)) {
+                    return alive ? Math.max(0, player.kill_streak) : 0;
+                }
+                let st = killstreakState.get(key);
+                if (!st) {
+                    st = { kills, deaths, streak: 0 };
+                    killstreakState.set(key, st);
+                    return 0;
+                }
+                if (!alive || deaths > st.deaths) {
+                    st.streak = 0;
+                } else if (kills > st.kills) {
+                    st.streak += (kills - st.kills);
+                }
+                st.kills = kills;
+                st.deaths = deaths;
+                return st.streak;
+            }
+
+            function setKda(el, k, d, a) {
+                el.textContent = '';
+                const sep1 = document.createElement('span');
+                sep1.className = 'sep-arial';
+                sep1.textContent = '/';
+                const sep2 = document.createElement('span');
+                sep2.className = 'sep-arial';
+                sep2.textContent = '/';
+                el.append(
+                    document.createTextNode(String(k)),
+                    sep1,
+                    document.createTextNode(String(d)),
+                    sep2,
+                    document.createTextNode(String(a))
+                );
+            }
+
+            function createHealthBarWrap() {
+                const hbWrap = document.createElement('div');
+                hbWrap.className = 'hb-wrap';
+                hbWrap.style.setProperty('--hp', '1');
+
+                const whiteSvg = createSvgElement('svg', {
+                    class: 'hb-svg hb-white',
+                    viewBox: '0 0 50 15',
+                    preserveAspectRatio: 'xMinYMin meet',
+                    'aria-hidden': 'true'
+                });
+                whiteSvg.style.transform = 'translate(2px, 3px)';
+                whiteSvg.appendChild(createSvgElement('path', {
+                    fill: '#ffffff',
+                    'fill-rule': 'evenodd',
+                    'clip-rule': 'evenodd',
+                    d: 'M49.944 0.0738305L0.952719 0.60088L0.379259 6.90088L50.084 14.7669L49.944 0.0738305Z'
+                }));
+
+                const blackSvg = createSvgElement('svg', {
+                    class: 'hb-svg',
+                    viewBox: '0 0 50 15',
+                    preserveAspectRatio: 'xMinYMin meet',
+                    'aria-hidden': 'true'
+                });
+                blackSvg.style.transform = 'translate(1px, 1.5px)';
+                blackSvg.appendChild(createSvgElement('path', {
+                    fill: '#000000',
+                    'fill-rule': 'evenodd',
+                    'clip-rule': 'evenodd',
+                    d: 'M49.944 0.0738305L0.952719 0.60088L0.379259 6.90088L50.084 14.7669L49.944 0.0738305ZM48.1757 11.8509L1.26535 5.93717L2.14086 1.03666L48.9358 1.20089L48.1757 11.8509Z'
+                }));
+
+                const frontSvg = createSvgElement('svg', {
+                    class: 'hb-svg',
+                    viewBox: '0 0 50 15',
+                    preserveAspectRatio: 'xMinYMin meet',
+                    'aria-hidden': 'true'
+                });
+                frontSvg.appendChild(createSvgElement('path', {
+                    fill: '#142302',
+                    'fill-rule': 'evenodd',
+                    'clip-rule': 'evenodd',
+                    d: 'M49.944 0.0738305L0.952719 0.60088L0.379259 6.90088L50.084 14.7669L49.944 0.0738305ZM48.1757 11.8509L1.26535 5.93717L2.14086 1.03666L48.9358 1.20089L48.1757 11.8509Z'
+                }));
+
+                hbWrap.append(whiteSvg, blackSvg, frontSvg);
+                return hbWrap;
+            }
+
+            function createCard(side) {
+                const card = document.createElement('div');
+                card.className = 'player-card';
+
+                const cardEx = document.createElement('div');
+                cardEx.className = 'card-ex';
+
+                const heroBg = document.createElement('div');
+                heroBg.className = 'hero-bg';
+                cardEx.appendChild(heroBg);
+
+                const fireFx = createFireFx();
+                const rejuv = createRejuvSvg();
+                rejuv.style.visibility = 'hidden';
+
+                // 1. Stat rows (Spirit, Fortitude/Vitality, Weapon)
+                const statConfigs = [
+                    { key: 'spirit', top: '10px', icon: './assets/panorama/images/hud/core/core_spirit_icon_psd.png', filter: 'url(#tint-spirit)', alt: 'Spirit' },
+                    { key: 'vitality', top: '46px', icon: './assets/panorama/images/hud/core/core_armor_icon_psd.png', filter: 'url(#tint-fortitude)', alt: 'Fortitude' },
+                    { key: 'weapon', top: '82px', icon: './assets/panorama/images/hud/core/core_weapon_icon_psd.png', filter: 'url(#tint-weapon)', alt: 'Weapon' }
+                ];
+                const statVals = {};
+                statConfigs.forEach((cfg) => {
+                    const row = document.createElement('div');
+                    row.className = 'stat-row';
+                    row.style.top = cfg.top;
+
+                    const plate = document.createElement('div');
+                    plate.className = 'plate plate-skew stat-plate';
+
+                    const icon = document.createElement('img');
+                    icon.className = 'stat-icon';
+                    icon.alt = cfg.alt;
+                    icon.setAttribute('src', cfg.icon);
+                    icon.style.filter = cfg.filter;
+
+                    const val = document.createElement('span');
+                    val.className = 'txt stat-val';
+                    val.textContent = '0';
+
+                    row.append(plate, icon, val);
+                    cardEx.appendChild(row);
+                    statVals[cfg.key] = val;
+                });
+
+                // 2. KDA / Souls row
+                const kdaRow = document.createElement('div');
+                kdaRow.className = 'kda-row';
+
+                // Buffs de powerup (bridge): grade 2x2 entre stats e KDA
+                const powerup = document.createElement('div');
+                powerup.className = 'powerup-indicator';
+                powerup.style.visibility = 'hidden';
+                const pills = [];
+                for (let i = 0; i < 4; i++) {
+                    const pill = document.createElement('div');
+                    pill.className = 'powerup-pill p' + i;
+                    pill.style.display = 'none';
+                    const pImg = document.createElement('img');
+                    pImg.alt = 'Powerup';
+                    pill.appendChild(pImg);
+                    powerup.appendChild(pill);
+                    pills.push({ pill, img: pImg });
+                }
+                cardEx.appendChild(powerup);
+
+                const kdaPlate = document.createElement('div');
+                kdaPlate.className = 'plate plate-skew kda-plate';
+
+                const kda = document.createElement('span');
+                kda.className = 'txt kda-txt kda-text';
+
+                const soulsInline = document.createElement('span');
+                soulsInline.className = 'souls-inline';
+
+                const soulsCurrent = document.createElement('span');
+                soulsCurrent.className = 'txt kda-txt souls-current';
+
+                const soulsTotal = document.createElement('span');
+                soulsTotal.className = 'txt kda-txt souls-total';
+
+                soulsInline.append(soulsCurrent, soulsTotal, createSoulSvg());
+                kdaRow.append(kdaPlate, kda, soulsInline);
+                cardEx.appendChild(kdaRow);
+
+                // 3. Items grid (7 cols x 2 rows)
+                const itemsGrid = document.createElement('div');
+                itemsGrid.className = 'items-grid';
+
+                const quickbuySlots = [];
+                for (let q = 0; q < QUICKBUY_SLOTS; q++) {
+                    const slotEl = document.createElement('div');
+                    slotEl.className = 'item-slot quickbuy-slot empty';
+                    const img = document.createElement('img');
+                    img.alt = '';
+                    img.style.visibility = 'hidden';
+                    img.addEventListener('error', () => {
+                        failedImages.add(img.getAttribute('src') || '');
+                        img.style.visibility = 'hidden';
+                        slotEl.classList.add('empty');
+                    });
+                    const badge = document.createElement('span');
+                    badge.className = 'slot-badge';
+                    badge.textContent = String(q + 1);
+                    slotEl.append(img, badge);
+                    itemsGrid.appendChild(slotEl);
+                    quickbuySlots.push({ slotEl, img, badge });
+                }
+
+                const itemSlots = [];
+                for (let i = 0; i < INVENTORY_SLOTS; i++) {
+                    const slotEl = document.createElement('div');
+                    slotEl.className = 'item-slot empty';
+                    const img = document.createElement('img');
+                    img.alt = '';
+                    img.style.visibility = 'hidden';
+                    img.addEventListener('error', () => {
+                        failedImages.add(img.getAttribute('src') || '');
+                        img.style.visibility = 'hidden';
+                        slotEl.classList.add('empty');
+                    });
+                    slotEl.appendChild(img);
+                    itemsGrid.appendChild(slotEl);
+                    itemSlots.push({ slotEl, img });
+                }
+                cardEx.appendChild(itemsGrid);
+
+                // 4. Player name
+                const nameWrap = document.createElement('div');
+                nameWrap.className = 'name-wrap';
+                const namePlate = document.createElement('div');
+                namePlate.className = 'plate plate-name name-plate';
+                const name = document.createElement('span');
+                name.className = 'txt player-name';
+                nameWrap.append(namePlate, name);
+                cardEx.appendChild(nameWrap);
+
+                // 5 & 6. Abilities + level/stack badge
+                const abilitiesRow = document.createElement('div');
+                abilitiesRow.className = 'abilities-row';
+                const abilities = [];
+                for (let i = 0; i < ABILITY_SLOTS; i++) {
+                    const col = document.createElement('div');
+                    col.className = 'ability-col';
+
+                    const stackBadge = document.createElement('span');
+                    stackBadge.className = 'ability-stack level-badge';
+
+                    const wrap = document.createElement('div');
+                    wrap.className = 'ability-wrap';
+
+                    const ringSvg = createSvgElement('svg', {
+                        class: 'ability-ring',
+                        viewBox: '0 0 48 48',
+                        'aria-hidden': 'true'
+                    });
+                    const arcAngles = [-85, 35, 155];
+                    const tierArcs = [];
+                    for (let t = 0; t < 3; t++) {
+                        const arc = createSvgElement('circle', {
+                            class: 'tier-arc',
+                            cx: '24',
+                            cy: '24',
+                            r: '21.0',
+                            'stroke-dasharray': '40.3 131.95',
+                            transform: 'rotate(' + arcAngles[t] + ' 24 24)'
+                        });
+                        ringSvg.appendChild(arc);
+                        tierArcs.push(arc);
+                    }
+
+                    const badge = document.createElement('div');
+                    badge.className = 'ability-badge locked';
+                    const img = document.createElement('img');
+                    img.alt = '';
+                    img.style.visibility = 'hidden';
+                    img.addEventListener('error', () => {
+                        failedImages.add(img.getAttribute('src') || '');
+                        img.style.visibility = 'hidden';
+                    });
+                    const cdText = document.createElement('span');
+                    cdText.className = 'ability-cd-text';
+                    badge.append(img, cdText);
+
+                    wrap.append(ringSvg, badge);
+                    col.append(stackBadge, wrap);
+                    abilitiesRow.appendChild(col);
+                    abilities.push({ stackBadge, badge, img, cdText, tierArcs });
+                }
+                cardEx.appendChild(abilitiesRow);
+
+                // 7. Health bar
+                const hbWrap = createHealthBarWrap();
+                const hpCurrent = document.createElement('span');
+                hpCurrent.className = 'txt nw-value hp-current';
+                hpCurrent.textContent = '0';
+
+                const nwDeltaBg = document.createElement('div');
+                nwDeltaBg.className = 'nw-delta-bg';
+
+                const hpTotal = document.createElement('span');
+                hpTotal.className = 'txt nw-delta-txt hp-total';
+                const hpSlash = document.createElement('span');
+                hpSlash.className = 'sep-arial';
+                hpSlash.textContent = '/';
+                const hpMaxText = document.createTextNode('0');
+                hpTotal.append(hpSlash, hpMaxText);
+
+                cardEx.append(hbWrap, hpCurrent, nwDeltaBg, hpTotal);
+
+                // 8. Hero portrait & name (duplicados para sombra solida)
+                const portraitShadow = document.createElement('img');
+                portraitShadow.className = 'hero-portrait hero-portrait-shadow';
+                portraitShadow.alt = '';
+                portraitShadow.setAttribute('aria-hidden', 'true');
+                portraitShadow.style.visibility = 'hidden';
+
+                const portrait = document.createElement('img');
+                portrait.className = 'hero-portrait';
+                portrait.alt = '';
+                portrait.style.visibility = 'hidden';
+                portrait.addEventListener('error', () => {
+                    const current = portrait.getAttribute('src') || '';
+                    if (current) failedImages.add(current);
+                    if (/_card_(?:critical|gloat)_psd\.png$/.test(current)) {
+                        const fb = current.replace(/_card_(?:critical|gloat)_psd\.png$/, '_card_psd.png');
+                        if (!failedImages.has(fb)) {
+                            portrait.setAttribute('src', fb);
+                            portraitShadow.setAttribute('src', fb);
+                            return;
+                        }
+                    }
+                    if (/_card_psd\.png$/.test(current)) {
+                        const fb = current.replace(/_card_psd\.png$/, '_sm_psd.png');
+                        if (!failedImages.has(fb)) {
+                            portrait.setAttribute('src', fb);
+                            portraitShadow.setAttribute('src', fb);
+                            return;
+                        }
+                    }
+                    portrait.style.visibility = 'hidden';
+                    portraitShadow.style.visibility = 'hidden';
+                });
+
+                const heroNameShadow = document.createElement('img');
+                heroNameShadow.className = 'hero-name hero-name-shadow';
+                heroNameShadow.alt = '';
+                heroNameShadow.setAttribute('aria-hidden', 'true');
+                heroNameShadow.style.visibility = 'hidden';
+
+                const heroName = document.createElement('img');
+                heroName.className = 'hero-name';
+                heroName.alt = '';
+                heroName.style.visibility = 'hidden';
+                heroName.addEventListener('error', () => {
+                    const current = heroName.getAttribute('src') || '';
+                    if (current) failedImages.add(current);
+                    heroName.style.visibility = 'hidden';
+                    heroNameShadow.style.visibility = 'hidden';
+                });
+
+                cardEx.append(portraitShadow, portrait, heroNameShadow, heroName);
+
+                const respawn = document.createElement('span');
+                respawn.className = 'respawn-timer';
+
+                const specIcon = document.createElement('img');
+                specIcon.className = 'spec-icon';
+                specIcon.src = './assets/icon_spec.svg';
+                specIcon.alt = '';
+                specIcon.setAttribute('aria-hidden', 'true');
+
+                card.append(fireFx.wrap, cardEx, rejuv, respawn, specIcon);
+                card.style.visibility = 'hidden';
+
+                return {
+                    side,
+                    card,
+                    cardEx,
+                    heroBg,
+                    fireFx,
+                    rejuv,
+                    statVals,
+                    abilities,
+                    soulsTotal,
+                    soulsCurrent,
+                    kda,
+                    hbWrap,
+                    hpTotal,
+                    hpMaxText,
+                    hpCurrent,
+                    name,
+                    quickbuySlots,
+                    itemSlots,
+                    portraitShadow,
+                    portrait,
+                    heroNameShadow,
+                    heroName,
+                    respawn,
+                    powerup,
+                    pills,
+                    powerupStates: new Map(),
+                    wasDead: null,
+                    assignedKey: null
+                };
+            }
+
+            function buildSide(container, side) {
+                const slots = [];
+                for (let i = 0; i < CARDS_PER_SIDE; i++) {
+                    const slot = createCard(side);
+                    container.appendChild(slot.card);
+                    slots.push(slot);
+                }
+                return slots;
+            }
+
+            const leftSlots = buildSide(byId('left-side'), 'left');
+            const rightSlots = buildSide(byId('right-side'), 'right');
+
+            function clearCard(slot) {
+                slot.card.style.visibility = 'hidden';
+                slot.card.classList.remove('dead', 'critical', 'on-fire', 'midboss-complete', 'spectated', 'shake', 'jump');
+                slot.rejuv.style.visibility = 'hidden';
+                slot.powerup.style.visibility = 'hidden';
+                slot.powerup.dataset.count = '0';
+                slot.pills.forEach((entry) => {
+                    entry.pill.style.display = 'none';
+                    entry.pill.classList.remove('expiring', 'fading');
+                });
+                slot.powerupStates.clear();
+                setCardFireActive(slot.fireFx, false);
+                slot.respawn.classList.remove('visible');
+                slot.respawn.textContent = '';
+                slot.wasDead = null;
+                slot.assignedKey = null;
+            }
+
+            function resetSlotAssignments() {
+                slotAssignments.get(TEAM_LEFT).clear();
+                slotAssignments.get(TEAM_RIGHT).clear();
+                quickbuyCache.clear();
+                killstreakState.clear();
+                laneOrderAppliedLeft = false;
+                laneOrderAppliedRight = false;
+            }
+
+            function applyLanePairOrder(players, team) {
+                const ordered = players.filter((player) =>
+                    Number.isInteger(player.lane_order) &&
+                    player.lane_order >= 0 &&
+                    player.lane_order < CARDS_PER_SIDE
+                );
+                if (ordered.length < 2 && !(ordered.length > 0 && ordered.length === players.length)) return false;
+
+                const map = slotAssignments.get(team);
+                const next = new Map();
+                const occupied = new Set();
+
+                ordered
+                    .slice()
+                    .sort((a, b) => a.lane_order - b.lane_order)
+                    .forEach((player) => {
+                        const key = playerKey(player);
+                        if (next.has(key)) return;
+                        let target = player.lane_order;
+                        if (occupied.has(target)) {
+                            target = -1;
+                            for (let candidate = 0; candidate < CARDS_PER_SIDE; candidate++) {
+                                if (!occupied.has(candidate)) {
+                                    target = candidate;
+                                    break;
+                                }
+                            }
+                        }
+                        if (target === -1) return;
+                        next.set(key, target);
+                        occupied.add(target);
+                    });
+
+                players.forEach((player) => {
+                    const key = playerKey(player);
+                    if (next.has(key)) return;
+                    for (let candidate = 0; candidate < CARDS_PER_SIDE; candidate++) {
+                        if (!occupied.has(candidate)) {
+                            next.set(key, candidate);
+                            occupied.add(candidate);
+                            break;
+                        }
+                    }
+                });
+
+                map.clear();
+                next.forEach((slotIdx, key) => map.set(key, slotIdx));
+                return true;
+            }
+
+            function assignPlayersToSlots(players, team) {
+                const map = slotAssignments.get(team);
+                const layout = new Array(CARDS_PER_SIDE).fill(null);
+                const used = new Set();
+
+                players.forEach((player) => {
+                    const key = playerKey(player);
+                    if (map.has(key)) {
+                        const idx = map.get(key);
+                        if (idx >= 0 && idx < CARDS_PER_SIDE && !used.has(idx)) {
+                            layout[idx] = player;
+                            used.add(idx);
+                        }
+                    }
+                });
+
+                players.forEach((player) => {
+                    const key = playerKey(player);
+                    if (map.has(key) && layout[map.get(key)] === player) return;
+                    for (let i = 0; i < CARDS_PER_SIDE; i++) {
+                        if (!used.has(i)) {
+                            map.set(key, i);
+                            layout[i] = player;
+                            used.add(i);
+                            break;
+                        }
+                    }
+                });
+
+                return layout;
+            }
+
+            function isPlayerSpectated(player, spectating) {
+                if (!player) return false;
+                if (player.is_spectated === true) return true;
+                if (!spectating || !spectating.active) return false;
+                if (spectating.steam_id && spectating.steam_id !== '0' && player.steam_id === spectating.steam_id) {
+                    return true;
+                }
+                return spectating.player_id != null && player.id === spectating.player_id;
+            }
+
+            function resolveAbilityUpgradeTier(skill, unlocked) {
+                if (!unlocked || !skill) return 0;
+                const upgLevel = Number(skill.upgrade_level) || 0;
+                if (upgLevel > 0) return Math.min(3, upgLevel);
+                const level = Number(skill.level) || 0;
+                if (level > 1) return Math.min(3, level - 1);
+                const bits = Number(skill.upgrade_bits) || 0;
+                if (bits > 1) {
+                    let count = 0;
+                    let mask = (bits >> 1) & 0x7;
+                    while (mask > 0) {
+                        count += mask & 1;
+                        mask >>= 1;
+                    }
+                    return Math.min(3, count);
+                }
+                return 0;
+            }
+
+            function resolveQuickbuyOwnerKey(players, spectating) {
+                const list = Array.isArray(players) ? players : [];
+                const specPlayer = list.find((p) => isPlayerSpectated(p, spectating));
+                if (specPlayer) return playerKey(specPlayer);
+                const localPlayer = list.find((p) => p && p.is_local === true);
+                if (localPlayer) return playerKey(localPlayer);
+                const humans = list.filter((p) => p && p.steam_id && p.steam_id !== '0');
+                if (humans.length === 1) return playerKey(humans[0]);
+                return '';
+            }
+
+            function updateCard(slot, player, data, quickbuyOwnerKey) {
+                if (!player) {
+                    clearCard(slot);
+                    return;
+                }
+
+                const key = playerKey(player);
+                if (slot.assignedKey !== key) {
+                    slot.assignedKey = key;
+                    slot.wasDead = null;
+                    slot.card.classList.remove('shake', 'jump');
+                }
+
+                slot.card.style.visibility = 'visible';
+
+                const alive = player.alive !== false;
+                const dead = !alive;
+                if (slot.wasDead === false && dead) {
+                    slot.card.classList.remove('jump', 'shake');
+                    void slot.card.offsetWidth;
+                    slot.card.classList.add('shake');
+                } else if (slot.wasDead === true && alive) {
+                    slot.card.classList.remove('shake', 'jump');
+                    void slot.card.offsetWidth;
+                    slot.card.classList.add('jump');
+                }
+                slot.wasDead = dead;
+
+                const health = Math.max(0, Math.round(Number(player.health) || 0));
+                const maxHealth = Math.max(0, Math.round(Number(player.max_health) || 0));
+                const hpRatio = maxHealth > 0 ? health / maxHealth : 1;
+                const isCritical = alive && maxHealth > 0 && hpRatio < 0.2;
+                const streak = updateKillstreak(key, player);
+                const spectated = isPlayerSpectated(player, data && data.spectating);
+
+                const isOnFire = alive && streak >= 3;
+                slot.card.classList.toggle('dead', dead);
+                slot.card.classList.toggle('critical', isCritical);
+                slot.card.classList.toggle('on-fire', isOnFire);
+                slot.card.classList.toggle('midboss-complete', Boolean(player.has_rejuvenator));
+                slot.card.classList.toggle('spectated', spectated);
+                slot.rejuv.style.visibility = player.has_rejuvenator ? 'visible' : 'hidden';
+                setCardFireActive(slot.fireFx, isOnFire);
+
+                // Buffs de powerup (bridge): mesmo formato e pizza de expiracao de overlay.html
+                const powerupDetails = Array.isArray(player.powerup_details)
+                    ? player.powerup_details
+                    : null;
+                const powerups = powerupDetails
+                    ? powerupDetails
+                    : (Array.isArray(player.powerups) ? player.powerups : []);
+                const nowMs = performance.now();
+                const states = slot.powerupStates;
+                const livePowerups = new Set();
+                let shownPowerups = 0;
+                powerups.forEach((entry, index) => {
+                    const pill = slot.pills[index];
+                    if (!pill) return;
+                    const norm = typeof entry === 'string' ? { name: entry } : entry;
+                    const src = POWERUP_ICONS[norm.name];
+                    if (!src || failedImages.has(src)) {
+                        pill.pill.style.display = 'none';
+                        return;
+                    }
+                    const duration = Number.isFinite(norm.duration) && norm.duration > 0
+                        ? norm.duration
+                        : POWERUP_DURATION[norm.name] || 120;
+                    let remaining;
+                    if (Number.isFinite(norm.remaining)) {
+                        remaining = norm.remaining;
+                    } else {
+                        let st = states.get(key + '|' + norm.name);
+                        if (!st) {
+                            st = { start: nowMs, duration };
+                            states.set(key + '|' + norm.name, st);
+                        }
+                        remaining = st.duration - (nowMs - st.start) / 1000;
+                    }
+                    livePowerups.add(key + '|' + norm.name);
+                    const permanent = norm.permanent === true || remaining < 0;
+                    if (!permanent && remaining <= 0) {
+                        pill.pill.style.display = 'none';
+                        return;
+                    }
+                    if (pill.img.getAttribute('src') !== src) {
+                        pill.img.setAttribute('src', src);
+                    }
+                    pill.img.style.visibility = '';
+                    pill.pill.style.display = 'flex';
+                    const deg = permanent
+                        ? 0
+                        : 360 * Math.max(0, Math.min(1, 1 - remaining / duration));
+                    pill.pill.style.setProperty('--pizza-deg', deg + 'deg');
+                    pill.pill.classList.toggle('expiring', deg > 0);
+                    pill.pill.classList.toggle('fading', !permanent && remaining <= 5);
+                    shownPowerups++;
+                });
+                for (const stateKey of Array.from(states.keys())) {
+                    if (stateKey.startsWith(key + '|') && !livePowerups.has(stateKey)) {
+                        states.delete(stateKey);
+                    }
+                }
+                for (let i = powerups.length; i < slot.pills.length; i++) {
+                    slot.pills[i].pill.style.display = 'none';
+                }
+                slot.powerup.dataset.count = String(shownPowerups);
+                slot.powerup.style.visibility = shownPowerups ? '' : 'hidden';
+
+                const respawnSec = Math.ceil(Number(player.respawn_remaining ?? player.respawn_time) || 0);
+                if (dead && respawnSec > 0) {
+                    slot.respawn.textContent = String(respawnSec);
+                    slot.respawn.classList.add('visible');
+                } else {
+                    slot.respawn.textContent = '';
+                    slot.respawn.classList.remove('visible');
+                }
+
+                // Fundo do heroi
+                slot.heroBg.style.backgroundImage = 'url("' + resolveHeroBgUrl(player) + '")';
+
+                // 1. Investimentos por categoria (Spirit / Fortitude / Weapon)
+                const investments = computeCategoryInvestments(player.items);
+                slot.statVals.spirit.textContent = formatCompact(investments.spirit);
+                slot.statVals.vitality.textContent = formatCompact(investments.vitality);
+                slot.statVals.weapon.textContent = formatCompact(investments.weapon);
+
+                // 2. Habilidades (4 slots: bloqueada, 3 barras de upgrade, recarga em pizza)
+                const heroSlug = Overlay && typeof Overlay.heroSlug === 'function' ? Overlay.heroSlug(player) : '';
+                const fallbackAbilityIcons = Overlay && typeof Overlay.heroAbilityIcons === 'function'
+                    ? Overlay.heroAbilityIcons(heroSlug)
+                    : [];
+                const skills = Array.isArray(player.skills) ? player.skills : [];
+
+                for (let i = 0; i < ABILITY_SLOTS; i++) {
+                    const abUi = slot.abilities[i];
+                    const skill = skills.find((s) => Number(s.slot) === i) || skills[i] || null;
+                    const unlocked = skill ? skill.unlocked !== false : false;
+
+                    let iconUrl = '';
+                    if (Overlay && typeof Overlay.heroAbilitySlotIcon === 'function') {
+                        iconUrl = Overlay.heroAbilitySlotIcon(player, i, skill);
+                    } else {
+                        if (Overlay && typeof Overlay.resolveAbilityIcon === 'function') {
+                            iconUrl = Overlay.resolveAbilityIcon(skill, heroSlug, fallbackAbilityIcons[i] || '');
+                        }
+                        if (!iconUrl && i === 3 && Overlay && typeof Overlay.ultIcon === 'function') {
+                            iconUrl = Overlay.ultIcon(player);
+                        }
+                    }
+                    setImgSrc(abUi.img, iconUrl);
+
+                    abUi.badge.classList.toggle('locked', !unlocked);
+
+                    const stackCount = Number(skill && skill.stacks) || 0;
+                    const showStacks = unlocked && stackCount > 0 && (skill.has_stacks !== false);
+                    if (showStacks) {
+                        abUi.stackBadge.textContent = '';
+                        const plus = document.createElement('span');
+                        plus.className = 'sep-arial';
+                        plus.textContent = '+';
+                        abUi.stackBadge.append(plus, document.createTextNode(String(stackCount)));
+                        abUi.stackBadge.classList.add('visible');
+                    } else {
+                        abUi.stackBadge.textContent = '';
+                        abUi.stackBadge.classList.remove('visible');
+                    }
+
+                    const upgradeLevel = resolveAbilityUpgradeTier(skill, unlocked);
+                    // 3 arcos circulares ao redor da habilidade (sentido horario a partir das 12h)
+                    for (let b = 0; b < 3; b++) {
+                        abUi.tierArcs[b].classList.toggle('active', upgradeLevel >= (b + 1));
+                    }
+
+                    const cdRem = Number(skill && skill.cooldown_remaining) || 0;
+                    const cdDur = Number(skill && skill.cooldown_duration) || 0;
+                    if (unlocked && cdRem > 0.1 && cdDur > 0) {
+                        const deg = Math.min(360, Math.max(0, (cdRem / cdDur) * 360));
+                        abUi.badge.classList.add('cooldown');
+                        abUi.badge.style.setProperty('--ab-cd', deg.toFixed(1) + 'deg');
+                        abUi.cdText.textContent = String(Math.ceil(cdRem));
+                    } else {
+                        abUi.badge.classList.remove('cooldown');
+                        abUi.badge.style.removeProperty('--ab-cd');
+                        abUi.cdText.textContent = '';
+                    }
+                }
+
+                // 3. Almas ((Valor total) / Valor atual) e KDA
+                const networth = Math.max(0, Math.round(Number(player.networth) || 0));
+                const totalInvested = investments.weapon + investments.vitality + investments.spirit;
+                const currentSouls = Number.isFinite(player.gold)
+                    ? Math.max(0, Math.round(player.gold))
+                    : Math.max(0, networth - totalInvested);
+
+                slot.soulsTotal.textContent = '(' + formatCompact(networth) + ')';
+                slot.soulsCurrent.textContent = formatCompact(currentSouls);
+                setKda(
+                    slot.kda,
+                    Number(player.kills) || 0,
+                    Number(player.deaths) || 0,
+                    Number(player.assists) || 0
+                );
+
+                // 4. Nome do jogador
+                const rawName = player.display_name || player.name || '';
+                slot.name.textContent = Overlay && typeof Overlay.formatPlayerName === 'function'
+                    ? Overlay.formatPlayerName(rawName, 14)
+                    : rawName;
+
+                // 7. Barra de vida trapezoidal (recorte da barra branca + label acompanhando a borda)
+                const pct = maxHealth > 0 ? Math.max(0, Math.min(1, health / maxHealth)) : 0;
+                slot.hbWrap.style.setProperty('--hp', pct.toFixed(4));
+                slot.hpCurrent.textContent = formatDotNumber(health);
+                slot.hpMaxText.textContent = formatDotNumber(maxHealth);
+
+                // Ancora pela largura real do texto (15px) para nao invadir a borda nem o selo /max
+                const textWidth = slot.hpCurrent.offsetWidth || 36.5;
+                const barRightEdge = 662.5 + pct * 126.0 - 11.5;
+                const hpXNum = Math.max(667.5, Math.min(780.0 - textWidth, barRightEdge - textWidth));
+                const hpX = hpXNum.toFixed(1) + 'px';
+                const hpTop = (14.0 + pct * (18.5 - 14.0)).toFixed(1) + 'px';
+                if (slot.side === 'left') {
+                    slot.hpCurrent.style.right = hpX;
+                    slot.hpCurrent.style.left = '';
+                } else {
+                    slot.hpCurrent.style.left = hpX;
+                    slot.hpCurrent.style.right = '';
+                }
+                slot.hpCurrent.style.top = hpTop;
+                const lowHpContrast = pct < 0.34;
+                slot.hpCurrent.style.color = lowHpContrast ? '#ffffff' : '#000000';
+                slot.hpCurrent.style.textShadow = lowHpContrast ? '0 1px 2px #000000' : 'none';
+
+                // Quickbuy: usa fila por jogador se presente ou snapshot global para o jogador espectado/local (com cache)
+                const isQbOwner = spectated || (Boolean(quickbuyOwnerKey) && key === quickbuyOwnerKey);
+                if (Array.isArray(player.quickbuy)) {
+                    quickbuyCache.set(key, player.quickbuy.slice(0, QUICKBUY_SLOTS));
+                } else if (isQbOwner && data && data.quickbuy && Array.isArray(data.quickbuy.queue)) {
+                    quickbuyCache.set(key, data.quickbuy.queue.slice(0, QUICKBUY_SLOTS));
+                }
+                const qbQueue = quickbuyCache.get(key) || [];
+
+                for (let q = 0; q < QUICKBUY_SLOTS; q++) {
+                    const qSlot = slot.quickbuySlots[q];
+                    const qbItem = qbQueue[q];
+                    const iconUrl = qbItem && Overlay && typeof Overlay.itemIcon === 'function'
+                        ? Overlay.itemIcon({
+                            id: qbItem.item_id || qbItem.id || '',
+                            name: qbItem.name || '',
+                            category: qbItem.category || ''
+                        })
+                        : '';
+                    const ok = setImgSrc(qSlot.img, iconUrl);
+                    qSlot.slotEl.classList.toggle('empty', !ok);
+                }
+
+                // 12 slots de itens comprados (com efeito pizza de recarga)
+                const items = Array.isArray(player.items) ? player.items : [];
+                for (let i = 0; i < INVENTORY_SLOTS; i++) {
+                    const iSlot = slot.itemSlots[i];
+                    const item = items[i];
+                    const iconUrl = item && Overlay && typeof Overlay.itemIcon === 'function'
+                        ? Overlay.itemIcon(item)
+                        : '';
+                    const ok = setImgSrc(iSlot.img, iconUrl);
+                    iSlot.slotEl.classList.toggle('empty', !ok);
+
+                    const cdRem = Number(item && item.cooldown_remaining) || 0;
+                    const cdDur = Number(item && item.cooldown_duration) || 0;
+                    if (ok && cdRem > 0.1 && cdDur > 0) {
+                        const deg = Math.min(360, Math.max(0, (cdRem / cdDur) * 360));
+                        iSlot.slotEl.classList.add('cooldown');
+                        iSlot.slotEl.style.setProperty('--item-cd', deg.toFixed(1) + 'deg');
+                    } else {
+                        iSlot.slotEl.classList.remove('cooldown');
+                        iSlot.slotEl.style.removeProperty('--item-cd');
+                    }
+                }
+
+                // 8. Retrato e nome do heroi (com sombra solida sincronizada)
+                const portraitMode = isCritical ? 'critical' : (streak >= 3 ? 'gloat' : 'normal');
+                const portraitUrl = resolveHeroPortraitUrl(player, portraitMode);
+                setImgSrc(slot.portrait, portraitUrl);
+                setImgSrc(slot.portraitShadow, portraitUrl);
+
+                const nameSvgUrl = resolveHeroNameSvgUrl(player);
+                setImgSrc(slot.heroName, nameSvgUrl);
+                setImgSrc(slot.heroNameShadow, nameSvgUrl);
+            }
+
+            function renderEmpty() {
+                lastRenderData = null;
+                resetSlotAssignments();
+                leftSlots.forEach(clearCard);
+                rightSlots.forEach(clearCard);
+            }
+
+            function render(data) {
+                if (!data || data.status) {
+                    renderEmpty();
+                    return;
+                }
+                lastRenderData = data;
+
+                const left = [];
+                const right = [];
+                (data.players || []).forEach((player) => {
+                    if (player.team === TEAM_LEFT) left.push(player);
+                    else if (player.team === TEAM_RIGHT) right.push(player);
+                });
+
+                const matchId = String(data.match_id ?? '');
+                if (matchId && matchId !== '0') {
+                    if (currentMatchId && currentMatchId !== matchId) {
+                        resetSlotAssignments();
+                    }
+                    currentMatchId = matchId;
+                }
+
+                if (manualOrder.amber.length > 0) {
+                    if (applyManualCardOrder(left, TEAM_LEFT, manualOrder.amber)) {
+                        laneOrderAppliedLeft = true;
+                    }
+                } else if (data.lane_pairs_locked === true) {
+                    if (!laneOrderAppliedLeft && applyLanePairOrder(left, TEAM_LEFT)) {
+                        laneOrderAppliedLeft = true;
+                    }
+                } else if (data.lane_pairs_locked === false) {
+                    laneOrderAppliedLeft = false;
+                }
+
+                if (manualOrder.sapphire.length > 0) {
+                    if (applyManualCardOrder(right, TEAM_RIGHT, manualOrder.sapphire)) {
+                        laneOrderAppliedRight = true;
+                    }
+                } else if (data.lane_pairs_locked === true) {
+                    if (!laneOrderAppliedRight && applyLanePairOrder(right, TEAM_RIGHT)) {
+                        laneOrderAppliedRight = true;
+                    }
+                } else if (data.lane_pairs_locked === false) {
+                    laneOrderAppliedRight = false;
+                }
+
+                const leftLayout = assignPlayersToSlots(left, TEAM_LEFT);
+                const rightLayout = assignPlayersToSlots(right, TEAM_RIGHT);
+                const quickbuyOwnerKey = resolveQuickbuyOwnerKey(data.players, data.spectating);
+
+                leftSlots.forEach((slot, idx) => updateCard(slot, leftLayout[idx], data, quickbuyOwnerKey));
+                rightSlots.forEach((slot, idx) => updateCard(slot, rightLayout[idx], data, quickbuyOwnerKey));
+            }
+
+            function setOnline(online) {
+                if (!linkDot) return;
+                linkDot.classList.toggle('online', online);
+                linkDot.title = online ? 'GSI conectado' : 'GSI desconectado (' + WS_URL + ')';
+            }
+
+            async function resolveGsiUrl() {
+                if (typeof location === 'undefined' || !/^https?:$/.test(location.protocol)) return;
+                const tok = (typeof URLSearchParams === 'function' && location.search)
+                    ? (new URLSearchParams(location.search).get('token') || '')
+                    : '';
+                const url = tok
+                    ? ('/api/status?token=' + encodeURIComponent(tok))
+                    : '/api/status';
+                try {
+                    const response = await fetch(url, { cache: 'no-store' });
+                    if (!response.ok) return;
+                    const status = await response.json();
+                    if (status.gsi_url) WS_URL = status.gsi_url;
+                } catch (error) {
+                    // Mantem ultima URL valida.
+                }
+            }
+
+            async function connect() {
+                await resolveGsiUrl();
+                let socket;
+                try {
+                    socket = new WebSocket(WS_URL);
+                } catch (error) {
+                    setTimeout(connect, RECONNECT_MS);
+                    return;
+                }
+
+                socket.onopen = () => setOnline(true);
+                socket.onmessage = (event) => {
+                    let data;
+                    try {
+                        data = JSON.parse(event.data);
+                    } catch (error) {
+                        return;
+                    }
+                    render(data);
+                };
+                socket.onclose = () => {
+                    setOnline(false);
+                    renderEmpty();
+                    setTimeout(connect, RECONNECT_MS);
+                };
+                socket.onerror = () => socket.close();
+            }
+
+            function startMock() {
+                setOnline(true);
+                if (params && params.get('bg') === '1') {
+                    document.body.style.background = '#141720';
+                }
+
+                const makeSkills = (ultCd, s1Cd, lockSlot2, upg = [3, 2, 1, 2], stacksMap = {}) => ([
+                    { id: '', slot: 0, unlocked: true, upgrade_level: upg[0], cooldown_remaining: 0, cooldown_duration: 14, stacks: stacksMap[0] || 0, has_stacks: Boolean(stacksMap[0]) },
+                    { id: '', slot: 1, unlocked: true, upgrade_level: upg[1], cooldown_remaining: s1Cd, cooldown_duration: 18, stacks: stacksMap[1] || 0, has_stacks: Boolean(stacksMap[1]) },
+                    { id: '', slot: 2, unlocked: !lockSlot2, upgrade_level: lockSlot2 ? 0 : upg[2], cooldown_remaining: 0, cooldown_duration: 12, stacks: stacksMap[2] || 0, has_stacks: Boolean(stacksMap[2]) },
+                    { id: '', slot: 3, unlocked: true, upgrade_level: upg[3], cooldown_remaining: ultCd, cooldown_duration: 95, stacks: stacksMap[3] || 0, has_stacks: Boolean(stacksMap[3]) }
+                ]);
+
+                const itemPools = {
+                    carry: (cdSlot) => ([
+                        { id: 'upgrade_glass_cannon', name: 'Glass Cannon', category: 'weapon', tier: 4 },
+                        { id: 'upgrade_crippling_headshot', name: 'Crippling Headshot', category: 'weapon', tier: 4 },
+                        { id: 'upgrade_kinetic_dash', name: 'Kinetic Dash', category: 'weapon', tier: 2, cooldown_remaining: cdSlot === 0 ? 7 : 0, cooldown_duration: 10 },
+                        { id: 'upgrade_restorative_shot', name: 'Restorative Shot', category: 'weapon', tier: 1 },
+                        { id: 'upgrade_warp_stone', name: 'Warp Stone', category: 'vitality', tier: 3, cooldown_remaining: cdSlot === 1 ? 11 : 0, cooldown_duration: 16 },
+                        { id: 'upgrade_extra_spirit', name: 'Extra Spirit', category: 'spirit', tier: 1 }
+                    ]),
+                    tank: (cdSlot) => ([
+                        { id: 'upgrade_colossus', name: 'Colossus', category: 'vitality', tier: 4, cooldown_remaining: cdSlot === 0 ? 20 : 0, cooldown_duration: 35 },
+                        { id: 'upgrade_leech', name: 'Leech', category: 'vitality', tier: 4 },
+                        { id: 'upgrade_fortitude', name: 'Fortitude', category: 'vitality', tier: 3 },
+                        { id: 'upgrade_superior_stamina', name: 'Superior Stamina', category: 'vitality', tier: 3 },
+                        { id: 'upgrade_active_reload', name: 'Active Reload', category: 'weapon', tier: 2, cooldown_remaining: cdSlot === 1 ? 9 : 0, cooldown_duration: 17 },
+                        { id: 'upgrade_cold_front', name: 'Cold Front', category: 'spirit', tier: 2 }
+                    ]),
+                    spirit: (cdSlot) => ([
+                        { id: 'upgrade_boundless_spirit', name: 'Boundless Spirit', category: 'spirit', tier: 4 },
+                        { id: 'upgrade_echo_shard', name: 'Echo Shard', category: 'spirit', tier: 4, cooldown_remaining: cdSlot === 0 ? 14 : 0, cooldown_duration: 21 },
+                        { id: 'upgrade_improved_spirit', name: 'Improved Spirit', category: 'spirit', tier: 3 },
+                        { id: 'upgrade_cold_front', name: 'Cold Front', category: 'spirit', tier: 2, cooldown_remaining: cdSlot === 1 ? 16 : 0, cooldown_duration: 28 },
+                        { id: 'upgrade_extra_health', name: 'Extra Health', category: 'vitality', tier: 1 },
+                        { id: 'upgrade_restorative_shot', name: 'Restorative Shot', category: 'weapon', tier: 1 }
+                    ])
+                };
+
+                const qbSets = [
+                    [
+                        { item_id: 'upgrade_headshot_booster', name: 'Headshot Booster', category: 'weapon', tier: 1, cost: 800 },
+                        { item_id: 'upgrade_extra_spirit', name: 'Extra Spirit', category: 'spirit', tier: 1, cost: 800 }
+                    ],
+                    [
+                        { item_id: 'upgrade_warp_stone', name: 'Warp Stone', category: 'vitality', tier: 3, cost: 3200 },
+                        { item_id: 'upgrade_colossus', name: 'Colossus', category: 'vitality', tier: 4, cost: 6400 }
+                    ],
+                    [
+                        { item_id: 'upgrade_boundless_spirit', name: 'Boundless Spirit', category: 'spirit', tier: 4, cost: 6400 }
+                    ]
+                ];
+
+                const mockPlayers = [
+                    { id: 1, steam_id: '76561198000000001', name: 'Leatch', display_name: 'Leatch', hero: 'Infernus', hero_id: 1, team: 2, lane_order: 0, kills: 9, deaths: 2, assists: 11, kill_streak: 3, gold: 2450, networth: 34200, health: 1850, max_health: 2200, alive: true, has_rejuvenator: true, is_spectated: true, powerups: ['gun', 'spirit', 'stamina', 'survival'], respawn_remaining: 0, skills: makeSkills(0, 6, false, [3, 2, 1, 3], { 2: 12 }), items: itemPools.carry(0), quickbuy: qbSets[0] },
+                    { id: 2, steam_id: '76561198000000002', name: 'Kuro', display_name: 'Kuro', hero: 'Seven', hero_id: 2, team: 2, lane_order: 1, kills: 7, deaths: 3, assists: 8, gold: 1200, networth: 31800, health: 1420, max_health: 1950, alive: true, has_rejuvenator: false, powerups: ['spirit'], respawn_remaining: 0, skills: makeSkills(24, 0, true, [2, 1, 0, 2]), items: itemPools.spirit(1), quickbuy: qbSets[2] },
+                    { id: 3, steam_id: '76561198000000003', name: 'Vex', display_name: 'Vex', hero: 'Vindicta', hero_id: 3, team: 2, lane_order: 2, kills: 11, deaths: 4, assists: 5, gold: 800, networth: 29400, health: 260, max_health: 1600, alive: true, has_rejuvenator: false, powerups: ['gun', 'stamina'], respawn_remaining: 0, skills: makeSkills(0, 10, false, [3, 3, 2, 1]), items: itemPools.carry(1), quickbuy: qbSets[0] },
+                    { id: 4, steam_id: '76561198000000004', name: 'Tank', display_name: 'Tank', hero: 'Abrams', hero_id: 6, team: 2, lane_order: 3, kills: 4, deaths: 5, assists: 14, gold: 3100, networth: 27100, health: 2650, max_health: 2800, alive: true, has_rejuvenator: true, powerups: ['gun', 'spirit', 'survival'], respawn_remaining: 0, skills: makeSkills(42, 8, false, [2, 3, 1, 2]), items: itemPools.tank(0), quickbuy: qbSets[1] },
+                    { id: 5, steam_id: '76561198000000005', name: 'Shadow', display_name: 'Shadow', hero: 'Haze', hero_id: 13, team: 2, lane_order: 4, kills: 6, deaths: 6, assists: 7, gold: 450, networth: 25900, health: 0, max_health: 1750, alive: false, has_rejuvenator: false, respawn_remaining: 18, skills: makeSkills(12, 0, false, [2, 2, 1, 2]), items: itemPools.carry(-1), quickbuy: qbSets[0] },
+                    { id: 6, steam_id: '76561198000000006', name: 'Frost', display_name: 'Frost', hero: 'Kelvin', hero_id: 12, team: 2, lane_order: 5, kills: 2, deaths: 4, assists: 16, gold: 1900, networth: 23500, health: 1700, max_health: 2100, alive: true, has_rejuvenator: false, respawn_remaining: 0, skills: makeSkills(0, 0, true, [1, 2, 0, 1]), items: itemPools.spirit(0), quickbuy: qbSets[2] },
+
+                    { id: 7, steam_id: '76561198000000007', name: 'Nyx', display_name: 'Nyx', hero: 'Holliday', hero_id: 14, team: 3, lane_order: 0, kills: 8, deaths: 3, assists: 9, gold: 4800, networth: 33100, health: 3650, max_health: 3650, alive: true, has_rejuvenator: false, powerups: ['stamina', 'gun', 'spirit', 'survival'], respawn_remaining: 0, skills: makeSkills(0, 5, false, [3, 2, 2, 2]), items: itemPools.carry(0), quickbuy: qbSets[0] },
+                    { id: 8, steam_id: '76561198000000008', name: 'Sky', display_name: 'Sky', hero: 'Lash', hero_id: 31, team: 3, lane_order: 1, kills: 10, deaths: 5, assists: 6, gold: 1600, networth: 30900, health: 1120, max_health: 2050, alive: true, has_rejuvenator: false, respawn_remaining: 0, skills: makeSkills(31, 0, false, [3, 1, 2, 3]), items: itemPools.spirit(1), quickbuy: qbSets[2] },
+                    { id: 9, steam_id: '76561198000000009', name: 'Hook', display_name: 'Hook', hero: 'Bebop', hero_id: 15, team: 3, lane_order: 2, kills: 5, deaths: 4, assists: 12, gold: 950, networth: 28200, health: 2150, max_health: 2300, alive: true, has_rejuvenator: false, respawn_remaining: 0, skills: makeSkills(0, 9, true, [2, 2, 0, 1], { 1: 34 }), items: itemPools.tank(1), quickbuy: qbSets[1] },
+                    { id: 10, steam_id: '76561198000000010', name: 'Pulse', display_name: 'Pulse', hero: 'Dynamo', hero_id: 11, team: 3, lane_order: 3, kills: 3, deaths: 6, assists: 15, gold: 600, networth: 26400, health: 0, max_health: 2150, alive: false, has_rejuvenator: false, respawn_remaining: 11, skills: makeSkills(55, 0, false, [1, 2, 2, 3]), items: itemPools.tank(0), quickbuy: qbSets[1] },
+                    { id: 11, steam_id: '76561198000000011', name: 'Garg', display_name: 'Garg', hero: 'Ivy', hero_id: 20, team: 3, lane_order: 4, kills: 4, deaths: 4, assists: 13, gold: 2100, networth: 24800, health: 1580, max_health: 1850, alive: true, has_rejuvenator: false, respawn_remaining: 0, skills: makeSkills(0, 12, false, [2, 1, 3, 1]), items: itemPools.spirit(-1), quickbuy: qbSets[2] },
+                    { id: 12, steam_id: '76561198000000012', name: 'Blade', display_name: 'Blade', hero: 'Yamato', hero_id: 27, team: 3, lane_order: 5, kills: 7, deaths: 5, assists: 4, kill_streak: 4, gold: 3200, networth: 27600, health: 1390, max_health: 2000, alive: true, has_rejuvenator: false, respawn_remaining: 0, skills: makeSkills(14, 0, false, [3, 2, 2, 2]), items: itemPools.carry(0), quickbuy: qbSets[0] }
+                ];
+
+                let tickCount = 0;
+                const tick = () => {
+                    tickCount++;
+                    mockPlayers.forEach((p, idx) => {
+                        p.gold += 45;
+                        p.networth += 45;
+                        if (!p.alive) {
+                            p.respawn_remaining = Math.max(0, p.respawn_remaining - 1);
+                            if (p.respawn_remaining === 0) {
+                                p.alive = true;
+                                p.health = p.max_health;
+                            }
+                        } else if (tickCount % 35 === 0 && (idx === 4 || idx === 9)) {
+                            p.alive = false;
+                            p.health = 0;
+                            p.respawn_remaining = 15;
+                        }
+                        p.skills.forEach((s) => {
+                            if (s.cooldown_remaining > 0) {
+                                s.cooldown_remaining = Math.max(0, s.cooldown_remaining - 1);
+                            } else if (s.unlocked && s.slot === 1 && tickCount % 22 === (idx % 12)) {
+                                s.cooldown_remaining = s.cooldown_duration;
+                            }
+                        });
+                        p.items.forEach((it) => {
+                            if (it.cooldown_remaining > 0) {
+                                it.cooldown_remaining = Math.max(0, it.cooldown_remaining - 1);
+                            } else if (it.cooldown_duration > 0 && tickCount % 25 === (idx % 12)) {
+                                it.cooldown_remaining = it.cooldown_duration;
+                            }
+                        });
+                    });
+                    render({
+                        type: 'GAME_STATE',
+                        match_id: '999999',
+                        lane_pairs_locked: true,
+                        spectating: { active: true, player_id: 1, steam_id: '76561198000000001' },
+                        quickbuy: { queue: qbSets[0], sell_queue: [], count: 2, total_cost: 1600 },
+                        players: mockPlayers
+                    });
+                };
+                tick();
+                setInterval(tick, 1000);
+            }
+
+            function startCardOrderSync() {
+                if (typeof location === 'undefined' || !/^https?:$/.test(location.protocol)) return;
+                const pageToken = (typeof URLSearchParams === 'function' && location.search)
+                    ? (new URLSearchParams(location.search).get('token') || '')
+                    : '';
+                const withToken = (url) => {
+                    if (!pageToken) return url;
+                    return url + (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(pageToken);
+                };
+                if (typeof BroadcastChannel === 'function') {
+                    try {
+                        const ch = new BroadcastChannel('deadlock.cardOrder.v1');
+                        ch.onmessage = (event) => {
+                            const msg = event && event.data;
+                            if (!msg || !msg.order) return;
+                            if (Number.isFinite(msg.version)) lastCardOrderVersion = msg.version;
+                            setManualCardOrder(msg.order);
+                        };
+                    } catch (err) { }
+                }
+                const applyOrderPayload = (data) => {
+                    const version = Number(data && data.version);
+                    if (Number.isFinite(version) && version !== lastCardOrderVersion) {
+                        lastCardOrderVersion = version;
+                        setManualCardOrder(data.order);
+                    }
+                };
+                const poll = async () => {
+                    try {
+                        const res = await fetch(withToken('/api/card-order'), { cache: 'no-store' });
+                        if (!res.ok) return;
+                        applyOrderPayload(await res.json());
+                    } catch (err) { }
+                };
+                let ctrlWs = null;
+                const connectCtrl = () => {
+                    if (!location.host) return;
+                    const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+                    try {
+                        ctrlWs = new WebSocket(withToken(proto + location.host + '/ws'));
+                    } catch (err) {
+                        setTimeout(connectCtrl, 2000);
+                        return;
+                    }
+                    ctrlWs.onmessage = (ev) => {
+                        try {
+                            const msg = JSON.parse(ev.data);
+                            if (msg && msg.type === 'card_order' && msg.data) {
+                                applyOrderPayload(msg.data);
+                            }
+                        } catch (err) { }
+                    };
+                    ctrlWs.onclose = () => {
+                        ctrlWs = null;
+                        setTimeout(connectCtrl, 2000);
+                    };
+                    ctrlWs.onerror = () => {
+                        try { ctrlWs.close(); } catch (e) { }
+                    };
+                };
+                poll();
+                connectCtrl();
+                setInterval(() => {
+                    if (!ctrlWs || ctrlWs.readyState !== 1) poll();
+                }, 5000);
+            }
+
+            // Exposto para testes automatizados
+            globalThis.__OverlayEx = {
+                computeInvestmentPercent,
+                computeCategoryInvestments,
+                resolveAbilityUpgradeTier,
+                setManualCardOrder,
+                render,
+                renderEmpty
+            };
+
+            renderEmpty();
+            startCardOrderSync();
+            if (IS_MOCK) startMock();
+            else connect();
+        })();
+    </script>
+</body>
+
+</html>
