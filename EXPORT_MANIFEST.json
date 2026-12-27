@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-27T10:52:34.351Z",
+  "generated_at": "2026-12-27T11:03:25.706Z",
   "include_optional_assets": false,
-  "file_count": 25,
-  "total_bytes": 861611,
+  "file_count": 22,
+  "total_bytes": 700539,
   "files": [
     {
       "path": "LICENSE",
@@ -15,19 +15,9 @@
       "sha256": "b3c112e2ea69dedf1c528559e08fa27718a05a436c4f12a1ef66c13e0bc8f966"
     },
     {
-      "path": "overlay/card.html",
-      "bytes": 24564,
-      "sha256": "5902c9e95b4ebd3a61588036d59d9849a0451200a9232f5d32a3c0795b7f30bc"
-    },
-    {
       "path": "overlay/damage-chart.html",
       "bytes": 25454,
       "sha256": "fe68a2aafa8cbcf49e5b5902597ffb2a970630b215b8367de235f9e3f24dbbd7"
-    },
-    {
-      "path": "overlay/damage-table.html",
-      "bytes": 15794,
-      "sha256": "fed44979f07e801916f6585b43043131f568a3c958be7a3f442f6e4d78884aad"
     },
     {
       "path": "overlay/damage.html",
@@ -85,19 +75,14 @@
       "sha256": "26fbb35298b622048ca23d2847d8685d4dcfb9823ed711dd754f09b2cdd5eb9f"
     },
     {
-      "path": "overlay/overlay-ex.html",
-      "bytes": 117903,
-      "sha256": "3490e52e914dbde816ab21c92705ce0462f093298e68bae3591c5bb39199961e"
-    },
-    {
       "path": "overlay/overlay-v2.html",
       "bytes": 52190,
       "sha256": "8db3c2fc4de1def71b11b881879bb28e5b6583bfaaec325ca9ce85e0576cef07"
     },
     {
       "path": "overlay/overlay.html",
-      "bytes": 83492,
-      "sha256": "42775a2c030eb18539f9985135d1af1d91e2b31d6b03ee91b04c550e7ce32320"
+      "bytes": 80681,
+      "sha256": "b9192a57b66939ff58c77d912f4e34e7628dbbf274fc6390c2910dc0f5e4d50b"
     },
     {
       "path": "overlay/scripts/common.js",
