@@ -14,6 +14,26 @@
            (com o icone de cada uma) mais o dano dos itens. Os dados chegam
            do servidor por SSE ou diretamente do GSI por WebSocket. */
 
+        @font-face {
+            font-family: 'Valve Occult';
+            src: url('./assets/ValveOccult-SemiBold.ttf') format('truetype');
+            font-weight: 600;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @keyframes plate-skew-phases {
+            0% { transform: matrix(1, -0.0233, 0.0233, 1, 0, 0); }
+            25%, 75% { transform: matrix(1, 0, 0, 1, 0, 0); }
+            50% { transform: matrix(1, 0.0233, -0.0233, 1, 0, 0); }
+        }
+
+        @keyframes plate-name-phases {
+            0% { transform: matrix(1, -0.014, 0.014, 1, 0, 0); }
+            25%, 75% { transform: matrix(1, 0, 0, 1, 0, 0); }
+            50% { transform: matrix(1, 0.014, -0.014, 1, 0, 0); }
+        }
+
         html,
         body {
             margin: 0;
@@ -26,14 +46,14 @@
             overflow: hidden;
         }
 
-        /* Sem fundo, borda ou sombra: o grafico flutua sobre o jogo. */
+        /* Flutua sobre o jogo com placas pretas inclinadas no estilo do overlay-ex.html. */
         #damage-chart {
             position: fixed;
             left: 50%;
-            bottom: 12px;
+            bottom: 14px;
             transform: translateX(-50%);
-            width: 1180px;
-            font-family: 'Valve Occult';
+            width: 1200px;
+            font-family: 'Valve Occult', 'Segoe UI', sans-serif;
             color: #ffffff;
             opacity: 1;
             visibility: visible;
@@ -51,7 +71,7 @@
         .chart-body {
             display: flex;
             align-items: flex-end;
-            gap: 26px;
+            gap: 32px;
         }
 
         .team {
@@ -61,67 +81,93 @@
 
         .team-head {
             display: flex;
-            align-items: baseline;
-            gap: 6px;
-            margin-bottom: 5px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
         }
 
         .team-name {
-            font-size: 10px;
+            font-size: 13px;
+            font-weight: 700;
             letter-spacing: 0.10em;
             text-transform: uppercase;
             color: var(--team-color);
-            filter: brightness(1.35);
-            -webkit-text-stroke: 0.7px rgba(0, 0, 0, 0.9);
-            paint-order: stroke fill;
+            background: #000000;
+            padding: 4px 11px 3px;
+            line-height: 1;
+            box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.72);
+            transform-origin: center center;
+            animation: plate-skew-phases 1.8s steps(1, end) infinite;
         }
 
         .team-damage {
             margin-left: auto;
-            font-size: 12px;
+            font-size: 14px;
+            font-weight: 700;
             line-height: 1;
             color: #ffffff;
+            background: #000000;
+            padding: 4px 10px 3px;
             font-variant-numeric: tabular-nums;
-            -webkit-text-stroke: 1px rgba(0, 0, 0, 0.9);
-            paint-order: stroke fill;
+            box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.72);
+            transform-origin: center center;
+            animation: plate-name-phases 1.8s steps(1, end) infinite;
+            animation-delay: -0.75s;
         }
 
         .team-cols {
             display: flex;
             align-items: flex-end;
             justify-content: space-between;
-            gap: 8px;
+            gap: 10px;
         }
 
         .col {
             position: relative;
             flex: 1 1 0;
-            max-width: 62px;
+            max-width: 68px;
             min-width: 0;
             display: flex;
             flex-direction: column;
+            align-items: stretch;
         }
 
-        /* Numero de dano do jogador, como o .seg-dmg da barra de dano. */
+        /* Total do jogador em placa preta inclinada (identidade overlay-ex.html). */
         .total {
+            align-self: center;
             font-size: 13px;
+            font-weight: 700;
             line-height: 1;
             text-align: center;
             color: #ffffff;
-            margin-bottom: 3px;
+            background: #000000;
+            padding: 3px 7px 2px;
+            margin-bottom: 5px;
             white-space: nowrap;
             font-variant-numeric: tabular-nums;
-            -webkit-text-stroke: 1px rgba(0, 0, 0, 0.9);
-            paint-order: stroke fill;
+            box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.78);
+            transform-origin: center center;
+            animation: plate-skew-phases 1.8s steps(1, end) infinite;
         }
 
-        /* Corpo da coluna: blocos retangulares com divisoria escura. */
+        .col:nth-child(2n) .total {
+            animation-delay: -0.5s;
+        }
+
+        .col:nth-child(3n) .total {
+            animation-delay: -1.0s;
+        }
+
+        /* Corpo da coluna: blocos secos com divisoria preta e sombra dura. */
         .bar {
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
             box-sizing: border-box;
             overflow: hidden;
+            box-shadow: 3px 0 0 rgba(0, 0, 0, 0.65), -1px 0 0 rgba(0, 0, 0, 0.85);
+            background: #000000;
         }
 
         .slice {
@@ -129,18 +175,17 @@
             width: 100%;
             box-sizing: border-box;
             overflow: hidden;
-            border-top: 1px solid rgba(0, 0, 0, 0.22);
+            border-top: 2px solid #000000;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 3px;
             padding: 0 2px;
             background-color: var(--seg-color);
-            /* So um leve realce no topo: a cor fica saturada. */
             background-image: linear-gradient(180deg,
-                    rgba(255, 255, 255, 0.16) 0%,
-                    rgba(255, 255, 255, 0) 40%,
-                    rgba(0, 0, 0, 0.10) 100%);
+                    rgba(255, 255, 255, 0.14) 0%,
+                    rgba(255, 255, 255, 0) 45%,
+                    rgba(0, 0, 0, 0.18) 100%);
         }
 
         /* Icone da habilidade ou do item dentro da fatia. */
@@ -149,91 +194,101 @@
             width: auto;
             height: auto;
             min-height: 8px;
-            /* Altura mínima para sempre aparecer */
             max-height: 20px;
-            /* Altura máxima para não estourar */
             object-fit: contain;
-            filter: drop-shadow(0 0 2px black);
+            filter: drop-shadow(1px 1px 0 #000000);
             pointer-events: none;
             display: flex;
             align-items: center;
         }
 
-        /* Valor dentro da fatia, sempre se tentar exibir */
+        /* Valor dentro da fatia, sempre visivel quando couber. */
         .slice-value {
             font-size: 11px;
+            font-weight: 700;
             line-height: 1;
             color: #ffffff;
             font-variant-numeric: tabular-nums;
             pointer-events: none;
             white-space: nowrap;
-            -webkit-text-stroke: 0.8px rgba(0, 0, 0, 0.9);
-            paint-order: stroke fill;
+            text-shadow: 1px 1px 0 #000000, -1px -1px 0 rgba(0, 0, 0, 0.75);
             margin-left: 3px;
-            /* Espaço entre icone e valor */
         }
 
-        /* Quando o valor é oculto por causa do tamanho pequeno */
         .slice img:only-child {
             margin-left: 0;
         }
 
-        /* Placa do personagem: bloco chapado na cor do time. */
+        /* Placa do personagem: recorte preto com barra do time e animacao dura. */
         .plate {
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 2px;
-            padding: 3px 2px 4px;
+            padding: 5px 3px 5px;
             box-sizing: border-box;
-            background-color: var(--team-color);
+            background:
+                linear-gradient(180deg, rgba(var(--team-rgb, 212, 133, 11), 0.72) 0%, rgba(10, 14, 22, 0.94) 100%);
+            box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.78);
+            transform-origin: center top;
+            animation: plate-name-phases 1.8s steps(1, end) infinite;
+        }
+
+        .col:nth-child(2n) .plate {
+            animation-delay: -0.6s;
+        }
+
+        .col:nth-child(3n) .plate {
+            animation-delay: -1.2s;
         }
 
         .plate .hero-portrait {
-            height: 36px;
-            width: 36px;
+            height: 40px;
+            width: 40px;
             object-fit: contain;
-            filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9));
+            /* Sombra solida deslocada no estilo de recorte do overlay-ex.html */
+            filter: drop-shadow(3px 2px 0 #000000);
         }
 
         .plate .hero {
             font-size: 11px;
+            font-weight: 700;
             line-height: 1;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
             color: #ffffff;
+            background: #000000;
+            padding: 2px 4px 1px;
             max-width: 100%;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            -webkit-text-stroke: 0.8px rgba(0, 0, 0, 0.9);
-            paint-order: stroke fill;
         }
 
         .plate .player {
-            font-size: 9px;
+            font-size: 9.5px;
             line-height: 1;
-            color: #ffffff;
+            color: rgba(255, 255, 255, 0.88);
             max-width: 100%;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            -webkit-text-stroke: 0.6px rgba(0, 0, 0, 0.9);
-            paint-order: stroke fill;
+            text-shadow: 1px 1px 0 #000000;
         }
 
-        /* Detalhe de cada fatia no hover da coluna. */
+        /* Detalhe de cada fatia no hover da coluna (recorte seco, sem blur). */
         .tip {
             position: absolute;
             left: 50%;
-            bottom: calc(100% + 8px);
+            bottom: calc(100% + 10px);
             transform: translateX(-50%) translateY(4px);
-            width: 178px;
-            padding: 6px 7px;
+            width: 192px;
+            padding: 7px 8px;
             box-sizing: border-box;
-            border-radius: 3px;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-top: 2px solid var(--team-color);
-            background: rgba(8, 10, 14, 0.92);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+            border-radius: 0;
+            border: none;
+            background: rgba(10, 14, 22, 0.96);
+            box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.8);
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
@@ -249,40 +304,45 @@
 
         .tip-title {
             display: flex;
-            align-items: baseline;
+            align-items: center;
             gap: 5px;
-            padding-bottom: 3px;
-            margin-bottom: 3px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+            padding-bottom: 4px;
+            margin-bottom: 4px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
         }
 
         .tip-hero {
             font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
             color: #ffffff;
+            background: #000000;
+            padding: 2px 5px 1px;
         }
 
         .tip-total {
             margin-left: auto;
-            font-size: 11px;
-            color: var(--team-color);
-            filter: brightness(1.5);
+            font-size: 12px;
+            font-weight: 700;
+            color: #f1c90c;
         }
 
         .tip-row {
             display: flex;
             align-items: center;
             gap: 5px;
-            font-size: 10px;
-            line-height: 1.5;
-            color: rgba(255, 255, 255, 0.86);
+            font-size: 10.5px;
+            line-height: 1.55;
+            color: rgba(255, 255, 255, 0.9);
         }
 
         .tip-row img {
-            width: 13px;
-            height: 13px;
+            width: 14px;
+            height: 14px;
             object-fit: contain;
             flex: 0 0 auto;
-            filter: drop-shadow(0 0 2px black);
+            filter: drop-shadow(1px 1px 0 #000000);
         }
 
         .tip-row .tip-name {
@@ -295,12 +355,13 @@
             margin-left: auto;
             color: #ffffff;
             font-variant-numeric: tabular-nums;
+            font-weight: 700;
         }
 
         .tip-row .tip-pct {
             width: 30px;
             text-align: right;
-            color: rgba(255, 255, 255, 0.5);
+            color: rgba(255, 255, 255, 0.62);
             font-variant-numeric: tabular-nums;
         }
     </style>
@@ -350,6 +411,7 @@
             const TEAMS = {
                 amber: {
                     label: 'Amber',
+                    rgb: '212, 133, 11',
                     color: 'rgb(212, 133, 11)',
                     shades: [
                         'rgb(166, 95, 7)',
@@ -361,13 +423,14 @@
                 },
                 blue: {
                     label: 'Sapphire',
-                    color: 'rgb(86, 113, 177)',
+                    rgb: '76, 117, 199',
+                    color: 'rgb(76, 117, 199)',
                     shades: [
-                        'rgb(60, 87, 143)',
-                        'rgb(76, 107, 171)',
-                        'rgb(97, 131, 196)',
-                        'rgb(127, 159, 221)',
-                        'rgb(169, 193, 242)'
+                        'rgb(54, 82, 142)',
+                        'rgb(68, 102, 172)',
+                        'rgb(89, 126, 202)',
+                        'rgb(122, 155, 224)',
+                        'rgb(162, 189, 244)'
                     ]
                 }
             };
@@ -511,6 +574,7 @@
                 const col = document.createElement('div');
                 col.className = 'col';
                 col.style.setProperty('--team-color', team.color);
+                col.style.setProperty('--team-rgb', team.rgb);
 
                 const totalText = document.createElement('div');
                 totalText.className = 'total';
@@ -642,6 +706,7 @@
                 const teamRoot = document.createElement('div');
                 teamRoot.className = 'team';
                 teamRoot.style.setProperty('--team-color', team.color);
+                teamRoot.style.setProperty('--team-rgb', team.rgb);
 
                 const head = document.createElement('div');
                 head.className = 'team-head';

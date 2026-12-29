@@ -83,6 +83,53 @@
             border: none;
         }
 
+        /* Brilho sutil no card do jogador espectado no momento */
+        #left-side .player-card,
+        #right-side .player-card {
+            transition: box-shadow 180ms ease;
+        }
+
+        #left-side .player-card.spectated,
+        #right-side .player-card.spectated {
+            box-shadow:
+                0 0 12px rgba(255, 255, 255, 0.30),
+                0 0 2px rgba(255, 255, 255, 0.55),
+                inset 0 0 8px rgba(255, 255, 255, 0.14);
+        }
+
+        #left-side .player-card.spectated.midboss-complete,
+        #right-side .player-card.spectated.midboss-complete {
+            box-shadow:
+                0 0 14px rgba(241, 201, 12, 0.34),
+                0 0 2px rgba(255, 255, 255, 0.55),
+                inset 0 0 8px rgba(255, 255, 255, 0.12);
+        }
+
+        /* Icone de espectador (assets/icon_spec.svg) exibido a frente do card */
+        .spec-icon {
+            display: none;
+            position: absolute;
+            top: 50%;
+            width: 24px;
+            height: 24px;
+            transform: translateY(-50%);
+            pointer-events: none;
+            z-index: 6;
+            filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.65));
+        }
+
+        .player-card.spectated .spec-icon {
+            display: block;
+        }
+
+        #left-side .spec-icon {
+            right: -30px;
+        }
+
+        #right-side .spec-icon {
+            left: -30px;
+        }
+
         /* Icone do Rejuvenator no canto superior */
         .rejuv-icon {
             position: absolute;
@@ -104,6 +151,22 @@
             transform: translate(-50%, -50%) rotate(-20.1deg);
         }
 
+        /* Fundo centralizado da arte do heroi mantendo transparencia */
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background-repeat: no-repeat;
+            background-size: 170%;
+            background-position: calc(50% - 50px) center;
+            opacity: 0.85;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #left-side .hero-bg {
+            transform: scaleX(-1);
+        }
+
         /* Faixa superior (barra de vida + almas / KDA / nome) */
         #player-info.card-header {
             position: relative;
@@ -113,7 +176,7 @@
             padding: 0;
             display: block;
             background: rgba(var(--team-rgb), 0.32);
-            z-index: 1;
+            z-index: auto;
         }
 
         .health-bar {
@@ -121,8 +184,9 @@
             top: 0;
             bottom: 0;
             width: 0;
-            background: rgba(var(--team-rgb), 0.8);
+            background: rgba(var(--team-rgb), 1);
             transition: width 120ms linear;
+            z-index: 1;
         }
 
         #right-side .health-bar {
@@ -150,12 +214,29 @@
             min-width: 0;
         }
 
+        .player-name-wrap {
+            position: absolute;
+            top: 0;
+            height: 29px;
+            max-width: 148px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            z-index: 4;
+            min-width: 0;
+        }
+
         .player-name {
+            position: static;
             display: block;
+            height: 29px;
             line-height: 29px;
-            max-width: 84px;
+            font-size: 14.58px;
+            white-space: nowrap;
+            min-width: 0;
             overflow: hidden;
             text-overflow: ellipsis;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
         }
 
         .kda-sep {
@@ -172,13 +253,21 @@
             left: 60px;
         }
 
-        #right-side .player-name {
+        #right-side .player-name-wrap {
             right: 7px;
+            flex-direction: row-reverse;
+        }
+
+        #right-side .player-name {
             text-align: right;
         }
 
-        #left-side .player-name {
+        #left-side .player-name-wrap {
             left: 7px;
+            flex-direction: row;
+        }
+
+        #left-side .player-name {
             text-align: left;
         }
 
@@ -197,7 +286,7 @@
             width: 100%;
             height: 65px;
             background: rgba(var(--team-rgb), 0.32);
-            z-index: 1;
+            z-index: auto;
         }
 
         /* Retrato do heroi (card_psd.png) com sombra preta atras */
@@ -215,12 +304,15 @@
         }
 
         #right-side .hero-portrait {
-            left: 1px;
+            right: 1px;
+            left: auto;
+            transform: scaleX(-1);
         }
 
         #left-side .hero-portrait {
-            right: 1px;
-            transform: scaleX(-1);
+            left: 1px;
+            right: auto;
+            transform: none;
         }
 
         /* Grade 6x2 de itens (ordem por coluna igual ao payload do GSI) */
@@ -237,11 +329,13 @@
         }
 
         #right-side .items-grid {
-            left: 60px;
+            right: 60px;
+            left: auto;
         }
 
         #left-side .items-grid {
-            right: 60px;
+            left: 60px;
+            right: auto;
         }
 
         .item-slot {
@@ -293,12 +387,12 @@
             opacity: 0.45;
         }
 
-        /* Badge da ultimate (38x38) com pizza de recarga e temporizador */
+        /* Badge da ultimate (46x46) com pizza de recarga e temporizador */
         .ult-badge {
             position: absolute;
-            top: 13.5px;
-            width: 38px;
-            height: 38px;
+            top: 9.5px;
+            width: 46px;
+            height: 46px;
             border-radius: 50%;
             background: rgba(0, 0, 0, 0.91);
             display: flex;
@@ -309,11 +403,11 @@
         }
 
         #right-side .ult-badge {
-            left: 217px;
+            left: 5px;
         }
 
         #left-side .ult-badge {
-            left: 9px;
+            left: 213px;
         }
 
         .ult-badge.ready {
@@ -340,8 +434,8 @@
         }
 
         .ult-badge > .ult-icon {
-            width: 24px;
-            height: 24px;
+            width: 30px;
+            height: 30px;
             padding: 0;
             object-fit: contain;
             display: block;
@@ -364,61 +458,40 @@
         .ult-cooldown {
             position: absolute;
             z-index: 3;
-            font-size: 14px;
+            font-size: 15px;
             line-height: 1;
             color: #ffffff;
             text-shadow: 0 0 4px #000, 0 1px 2px #000;
             pointer-events: none;
         }
 
-        /* Buffs de powerup (bridge): nas pontas diagonais do circulo da ult */
+        /* Buffs de powerup (bridge): ate 2 icones a frente do nome do jogador */
         .powerup-indicator {
-            position: absolute;
-            inset: 0;
+            display: none;
+            align-items: center;
+            gap: 3px;
+            flex-shrink: 0;
             pointer-events: none;
             z-index: 4;
         }
 
         .powerup-pill {
-            position: absolute;
-            width: 11px;
-            height: 11px;
+            position: relative;
+            width: 18px;
+            height: 18px;
             border-radius: 50%;
             background: rgba(0, 0, 0, 0.55);
             border: 1px solid rgba(255, 255, 255, 0.4);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-sizing: content-box;
-        }
-
-        .powerup-pill.p0 {
-            left: calc(50% - 17px);
-            top: calc(50% - 21px);
-            transform: translate(-50%, -50%);
-        }
-
-        .powerup-pill.p1 {
-            left: calc(50% - 17px);
-            top: calc(50% + 21px);
-            transform: translate(-50%, -50%);
-        }
-
-        .powerup-pill.p2 {
-            left: calc(50% + 17px);
-            top: calc(50% - 21px);
-            transform: translate(-50%, -50%);
-        }
-
-        .powerup-pill.p3 {
-            left: calc(50% + 17px);
-            top: calc(50% + 21px);
-            transform: translate(-50%, -50%);
+            flex-shrink: 0;
+            overflow: hidden;
         }
 
         .powerup-pill img {
-            width: 12px;
-            height: 12px;
+            width: 13px;
+            height: 13px;
             position: relative;
             z-index: 1;
             display: block;
@@ -493,13 +566,10 @@
         }
 
         .fire-fx::before {
+            display: none;
             content: "";
             position: absolute;
             inset: 0;
-            background: linear-gradient(to top,
-                    rgba(0, 150, 255, 0.16) 0%,
-                    rgba(0, 195, 255, 0.06) 30%,
-                    transparent 60%);
             pointer-events: none;
         }
 
@@ -516,13 +586,13 @@
 
         @keyframes card-fire-glow {
             from {
-                box-shadow: 0 0 5px 0 rgba(0, 155, 255, 0.42),
-                    0 0 10px 1px rgba(0, 110, 255, 0.22);
+                box-shadow: 0 0 5px 0 rgba(151, 254, 228, 0.42),
+                    0 0 10px 1px rgba(110, 225, 196, 0.22);
             }
 
             to {
-                box-shadow: 0 0 8px 1px rgba(0, 190, 255, 0.58),
-                    0 0 14px 1px rgba(0, 130, 255, 0.30);
+                box-shadow: 0 0 8px 1px rgba(151, 254, 228, 0.58),
+                    0 0 14px 1px rgba(110, 225, 196, 0.30);
             }
         }
 
@@ -719,6 +789,9 @@
             // ./scripts/common.js, carregado junto com ./data/catalog.js.
             const O = globalThis.DeadlockOverlay;
             const heroIcon = (player, variant = 'normal') => {
+                if (typeof O.heroCardIcon === 'function') {
+                    return O.heroCardIcon(player, variant, failedImages);
+                }
                 const sm = O.heroIcon(player);
                 if (!sm) return '';
                 const candidates = [];
@@ -733,6 +806,68 @@
                     if (!failedImages.has(src)) return src;
                 }
                 return '';
+            };
+            const HERO_BG_BY_SLUG = {
+                bull: 'abrams',
+                punkgoat: 'billy',
+                nano: 'calico',
+                sumo: 'dynamo',
+                spectre: 'geist',
+                archer: 'grey_talon',
+                inferno: 'infernus',
+                tengu: 'ivy',
+                digger: 'krill',
+                engineer: 'mcginnis',
+                vampirebat: 'mina',
+                bookworm: 'patience',
+                chrono: 'paradox',
+                synth: 'pocket',
+                gigawatt: 'seven',
+                frank: 'victor',
+                hornet: 'vindicta',
+                kali: 'vyper'
+            };
+            const resolveHeroBgUrl = (player) => {
+                const slug = typeof O.heroPortraitSlug === 'function'
+                    ? O.heroPortraitSlug(player)
+                    : '';
+                const bgName = (slug && (HERO_BG_BY_SLUG[slug] || slug)) || 'generic';
+                return './assets/panorama/images/heroes/backgrounds/' + bgName + '_bg_psd.png';
+            };
+            const isSilverWolfForm = (player) => {
+                if (!player) return false;
+                const slug = typeof O.heroPortraitSlug === 'function'
+                    ? O.heroPortraitSlug(player)
+                    : '';
+                const heroName = String(player.hero || '').toLowerCase();
+                if (slug !== 'werewolf' && heroName !== 'silver' && heroName !== 'werewolf') {
+                    return false;
+                }
+                const skills = Array.isArray(player.skills) ? player.skills : [];
+                const abilities = Array.isArray(player.abilities) ? player.abilities : [];
+                const all = skills.concat(abilities);
+                for (const ab of all) {
+                    if (!ab) continue;
+                    const id = String(ab.id || '').toLowerCase();
+                    if (id === 'ability_werewolf_transformation' &&
+                        (ab.toggle_state === true || ab.channeling === true)) {
+                        return true;
+                    }
+                    if (id === 'ability_werewolf_transformation_trigger' &&
+                        (ab.toggle_state === true || ab.channeling === true || ab.unlocked === true)) {
+                        return true;
+                    }
+                }
+                const powerups = Array.isArray(player.powerup_details)
+                    ? player.powerup_details
+                    : (Array.isArray(player.powerups) ? player.powerups : []);
+                for (const p of powerups) {
+                    const name = String(typeof p === 'string' ? p : (p && p.name) || '').toLowerCase();
+                    if (name.includes('wolf') || name.includes('lycan')) {
+                        return true;
+                    }
+                }
+                return false;
             };
             const ultIcon = (player) => {
                 const src = O.ultIcon(player);
@@ -840,7 +975,8 @@
             // So roda requestAnimationFrame quando algum card esta em .on-fire.
             const FIRE_W = 294;
             const FIRE_H = 122;
-            const FIRE_COLOR = '#00a8ff';
+            const FIRE_COLOR = '#97FEE4';
+            const FIRE_FRAME_MS = 33; // ~30 fps para evitar fisgadas no OBS/CEF
             const activeFireCards = new Set();
             let fireRafId = 0;
             let fireLastTime = 0;
@@ -958,8 +1094,8 @@
                 ctx.quadraticCurveTo(284, 44, 291 + rs1, 46);
                 ctx.quadraticCurveTo(286, 56, 279, 68);
 
-                ctx.lineTo(279, 28);
-                ctx.lineTo(15, 28);
+                ctx.lineTo(279, 22);
+                ctx.lineTo(15, 22);
                 ctx.closePath();
                 ctx.fill();
             }
@@ -969,7 +1105,11 @@
                     fireRafId = 0;
                     return;
                 }
-                const dt = fireLastTime ? Math.min(0.05, (now - fireLastTime) / 1000) : 0.016;
+                if (fireLastTime && (now - fireLastTime) < FIRE_FRAME_MS) {
+                    fireRafId = requestAnimationFrame(stepFireLoop);
+                    return;
+                }
+                const dt = fireLastTime ? Math.min(0.06, (now - fireLastTime) / 1000) : 0.033;
                 fireLastTime = now;
                 const time = now / 1000;
 
@@ -1030,6 +1170,8 @@
                         ctx.fill();
                         ctx.restore();
                     }
+                    // Garante que nenhum pixel do fogo fique dentro da barra de vida ou do card
+                    ctx.clearRect(15, 22, 264, 100);
                 });
 
                 fireRafId = requestAnimationFrame(stepFireLoop);
@@ -1097,17 +1239,40 @@
                 const bar = document.createElement('div');
                 bar.className = 'health-bar';
 
+                const nameWrap = document.createElement('div');
+                nameWrap.className = 'player-name-wrap';
+
                 const name = document.createElement('span');
                 name.className = 'player-name';
+
+                // Indicadores dos powerups ativos (ate 2 icones a frente do nome).
+                const powerup = document.createElement('div');
+                powerup.className = 'powerup-indicator';
+                powerup.style.display = 'none';
+
+                const pills = [];
+                for (let i = 0; i < 2; i++) {
+                    const pill = document.createElement('div');
+                    pill.className = 'powerup-pill';
+                    pill.style.display = 'none';
+                    const img = document.createElement('img');
+                    img.alt = 'Powerup';
+                    pill.appendChild(img);
+                    powerup.appendChild(pill);
+                    pills.push({ pill, img });
+                }
+
+                nameWrap.append(name, powerup);
+
                 const kda = document.createElement('span');
                 kda.className = 'player-kda';
                 const souls = document.createElement('span');
                 souls.className = 'player-souls';
 
                 if (isLeft) {
-                    header.append(bar, name, kda, souls);
+                    header.append(bar, nameWrap, kda, souls);
                 } else {
-                    header.append(bar, souls, kda, name);
+                    header.append(bar, souls, kda, nameWrap);
                 }
 
                 const body = document.createElement('div');
@@ -1167,35 +1332,25 @@
                 ultText.className = 'ult-cooldown';
                 ult.append(ultImg, ultText);
 
-                // Indicadores dos powerups ativos (um icone por buff). O
-                // container fica dentro do badge de ult: assim as pilulas
-                // acompanham o circulo e ocupam as pontas diagonais dele.
-                const powerup = document.createElement('div');
-                powerup.className = 'powerup-indicator';
-                powerup.style.visibility = 'hidden';
-
-                const pills = [];
-                for (let i = 0; i < 4; i++) {
-                    const pill = document.createElement('div');
-                    pill.className = 'powerup-pill p' + i;
-                    const img = document.createElement('img');
-                    img.alt = 'Powerup';
-                    pill.appendChild(img);
-                    powerup.appendChild(pill);
-                    pills.push({ pill, img });
-                }
-                ult.appendChild(powerup);
-
                 body.append(portrait, itemsGrid, ult);
 
                 const respawn = document.createElement('span');
                 respawn.className = 'respawn';
 
-                card.append(fireFx.wrap, rejuv, header, body, respawn);
+                const specIcon = document.createElement('img');
+                specIcon.className = 'spec-icon';
+                specIcon.src = './assets/icon_spec.svg';
+                specIcon.alt = '';
+                specIcon.setAttribute('aria-hidden', 'true');
+
+                const heroBg = document.createElement('div');
+                heroBg.className = 'hero-bg';
+
+                card.append(heroBg, fireFx.wrap, rejuv, header, body, respawn, specIcon);
                 card.style.visibility = 'hidden';
 
                 return {
-                    card, fireFx, bar, respawn, portrait, name, kda, souls, ult, ultImg,
+                    card, heroBg, lastHeroBgUrl: '', fireFx, bar, respawn, portrait, name, kda, souls, ult, ultImg,
                     ultText, items, rejuv, powerup, pills, wasDead: null,
                     assignedKey: null, powerupStates: new Map(), hasPowerups: false
                 };
@@ -1277,15 +1432,16 @@
 
             function clearCard(slot) {
                 slot.card.style.visibility = 'hidden';
-                slot.card.classList.remove('dead', 'shake', 'jump', 'midboss-complete', 'on-fire', 'critical');
+                slot.card.classList.remove('dead', 'shake', 'jump', 'midboss-complete', 'spectated', 'on-fire', 'critical');
                 setCardFireActive(slot.fireFx, false);
                 slot.wasDead = null;
                 slot.assignedKey = null;
+                slot.respawnEndPerfMs = 0;
                 slot.respawn.textContent = '';
                 slot.rejuv.style.visibility = 'hidden';
-                slot.powerup.style.visibility = 'hidden';
+                slot.powerup.style.display = 'none';
                 slot.pills.forEach((entry) => {
-                    entry.pill.style.visibility = 'hidden';
+                    entry.pill.style.display = 'none';
                     entry.img.removeAttribute('src');
                 });
                 slot.bar.style.width = '0%';
@@ -1338,6 +1494,7 @@
                 if (slot.assignedKey !== key) {
                     slot.assignedKey = key;
                     slot.wasDead = null;
+                    slot.respawnEndPerfMs = 0;
                     slot.card.classList.remove('shake', 'jump');
                     clearTimeout(slot.card.animationTimer);
                 }
@@ -1350,7 +1507,7 @@
                     const norm = typeof entry === 'string' ? { name: entry } : entry;
                     const src = POWERUP_ICONS[norm.name];
                     if (!src || failedImages.has(src)) {
-                        pill.pill.style.visibility = 'hidden';
+                        pill.pill.style.display = 'none';
                         return;
                     }
 
@@ -1380,7 +1537,7 @@
                     if (!permanent && remaining <= 0) {
                         // Tempo esgotado: a pizza cobriria o icone inteiro, o
                         // buff sai do card.
-                        pill.pill.style.visibility = 'hidden';
+                        pill.pill.style.display = 'none';
                         return;
                     }
 
@@ -1388,7 +1545,7 @@
                         pill.img.setAttribute('src', src);
                     }
                     pill.img.style.visibility = '';
-                    pill.pill.style.visibility = '';
+                    pill.pill.style.display = 'flex';
 
                     // Pizza: quanto do circulo ja foi consumido pelo tempo
                     // que passou (0deg = intacto, 360deg = expirado).
@@ -1411,14 +1568,18 @@
 
                 // Pills sobrando (buff acabou) ficam escondidos.
                 for (let i = powerups.length; i < slot.pills.length; i++) {
-                    slot.pills[i].pill.style.visibility = 'hidden';
+                    slot.pills[i].pill.style.display = 'none';
                 }
-                slot.powerup.style.visibility = shown ? '' : 'hidden';
+                slot.powerup.style.display = shown ? 'inline-flex' : 'none';
                 slot.hasPowerups = shown > 0;
 
                 // Borda amarela so quando o jogador tem o buff do Rejuvenator.
                 slot.card.classList.toggle('midboss-complete',
                     player.has_rejuvenator === true);
+
+                // Brilho sutil quando o jogador esta sendo espectado.
+                slot.card.classList.toggle('spectated',
+                    player.is_spectated === true);
 
                 const dead = player.alive === false;
                 if (slot.wasDead !== null && slot.wasDead !== dead) {
@@ -1427,9 +1588,21 @@
                 }
                 slot.wasDead = dead;
                 slot.card.classList.toggle('dead', dead);
-                slot.respawn.textContent = dead && player.respawn_remaining > 0
-                    ? String(Math.ceil(player.respawn_remaining)).padStart(2, '0')
+                const nowPerf = performance.now();
+                let respawnRem = Number(player.respawn_remaining) || 0;
+                if (!dead) {
+                    slot.respawnEndPerfMs = 0;
+                } else if (respawnRem > 0) {
+                    slot.respawnEndPerfMs = nowPerf + respawnRem * 1000;
+                } else if (slot.respawnEndPerfMs > nowPerf) {
+                    respawnRem = (slot.respawnEndPerfMs - nowPerf) / 1000;
+                }
+                const respawnTxt = dead && respawnRem > 0
+                    ? String(Math.ceil(respawnRem)).padStart(2, '0')
                     : '';
+                if (slot.respawn.textContent !== respawnTxt) {
+                    slot.respawn.textContent = respawnTxt;
+                }
 
                 // Streak de 3+ kills sem morrer -> retrato gloat + fogo cartoon.
                 // Menos de 20% de vida (vivo) -> retrato critical.
@@ -1444,7 +1617,16 @@
                 setCardFireActive(slot.fireFx, onFire);
                 slot.card.classList.toggle('critical', isCritical);
 
-                const portraitSrc = heroIcon(player, portraitVariant);
+                let portraitSrc = heroIcon(player, portraitVariant);
+                if (portraitSrc && isSilverWolfForm(player)) {
+                    const wolfSrc = portraitSrc.replace(
+                        /\/werewolf_card((?:_critical|_gloat)?_psd\.png)$/,
+                        '/werewolf_wolf_card$1'
+                    );
+                    if (wolfSrc !== portraitSrc && !failedImages.has(wolfSrc)) {
+                        portraitSrc = wolfSrc;
+                    }
+                }
                 if (portraitSrc) {
                     if (slot.portrait.getAttribute('src') !== portraitSrc) {
                         slot.portrait.setAttribute('src', portraitSrc);
@@ -1457,20 +1639,38 @@
                     slot.portrait.style.visibility = 'hidden';
                 }
 
+                const heroBgUrl = resolveHeroBgUrl(player);
+                if (slot.lastHeroBgUrl !== heroBgUrl) {
+                    slot.lastHeroBgUrl = heroBgUrl;
+                    slot.heroBg.style.backgroundImage = 'url("' + heroBgUrl + '")';
+                }
+
                 const originalName = String(player.name || '');
                 const displayName = String(player.display_name || originalName);
-                slot.name.textContent = formatPlayerName(displayName);
-                slot.name.title = displayName !== originalName && originalName
+                const formattedName = formatPlayerName(displayName);
+                if (slot.name.textContent !== formattedName) {
+                    slot.name.textContent = formattedName;
+                }
+                const nameTitle = displayName !== originalName && originalName
                     ? displayName + ' (' + originalName + ')'
                     : displayName;
+                if (slot.name.title !== nameTitle) {
+                    slot.name.title = nameTitle;
+                }
                 setKda(slot.kda, player.kills, player.deaths, player.assists);
-                slot.souls.textContent = formatSouls(player.networth);
+                const formattedSouls = formatSouls(player.networth);
+                if (slot.souls.textContent !== formattedSouls) {
+                    slot.souls.textContent = formattedSouls;
+                }
 
                 const details = [player.hero, player.level > 0 ? 'Nv ' + player.level : '']
                     .filter(Boolean)
                     .join(' \u00b7 ');
-                slot.card.title = details ? displayName + ' \u00b7 ' + details
+                const cardTitle = details ? displayName + ' \u00b7 ' + details
                     : displayName;
+                if (slot.card.title !== cardTitle) {
+                    slot.card.title = cardTitle;
+                }
 
                 // O cooldown depende da skill no slot 3, mas o icone nao:
                 // se a captura de habilidades falhar, a ult continua visivel.
@@ -1492,8 +1692,15 @@
                         : (onCooldown ? 360 : 0);
 
                     slot.ult.style.visibility = '';
-                    slot.ultText.textContent = onCooldown ? String(remaining) : '';
-                    slot.ult.style.setProperty('--ult-cd', ultDeg.toFixed(1) + 'deg');
+                    const ultRemTxt = onCooldown ? String(remaining) : '';
+                    if (slot.ultText.textContent !== ultRemTxt) {
+                        slot.ultText.textContent = ultRemTxt;
+                    }
+                    const ultCdVal = ultDeg.toFixed(1) + 'deg';
+                    if (slot.lastUltCd !== ultCdVal) {
+                        slot.lastUltCd = ultCdVal;
+                        slot.ult.style.setProperty('--ult-cd', ultCdVal);
+                    }
                     slot.ult.classList.toggle('cooldown', onCooldown);
                     slot.ult.classList.toggle('ready', ultUnlocked && !onCooldown);
                     slot.ult.title = ultimate
@@ -1784,6 +1991,26 @@
 
                 socket.onopen = () => setOnline(true);
 
+                let pendingFrame = null;
+                let renderRafId = 0;
+                const scheduleRender = (data) => {
+                    pendingFrame = data;
+                    if (typeof requestAnimationFrame !== 'function') {
+                        const next = pendingFrame;
+                        pendingFrame = null;
+                        render(next);
+                        return;
+                    }
+                    if (!renderRafId) {
+                        renderRafId = requestAnimationFrame(() => {
+                            renderRafId = 0;
+                            const next = pendingFrame;
+                            pendingFrame = null;
+                            if (next !== null) render(next);
+                        });
+                    }
+                };
+
                 socket.onmessage = (event) => {
                     let data;
                     try {
@@ -1791,7 +2018,7 @@
                     } catch (error) {
                         return;
                     }
-                    render(data);
+                    scheduleRender(data);
                 };
 
                 socket.onclose = () => {

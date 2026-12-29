@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DeadQueue Champions - Scoreboard HUD</title>
+  <title>Topbar HUD - Deadlock GSI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -16,23 +16,15 @@
 
   <header class="hud-wrapper">
 
-    <!-- BLOCO ESQUERDO: LOGÓTIPO DEADQUEUE CHAMPIONS -->
+    <!-- BLOCO ESQUERDO: ÁREA DE BRAND -->
     <div class="brand-box">
-      <svg class="dq-logo-lg" viewBox="0 0 80 75" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 8H42L52 18V46L42 56H12V8ZM22 18V46H38L42 42V22L38 18H22Z" fill="#FFFFFF" />
-        <path d="M8 8H18V16H12L8 8Z" fill="#FFFFFF" />
-        <path d="M30 28H52L60 36V56L52 64H30L22 56V36L30 28ZM34 36L30 40V52L34 56H48L52 52V40L48 36H34Z"
-          fill="#F7A600" />
-        <path d="M46 52L64 68H53L41 56L46 52Z" fill="#F7A600" />
-      </svg>
-
       <div class="brand-title">
-        <span class="dead" id="brand-dead">Dead</span><span class="queue" id="brand-queue">Queue</span>
+        <span class="dead" id="brand-dead"></span><span class="queue" id="brand-queue"></span>
       </div>
 
       <div class="brand-subtitle">
         <span class="line"></span>
-        <span class="text" id="brand-subtitle">CHAMPIONS</span>
+        <span class="text" id="brand-subtitle"></span>
         <span class="line"></span>
       </div>
     </div>
@@ -48,9 +40,9 @@
 
           <!-- Logótipo da Equipa 1 -->
           <div class="team-logo">
-            <img id="left-team-logo" src="../assets/team_ntmr.png" alt="NTMR">
+            <img id="left-team-logo" class="is-missing" alt="T1">
           </div>
-          <span class="team-name" id="left-team-name">NTMR</span>
+          <span class="team-name" id="left-team-name">T1</span>
         </div>
 
         <!-- Pontuação Equipa 1 -->
@@ -76,12 +68,6 @@
 
         <!-- Relógio Principal -->
         <div class="match-clock-box">
-          <svg class="dq-logo-sm" viewBox="0 0 80 75" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 8H42L52 18V46L42 56H12V8ZM22 18V46H38L42 42V22L38 18H22Z" fill="#FFFFFF" />
-            <path d="M30 28H52L60 36V56L52 64H30L22 56V36L30 28ZM34 36L30 40V52L34 56H48L52 52V40L48 36H34Z"
-              fill="#F7A600" />
-            <path d="M46 52L64 68H53L41 56L46 52Z" fill="#F7A600" />
-          </svg>
           <span class="match-timer" id="match-timer">0:00</span>
           <span class="match-stage" id="match-stage">Grande Final - MD5</span>
         </div>
@@ -108,9 +94,9 @@
         <div class="team-score" id="right-team-score">0</div>
 
         <div class="team-identity">
-          <span class="team-name" id="right-team-name">CAPS</span>
+          <span class="team-name" id="right-team-name">T2</span>
           <div class="team-logo">
-            <img id="right-team-logo" src="../assets/team_caps.png" alt="CAPS">
+            <img id="right-team-logo" class="is-missing" alt="T2">
           </div>
 
           <!-- Ícone da Facção Direita -->
@@ -166,11 +152,8 @@
 
       let wsUrl = params.get('ws') || 'ws://127.0.0.1:31337';
       let lastSnapshot = null;
-      let modState = null;
       let lastTopbarVersion = -1;
-      const MOD_STATE_POLL_MS = 250;
       const TOPBAR_CONFIG_POLL_MS = 400;
-      const MOD_STATE_MAX_AGE_MS = 5000;
 
       function readStoredConfig() {
         try {
@@ -186,16 +169,16 @@
       function buildInitialConfig() {
         const stored = readStoredConfig();
         const cfg = {
-          team1: 'NTMR',
-          team2: 'CAPS',
-          score1: '2',
-          score2: '2',
-          logo1: '../assets/team_ntmr.png',
-          logo2: '../assets/team_caps.png',
+          team1: 'T1',
+          team2: 'T2',
+          score1: '0',
+          score2: '0',
+          logo1: '',
+          logo2: '',
           stage: 'Grande Final - MD5',
-          brandDead: 'Dead',
-          brandQueue: 'Queue',
-          subtitle: 'CHAMPIONS',
+          brandDead: '',
+          brandQueue: '',
+          subtitle: '',
           swap: false,
           urn: '',
           midboss: '',
@@ -262,9 +245,9 @@
       }
 
       function applyStaticConfig() {
-        els.brandDead.textContent = config.brandDead || '';
-        els.brandQueue.textContent = config.brandQueue || '';
-        els.brandSubtitle.textContent = config.subtitle || '';
+        if (els.brandDead) els.brandDead.textContent = config.brandDead || '';
+        if (els.brandQueue) els.brandQueue.textContent = config.brandQueue || '';
+        if (els.brandSubtitle) els.brandSubtitle.textContent = config.subtitle || '';
 
         els.leftTeamName.textContent = config.team1 || '';
         els.rightTeamName.textContent = config.team2 || '';
@@ -303,27 +286,7 @@
         return String(val);
       }
 
-      function hasFreshModState() {
-        return !isMock && modState &&
-          typeof modState.age_ms === 'number' &&
-          modState.age_ms >= 0 &&
-          modState.age_ms <= MOD_STATE_MAX_AGE_MS;
-      }
-
       function computeTeamSouls(data) {
-        if (hasFreshModState() &&
-            modState.souls_friendly !== null &&
-            modState.souls_enemy !== null) {
-          const friendly = Number(modState.souls_friendly);
-          const enemy = Number(modState.souls_enemy);
-          if (Number.isFinite(friendly) && Number.isFinite(enemy)) {
-            return {
-              2: friendly > 0 ? friendly : 0,
-              3: enemy > 0 ? enemy : 0
-            };
-          }
-        }
-
         let amber = Number(data && data.amber_gold);
         let sapphire = Number(data && data.sapphire_gold);
         const hasTeamGold = Number.isFinite(amber) && Number.isFinite(sapphire) &&
@@ -427,24 +390,18 @@
 
       function render(data) {
         lastSnapshot = data || null;
-        const freshMod = hasFreshModState();
-        if (!data && !freshMod) {
+        if (!data) {
           els.matchTimer.textContent = '0:00';
           renderSouls({ 2: 0, 3: 0 });
           renderObjectives(null, 0);
           return;
         }
 
-        const modClock = freshMod && modState.clock !== null
-          ? Number(modState.clock)
-          : NaN;
         const rawMatch = Number(data && data.match_time);
         const rawGame = Number(data && data.game_time);
-        const matchTime = Number.isFinite(modClock) && modClock >= 0
-          ? modClock
-          : (Number.isFinite(rawMatch) && rawMatch > 0
-            ? rawMatch
-            : (Number.isFinite(rawGame) && rawGame > 0 && data && data.state >= 7 ? rawGame : 0));
+        const matchTime = Number.isFinite(rawMatch) && rawMatch > 0
+          ? rawMatch
+          : (Number.isFinite(rawGame) && rawGame > 0 && data && data.state >= 7 ? rawGame : 0);
 
         els.matchTimer.textContent = formatClock(matchTime);
         renderSouls(computeTeamSouls(data));
@@ -458,38 +415,6 @@
         if (!pageToken) return url;
         return url + (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(pageToken);
       };
-
-      function resolveModStateUrl() {
-        if (/^https?:$/.test(location.protocol) && location.host) {
-          const isLocalHost = location.hostname === '127.0.0.1' ||
-            location.hostname === 'localhost' || location.hostname === '[::1]';
-          if (!isLocalHost || wsUrl.includes('/gsi-ws')) {
-            return withToken('/api/mod_state');
-          }
-        }
-        try {
-          const u = new URL(wsUrl);
-          u.protocol = u.protocol === 'wss:' ? 'https:' : 'http:';
-          u.pathname = '/mod_state';
-          u.search = '';
-          return u.toString();
-        } catch (err) {
-          return 'http://127.0.0.1:31337/mod_state';
-        }
-      }
-
-      async function pollModState() {
-        try {
-          const response = await fetch(resolveModStateUrl(), { cache: 'no-store' });
-          if (!response.ok) return;
-          const next = await response.json();
-          if (!next || typeof next !== 'object') return;
-          modState = next;
-          render(lastSnapshot);
-        } catch (err) {
-          // Mantem fallback pelo GAME_STATE via WebSocket.
-        }
-      }
 
       async function resolveGsiUrl() {
         if (params.has('ws') || !/^https?:$/.test(location.protocol)) return;
@@ -684,8 +609,6 @@
       } else {
         render(null);
         connect();
-        pollModState();
-        setInterval(pollModState, MOD_STATE_POLL_MS);
         pollTopbarConfig();
         connectTopbarCtrlWs();
         setInterval(() => {

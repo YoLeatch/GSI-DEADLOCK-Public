@@ -4,20 +4,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tabela de Souls (Top 12) - Deadlock GSI</title>
+  <title>Tabela de Souls (Top 8) - Deadlock GSI</title>
   <link rel="stylesheet" href="styles/style.css">
   <style>
+    @font-face {
+      font-family: 'Valve Occult';
+      src: url('./assets/ValveOccult-SemiBold.ttf') format('truetype');
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
-      --amber: #E7B659;
-      --amber-fill: rgba(231, 182, 89, 0.24);
-      --sapphire: #5B79E6;
-      --sapphire-fill: rgba(91, 121, 230, 0.26);
-      --bg-card: rgba(12, 14, 18, 0.86);
-      --border-card: rgba(255, 255, 255, 0.11);
-      --text-main: #f4f6fb;
-      --text-muted: rgba(244, 246, 251, 0.58);
-      --card-w: 340px;
-      --card-h: 386px;
+      --amber-rgb: 212, 133, 11;
+      --sapphire-rgb: 76, 117, 199;
+      --amber: #e69d2c;
+      --sapphire: #6a94e8;
+      --gold: #f1c90c;
+      --bg-card: rgba(10, 14, 22, 0.88);
+      --text-main: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.68);
+      --card-w: 296px;
+      --card-h: 256px;
     }
 
     * {
@@ -32,24 +40,62 @@
       height: 100%;
       background: transparent;
       overflow: hidden;
-      font-family: 'Valve Occult', system-ui, -apple-system, sans-serif;
+      font-family: 'Valve Occult', 'Segoe UI', sans-serif;
       color: var(--text-main);
+    }
+
+    @keyframes plate-skew-phases {
+      0% { transform: matrix(1, -0.0233, 0.0233, 1, 0, 0); }
+      25%, 75% { transform: matrix(1, 0, 0, 1, 0, 0); }
+      50% { transform: matrix(1, 0.0233, -0.0233, 1, 0, 0); }
+    }
+
+    @keyframes plate-name-phases {
+      0% { transform: matrix(1, -0.014, 0.014, 1, 0, 0); }
+      25%, 75% { transform: matrix(1, 0, 0, 1, 0, 0); }
+      50% { transform: matrix(1, 0.014, -0.014, 1, 0, 0); }
+    }
+
+    .plate-skew {
+      background: #000000;
+      transform-origin: center center;
+      transform: matrix(1, -0.0233, 0.0233, 1, 0, 0);
+      animation: plate-skew-phases 1.8s steps(1, end) infinite;
+    }
+
+    .plate-name {
+      background: #000000;
+      transform-origin: center center;
+      transform: matrix(1, -0.014, 0.014, 1, 0, 0);
+      animation: plate-name-phases 1.8s steps(1, end) infinite;
     }
 
     .souls-table-card {
       position: fixed;
       width: var(--card-w);
       height: var(--card-h);
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      border-radius: 10px;
-      padding: 9px 10px 8px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.28) 100%),
+        var(--bg-card);
+      box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.55);
+      border-radius: 0;
+      padding: 12px 11px 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(8px);
+      gap: 8px;
       font-variant-numeric: tabular-nums;
+      overflow: visible;
+    }
+
+    .souls-table-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold) 0%, rgb(var(--amber-rgb)) 55%, rgb(var(--sapphire-rgb)) 100%);
+      pointer-events: none;
     }
 
     .souls-table-card.pos-bottom-left {
@@ -64,7 +110,7 @@
 
     .souls-table-card.pos-top-left {
       left: 18px;
-      top: 18px;
+      top: 168px;
     }
 
     .souls-table-card.pos-top-right {
@@ -79,7 +125,7 @@
     }
 
     .souls-table-card.is-empty {
-      opacity: 0.78;
+      opacity: 0.82;
     }
 
     .table-header {
@@ -87,63 +133,72 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      min-height: 20px;
+      min-height: 26px;
       padding: 0 2px;
+      flex-shrink: 0;
     }
 
     .table-title-wrap {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 6px;
+      padding: 4px 9px 3px;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.72);
     }
 
     .table-icon {
       width: 13px;
-      height: 16px;
+      height: 15px;
       flex-shrink: 0;
+      filter: drop-shadow(0 0 2px #000);
     }
 
     .table-title {
-      font-size: 11px;
+      font-size: 12px;
+      font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--text-muted);
+      color: #ffffff;
+      line-height: 1;
     }
 
     .table-top-badge {
-      font-size: 10px;
-      color: var(--amber);
-      background: rgba(231, 182, 89, 0.12);
-      border: 1px solid rgba(231, 182, 89, 0.28);
-      padding: 1px 6px;
-      border-radius: 4px;
-      white-space: nowrap;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 11px;
       font-weight: 700;
+      color: var(--gold);
+      padding: 4px 8px 3px;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      animation-delay: -0.9s;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.72);
     }
 
     .rows {
       flex: 1 1 auto;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
       min-height: 0;
     }
 
     .row {
       position: relative;
-      height: 26px;
-      border-radius: 5px;
-      background: rgba(255, 255, 255, 0.045);
+      flex: 1;
+      min-height: 0;
+      border-radius: 0;
+      background: rgba(0, 0, 0, 0.56);
       overflow: hidden;
       display: flex;
       align-items: center;
-      padding: 0 7px 0 5px;
+      padding: 0 5px 0 4px;
       gap: 6px;
     }
 
     .row.is-top1 {
-      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
+      background: rgba(18, 16, 10, 0.72);
     }
 
     .row-fill {
@@ -157,13 +212,11 @@
     }
 
     .row.team-amber .row-fill {
-      background: var(--amber-fill);
-      border-bottom: 2px solid var(--amber);
+      background: linear-gradient(90deg, rgba(var(--amber-rgb), 0.70) 0%, rgba(var(--amber-rgb), 0.42) 100%);
     }
 
     .row.team-sapphire .row-fill {
-      background: var(--sapphire-fill);
-      border-bottom: 2px solid var(--sapphire);
+      background: linear-gradient(90deg, rgba(var(--sapphire-rgb), 0.72) 0%, rgba(var(--sapphire-rgb), 0.44) 100%);
     }
 
     .row-rank,
@@ -175,57 +228,79 @@
     }
 
     .row-rank {
-      width: 16px;
-      text-align: center;
+      width: 20px;
+      height: 19px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-size: 11px;
       font-weight: 700;
-      color: var(--text-muted);
+      color: #ffffff;
+      background: #000000;
       flex-shrink: 0;
+      line-height: 1;
+      transform-origin: center center;
+      animation: plate-skew-phases 1.8s steps(1, end) infinite;
+      box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.8);
+    }
+
+    .row:nth-child(2n) .row-rank {
+      animation-delay: -0.45s;
+    }
+
+    .row:nth-child(3n) .row-rank {
+      animation-delay: -0.9s;
     }
 
     .row.is-top1 .row-rank {
-      color: #ffd875;
+      color: var(--gold);
+      box-shadow: 1px 1px 0 #000;
     }
 
     .row-portrait {
-      width: 19px;
-      height: 19px;
-      border-radius: 4px;
+      width: 21px;
+      height: 21px;
+      border-radius: 0;
       object-fit: cover;
       flex-shrink: 0;
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
-    .row.team-amber .row-portrait {
-      border-color: rgba(231, 182, 89, 0.65);
-    }
-
-    .row.team-sapphire .row-portrait {
-      border-color: rgba(91, 121, 230, 0.72);
+      background: #000000;
+      box-shadow: 2px 2px 0 #000000;
+      border: none;
     }
 
     .row-name {
       flex: 1 1 auto;
       min-width: 0;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
-      color: var(--text-main);
+      color: #ffffff;
+      letter-spacing: 0.02em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      font-family: system-ui, -apple-system, sans-serif;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+      text-shadow: 1px 1px 0 #000000, 0 0 3px rgba(0, 0, 0, 0.85);
     }
 
     .row-metrics {
       display: inline-flex;
-      align-items: baseline;
-      gap: 4px;
+      align-items: center;
+      gap: 5px;
       flex-shrink: 0;
       white-space: nowrap;
-      font-family: system-ui, -apple-system, sans-serif;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+      background: #000000;
+      padding: 3px 6px 2px;
+      line-height: 1;
+      transform-origin: center center;
+      animation: plate-name-phases 1.8s steps(1, end) infinite;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
+    }
+
+    .row:nth-child(2n) .row-metrics {
+      animation-delay: -0.6s;
+    }
+
+    .row:nth-child(3n) .row-metrics {
+      animation-delay: -1.2s;
     }
 
     .row-souls {
@@ -236,14 +311,14 @@
 
     .row-pct {
       font-size: 10px;
-      font-weight: 700;
-      color: rgba(244, 246, 251, 0.72);
-      min-width: 34px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.72);
+      min-width: 30px;
       text-align: right;
     }
 
     .row.is-top1 .row-pct {
-      color: #ffd875;
+      color: var(--gold);
     }
 
     .empty-msg {
@@ -252,20 +327,21 @@
       align-items: center;
       justify-content: center;
       font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       color: var(--text-muted);
-      font-family: system-ui, -apple-system, sans-serif;
     }
   </style>
 </head>
 
 <body>
-  <section class="souls-table-card pos-bottom-left is-empty" id="card">
+  <section class="souls-table-card pos-top-left is-empty" id="card">
     <header class="table-header">
-      <div class="table-title-wrap">
+      <div class="table-title-wrap plate-skew">
         <img class="table-icon" src="assets/icon_soul.svg" alt="">
-        <span class="table-title">Top 12 Souls</span>
+        <span class="table-title">Top 8 Souls</span>
       </div>
-      <span class="table-top-badge" id="top-badge">Top 1: --</span>
+      <span class="table-top-badge plate-name" id="top-badge">Top 1: --</span>
     </header>
 
     <div class="rows" id="rows">
@@ -290,15 +366,15 @@
         rows: document.getElementById('rows')
       };
 
-      const pos = params.get('pos') || 'bottom-left';
+      const pos = params.get('pos') || 'top-left';
       const allowedPos = new Set(['bottom-left', 'bottom-right', 'top-left', 'top-right', 'center']);
-      els.card.className = 'souls-table-card pos-' + (allowedPos.has(pos) ? pos : 'bottom-left');
+      els.card.className = 'souls-table-card pos-' + (allowedPos.has(pos) ? pos : 'top-left');
       const customW = Number(params.get('w'));
       const customH = Number(params.get('h'));
       if (Number.isFinite(customW) && customW >= 240 && customW <= 900) {
         document.documentElement.style.setProperty('--card-w', Math.round(customW) + 'px');
       }
-      if (Number.isFinite(customH) && customH >= 220 && customH <= 900) {
+      if (Number.isFinite(customH) && customH >= 200 && customH <= 900) {
         document.documentElement.style.setProperty('--card-h', Math.round(customH) + 'px');
       }
 
@@ -318,8 +394,13 @@
       }
 
       function resolvePortrait(player) {
-        if (typeof O.heroPortrait === 'function') {
-          return O.heroPortrait(player.hero || '', player.hero_id);
+        if (typeof O.heroIcon === 'function') {
+          const url = O.heroIcon(player);
+          if (url) return url;
+        }
+        if (typeof O.heroPortraitSlug === 'function' && O.HERO_PORTRAITS) {
+          const slug = O.heroPortraitSlug(player);
+          if (slug) return O.HERO_PORTRAITS + slug + '_sm_psd.png';
         }
         return './assets/panorama/images/heroes/genericperson_sm_psd.png';
       }
@@ -358,7 +439,7 @@
             if (kb !== ka) return kb - ka;
             return (Number(a.id) || 0) - (Number(b.id) || 0);
           })
-          .slice(0, 12);
+          .slice(0, 8);
 
         const top1 = sorted[0].networth;
         els.topBadge.textContent = 'Top 1: ' + formatSouls(top1);

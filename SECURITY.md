@@ -8,7 +8,8 @@ integridade dos binários distribuídos.
 
 | Versão | Suporte de segurança |
 |---|---|
-| `v0.11.x` | Suportada |
+| `v0.13.x` | Suportada |
+| `v0.11.x – v0.12.x` | Legada — atualize para `v0.13.x` |
 | `< v0.11.0` | Sem suporte (atualize para a versão mais recente) |
 
 ---
@@ -44,15 +45,24 @@ Por padrão, todos os servidores locais escutam **apenas em loopback
 | `31337` | `GsiServer` (DLL) | WebSocket/HTTP local de telemetria JSON (`ws://127.0.0.1:31337`). Só escuta em `0.0.0.0` se a variável `GSI_BIND_ALL=1` for definida manualmente. |
 | `8790` | `OverlayServer` / `server.js` | HTTP, SSE e WebSocket (`/ws`, `/gsi-ws`, `/api/mod_state`) para o painel de controle e overlays do OBS. |
 
+Todos os endpoints locais e WebSockets validam os cabeçalhos `Origin` e
+`Sec-Fetch-Site` (contra CSRF e Cross-Site WebSocket Hijacking); requisições
+`POST` nos servidores de overlay exigem `Content-Type: application/json`, e
+`Origin: null` só é aceito em leituras/`GET` e WebSockets somente leitura
+(`/gsi-ws` e `31337`) para compatibilidade com OBS Browser Source (`file://`).
+
 A interface do Launcher (WebView2) usa o host virtual local
 `https://app.deadlockgsi.local/` — essa URL é interceptada em memória pelo
-próprio executável e **não realiza requisições à internet**.
+próprio executável e **não realiza requisições à internet**. O host restringe
+navegações e mensagens IPC a essa origem e desativa DevTools e objetos de host.
 
 ### Conexões externas (saída)
 
 | Destino | Quando é acionado | Dados enviados |
 |---|---|---|
 | `https://my-worker.dgleatch.workers.dev` (`/activate`, `/verify`, `/account/devices`, `/account/secondary/create`, `/account/secondary/revoke`) | Ativação, verificação periódica de licença ou aba **Conta → Dispositivos** | Chave de licença, identificador de dispositivo em hash (`FNV-1a 64-bit` derivado do `MachineGuid` ou nome do computador, no formato `XXXX-XXXX-XXXX-XXXX`) e nome do computador na ativação |
+| `https://api.github.com/repos/YoLeatch/GSI-DEADLOCK-Public/releases/latest` | Abertura do Launcher ou botão **Verificar atualizações** em **Ajuda** | Consulta pública GET (`If-None-Match` / `ETag`, sem token nem dados pessoais) para verificar se há versão mais recente |
+| `https://github.com/YoLeatch/GSI-DEADLOCK-Public/releases/download/...` (`objects.githubusercontent.com` / `release-assets.githubusercontent.com`) | **Opcional** — apenas ao clicar em **Atualizar agora** no banner de atualização | Download do pacote `.zip` oficial e validação **obrigatória** contra `SHA256SUMS.txt` (SHA-256) antes da instalação; sem `SHA256SUMS.txt`, o Launcher redireciona para download manual no GitHub |
 | `https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe` | **Opcional** — apenas se você clicar para baixar/iniciar o túnel Cloudflare | Nenhum dado pessoal (apenas download HTTP padrão do binário oficial da Cloudflare) |
 | Túnel Cloudflare (`*.trycloudflare.com` ou domínio próprio configurado por você) | **Opcional** — apenas enquanto o usuário ativa o Acesso Remoto / 2º OBS | Apenas tráfego do painel/overlays e telemetria da partida para o operador autorizado via token |
 | `https://api.github.com/repos/ValveResourceFormat/ValveResourceFormat/releases/latest` | **Opcional** — apenas se o usuário executar a sincronização de assets em **Configurações** | Consulta padrão à API do GitHub para baixar o Source 2 Viewer CLI oficial |
@@ -79,8 +89,8 @@ O Deadlock GSI **não**:
 
 - Cache da licença protegido por **DPAPI** do Windows (ex.:
   `%APPDATA%\DeadlockGSI\license.json`);
-- Configurações do usuário em `bin\settings.json`;
-- Apelidos locais de jogadores em `bin\player_aliases.json`;
+- Configurações do usuário em `%LOCALAPPDATA%\DeadlockGSI\settings.json`;
+- Apelidos locais de jogadores em `%LOCALAPPDATA%\DeadlockGSI\player_aliases.json`;
 - Log de diagnóstico em `%TEMP%\deadlock-gsi.log`.
 
 ---
@@ -96,17 +106,23 @@ dois motivos técnicos conhecidos:
    `CreateRemoteThread` / leitura de memória em processo são monitoradas por
    heurística de antivírus mesmo quando usadas para telemetria legítima e local.
 
-Para garantir que o arquivo recebido não foi adulterado, sempre verifique a
-assinatura **SHA-256** publicada junto à release.
+Para reduzir falsos positivos de heurística e facilitar a auditoria, as
+releases são distribuídas em um **`.zip` portátil** com os arquivos separados
+lado a lado (`DeadlockGSI-Launcher.exe`, `DeadlockGSI.dll` e
+`overlay_pack.bin`), sem embutir a DLL nem os assets compactados dentro do
+executável do Launcher.
+
+Para garantir que os arquivos recebidos não foram adulterados, sempre verifique
+a assinatura **SHA-256** publicada junto à release.
 
 ---
 
 ## Como verificar a integridade de uma release
 
-No PowerShell (Windows), execute no diretório onde baixou o executável:
+No PowerShell (Windows), execute no diretório onde baixou o pacote:
 
 ```powershell
-Get-FileHash .\DeadlockGSI-Launcher.exe -Algorithm SHA256
+Get-FileHash .\DeadlockGSI-v0.13.1-win64.zip -Algorithm SHA256
 ```
 
 Compare o hash exibido com o arquivo `SHA256SUMS.txt` (ou a nota da release

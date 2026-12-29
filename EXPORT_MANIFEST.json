@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-27T16:26:12.456Z",
+  "generated_at": "2026-12-29T23:26:38.016Z",
   "include_optional_assets": false,
-  "file_count": 22,
-  "total_bytes": 700539,
+  "file_count": 26,
+  "total_bytes": 895670,
   "files": [
     {
       "path": "LICENSE",
@@ -11,13 +11,23 @@
     },
     {
       "path": "SECURITY.md",
-      "bytes": 6640,
-      "sha256": "b3c112e2ea69dedf1c528559e08fa27718a05a436c4f12a1ef66c13e0bc8f966"
+      "bytes": 8270,
+      "sha256": "99378701014a4da0fc0c80d38ba31cc5902a16b211e6b5e1d763159d112433fb"
+    },
+    {
+      "path": "overlay/card.html",
+      "bytes": 24471,
+      "sha256": "7771d30e6ec6c81d149dc9a7365e11847adce98d96925ff947374dc50c70760b"
     },
     {
       "path": "overlay/damage-chart.html",
-      "bytes": 25454,
-      "sha256": "fe68a2aafa8cbcf49e5b5902597ffb2a970630b215b8367de235f9e3f24dbbd7"
+      "bytes": 27806,
+      "sha256": "6fcf0aa951fd74453eead4e7e145b2e8498391ea420924acf9d45c171246e78d"
+    },
+    {
+      "path": "overlay/damage-table.html",
+      "bytes": 18027,
+      "sha256": "17309c969191a023e412e5c3c32553681ceee9e9195e516ce2eb69fb21cbb38e"
     },
     {
       "path": "overlay/damage.html",
@@ -61,18 +71,28 @@
     },
     {
       "path": "overlay/hud/style.css",
-      "bytes": 7228,
-      "sha256": "0c13f030e1be78f8cc3f0d1240f0ed1a4dcd3a953a60960816a4d2f3a309aa4c"
+      "bytes": 7353,
+      "sha256": "93a27ee33628697e4368183f8fbb1ad30e5266ae30f050298e07a8d93bb58f69"
     },
     {
       "path": "overlay/hud/topbar.html",
-      "bytes": 25118,
-      "sha256": "821faeaa3f77d51193448e0ec6c6058d4cb3629466c675193b40345babbb1082"
+      "bytes": 21913,
+      "sha256": "ad36eaa31558f3cfb89964b9846dd7ba5f866a8c3ad97499cd383e0254827454"
     },
     {
       "path": "overlay/index.html",
       "bytes": 16756,
       "sha256": "26fbb35298b622048ca23d2847d8685d4dcfb9823ed711dd754f09b2cdd5eb9f"
+    },
+    {
+      "path": "overlay/kp-table.html",
+      "bytes": 17485,
+      "sha256": "f6fb05a4c26d6c06c90cd3e3913413fdc5c4eb7efc3f727b6265a210d8c7364e"
+    },
+    {
+      "path": "overlay/overlay-ex.html",
+      "bytes": 117810,
+      "sha256": "39fc05cb0925cec0a62f4551099048d483f0d5f44c160e7bd2d419bd91900751"
     },
     {
       "path": "overlay/overlay-v2.html",
@@ -81,8 +101,8 @@
     },
     {
       "path": "overlay/overlay.html",
-      "bytes": 80681,
-      "sha256": "b9192a57b66939ff58c77d912f4e34e7628dbbf274fc6390c2910dc0f5e4d50b"
+      "bytes": 89791,
+      "sha256": "db74e5338d4f545933968554c5d2d285c9f91849af9cb54cd5b478604deb5c86"
     },
     {
       "path": "overlay/scripts/common.js",
@@ -91,18 +111,18 @@
     },
     {
       "path": "overlay/souls-graph.html",
-      "bytes": 22813,
-      "sha256": "0883c561aff9fdbc2ef6be106dbb6b9e6a018893a95038f7d572001ec0be2831"
+      "bytes": 25645,
+      "sha256": "cc71756f15d3177a0e5994a4fd1746951d96f5c2346afe06d4c2a2fa59cb2c22"
     },
     {
       "path": "overlay/souls-table.html",
-      "bytes": 13426,
-      "sha256": "1b3df6203e61c913be475b1333116e5c944527cd59b4a9b495dd7ed343fcdbd3"
+      "bytes": 15782,
+      "sha256": "322ecfa1fa2c31ca96127763546c4e37ec3a0c6ac40595dca52f5f09fc49319b"
     },
     {
       "path": "overlay/stage.html",
-      "bytes": 4260,
-      "sha256": "bfea187c5154c2431c2403978e22de6007b6a0f17f4e660684d973e545f3b6d5"
+      "bytes": 6398,
+      "sha256": "6932f2bb9e8af48b1b3a3d53ae2ded43e0ad5bf033504e6d1b80491a66c954b8"
     },
     {
       "path": "overlay/styles/style.css",
