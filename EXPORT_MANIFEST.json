@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T11:05:08.676Z",
+  "generated_at": "2026-12-30T12:03:52.813Z",
   "include_optional_assets": false,
   "file_count": 26,
   "total_bytes": 895883,
@@ -12,7 +12,7 @@
     {
       "path": "SECURITY.md",
       "bytes": 8483,
-      "sha256": "a796a22d15038cf8008a37c7000ee06347cbb4e1e249fc995f69cd9c86d277d0"
+      "sha256": "483bad5b0759a50c6e34f9dd9f124f2ab3a8442fbf7a91e6984a499ecb588830"
     },
     {
       "path": "overlay/card.html",
