@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-30T01:10:07.929Z",
+  "generated_at": "2026-12-30T11:05:08.676Z",
   "include_optional_assets": false,
   "file_count": 26,
-  "total_bytes": 895670,
+  "total_bytes": 895883,
   "files": [
     {
       "path": "LICENSE",
@@ -11,8 +11,8 @@
     },
     {
       "path": "SECURITY.md",
-      "bytes": 8270,
-      "sha256": "f7f0dd5e3848a2858f8a9ee5b15d0b4402035abdb51faf8b954412df3355248b"
+      "bytes": 8483,
+      "sha256": "a796a22d15038cf8008a37c7000ee06347cbb4e1e249fc995f69cd9c86d277d0"
     },
     {
       "path": "overlay/card.html",
