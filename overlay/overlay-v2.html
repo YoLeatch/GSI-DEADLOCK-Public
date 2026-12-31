@@ -737,10 +737,11 @@
                         const cdRemaining = Number(item.cooldown_remaining);
                         const cdDuration = Number(item.cooldown_duration);
                         const onCooldown =
-                            Number.isFinite(cdRemaining) && cdRemaining > 0.05 &&
-                            Number.isFinite(cdDuration) && cdDuration > 0;
+                            Number.isFinite(cdRemaining) && cdRemaining > 0.05;
                         const cdDeg = onCooldown
-                            ? 360 * Math.max(0, Math.min(1, cdRemaining / cdDuration))
+                            ? (Number.isFinite(cdDuration) && cdDuration > 0
+                                ? 360 * Math.max(0, Math.min(1, cdRemaining / cdDuration))
+                                : 360)
                             : 0;
                         entry.slotEl.style.setProperty('--item-cd', cdDeg.toFixed(1) + 'deg');
                         entry.slotEl.classList.toggle('cooldown', onCooldown);

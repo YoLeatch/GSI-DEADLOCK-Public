@@ -2375,7 +2375,8 @@
 
                 for (let i = 0; i < ABILITY_SLOTS; i++) {
                     const abUi = slot.abilities[i];
-                    const skill = skills.find((s) => Number(s.slot) === i) || skills[i] || null;
+                    const skill = skills.find((s) => s && s.slot !== undefined && Number(s.slot) === i)
+                        || (skills[i] && skills[i].slot === undefined ? skills[i] : null);
                     const unlocked = skill ? skill.unlocked !== false : false;
 
                     let iconUrl = '';
@@ -2415,8 +2416,8 @@
 
                     const cdRem = Number(skill && skill.cooldown_remaining) || 0;
                     const cdDur = Number(skill && skill.cooldown_duration) || 0;
-                    if (unlocked && cdRem > 0.1 && cdDur > 0) {
-                        const deg = Math.min(360, Math.max(0, (cdRem / cdDur) * 360));
+                    if (unlocked && cdRem > 0.1) {
+                        const deg = cdDur > 0 ? Math.min(360, Math.max(0, (cdRem / cdDur) * 360)) : 360;
                         abUi.badge.classList.add('cooldown');
                         abUi.badge.style.setProperty('--ab-cd', deg.toFixed(1) + 'deg');
                         abUi.cdText.textContent = String(Math.ceil(cdRem));
@@ -2509,8 +2510,8 @@
 
                     const cdRem = Number(item && item.cooldown_remaining) || 0;
                     const cdDur = Number(item && item.cooldown_duration) || 0;
-                    if (ok && cdRem > 0.1 && cdDur > 0) {
-                        const deg = Math.min(360, Math.max(0, (cdRem / cdDur) * 360));
+                    if (ok && cdRem > 0.1) {
+                        const deg = cdDur > 0 ? Math.min(360, Math.max(0, (cdRem / cdDur) * 360)) : 360;
                         iSlot.slotEl.classList.add('cooldown');
                         iSlot.slotEl.style.setProperty('--item-cd', deg.toFixed(1) + 'deg');
                     } else {
