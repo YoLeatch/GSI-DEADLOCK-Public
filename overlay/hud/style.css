@@ -1,10 +1,7 @@
 :root {
   --hud-bg: rgba(0, 0, 0, 0.75);
-  --brand-bg: rgba(0, 0, 0, 0.5);
   --hud-white: #ffffff;
   --hud-accent: #f7a600;
-  --brand-width: 280px;
-  --brand-height: 128px;
   --bar-width: 1180px;
   --bar-height: 100px;
 }
@@ -31,100 +28,18 @@ body {
   overflow-x: hidden;
 }
 
-/* Contentor geral do HUD: area de brand preenchida ate o placar centralizado */
+/* Contentor geral do HUD: placar centralizado */
 .hud-wrapper {
   position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: center;
   width: 100%;
-  height: var(--brand-height);
-  min-height: var(--brand-height);
-  max-height: var(--brand-height);
+  height: var(--bar-height);
+  min-height: var(--bar-height);
+  max-height: var(--bar-height);
   overflow: hidden;
   user-select: none;
-}
-
-/* =========================
-   BLOCO ESQUERDO: LOGÓTIPO
-   ========================= */
-.brand-box {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: max(0px, calc((100% - var(--bar-width)) / 2));
-  min-width: 0;
-  max-width: none;
-  height: var(--brand-height);
-  min-height: var(--brand-height);
-  max-height: var(--brand-height);
-  flex-shrink: 0;
-  overflow: hidden;
-  background-color: var(--brand-bg);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 14px;
-}
-
-.dq-logo-lg {
-  width: 34px;
-  height: auto;
-  margin-bottom: 3px;
-}
-
-.brand-title {
-  font-family: 'Saira', sans-serif;
-  font-size: 1.65rem;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.5px;
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.brand-title .dead {
-  color: var(--hud-white);
-}
-
-.brand-title .queue {
-  color: var(--hud-accent);
-}
-
-.brand-title:has(.dead:empty):has(.queue:empty) {
-  display: none;
-}
-
-.brand-subtitle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 156px;
-  margin-top: 4px;
-}
-
-.brand-subtitle:has(.text:empty) {
-  display: none;
-}
-
-.brand-subtitle .line {
-  flex: 1;
-  height: 1.5px;
-  background-color: var(--hud-accent);
-}
-
-.brand-subtitle .text {
-  font-family: 'Saira', sans-serif;
-  font-size: 0.56rem;
-  font-weight: 600;
-  letter-spacing: 0.34em;
-  padding-left: 0.34em;
-  color: var(--hud-white);
-  white-space: nowrap;
 }
 
 /* =========================

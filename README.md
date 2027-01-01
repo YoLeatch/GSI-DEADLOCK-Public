@@ -276,6 +276,25 @@ curl.exe -s http://127.0.0.1:31337/state
 
 ---
 
+## Onde o Launcher procura assets dos overlays (logos dos times e do campeonato)
+
+No modo portátil/instalado padrão, o servidor de overlays lê os arquivos em:
+
+```text
+%LOCALAPPDATA%\DeadlockGSI\overlay\
+```
+
+*(Em ambiente de desenvolvimento, se existir uma pasta `overlay\` no diretório
+pai de onde o executável está, ela é usada no lugar de `%LOCALAPPDATA%`.)*
+
+| Tipo de asset | Pasta padrão | Observações |
+|---|---|---|
+| **Logos dos times** (`logo1` / `logo2` na Topbar HUD) | `%LOCALAPPDATA%\DeadlockGSI\overlay\assets\team-logos\` | Informe apenas o nome do arquivo no painel (**HUD Control → Topbar HUD**) ou na query string (`?logo1=time_a.png&logo2=time_b.svg`). Sem extensão, o overlay assume `.png`. Formatos aceitos: `.png`, `.svg`, `.webp`, `.jpg`, `.jpeg` e `.gif`. Também aceita URLs `https://`, `data:` URI ou caminhos relativos (`../assets/...`). |
+| **Logo do campeonato / assets personalizados** | `%LOCALAPPDATA%\DeadlockGSI\overlay\assets\` | Coloque imagens personalizadas do evento (banners, ícones, fundos ou logo do campeonato) nesta pasta para referenciá-las nos overlays. Na Topbar HUD atual o bloco lateral de branding fica removido (placar centralizado); o título do campeonato/fase é exibido abaixo do relógio pelo campo `stage` (ex.: `Grande Final - MD5`). |
+| **Assets extraídos do jogo (Deadlock)** | `%LOCALAPPDATA%\DeadlockGSI\overlay\assets\panorama\` | Gerenciados automaticamente pela sincronização de assets (**AssetSync**) do Launcher a partir da instalação local do Deadlock. |
+
+---
+
 ## Verificação de Releases (SHA-256)
 
 Ao baixar uma release oficial, valide a integridade no PowerShell (Windows):

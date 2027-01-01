@@ -454,6 +454,7 @@
             const resolveAbilityIcon = O.resolveAbilityIcon;
 
             function hideChart() {
+                lastRenderSignature = '';
                 chartRoot.classList.add('hidden');
             }
 
@@ -509,7 +510,7 @@
                 const abilitySum = player.abilityRows.reduce((acc, row) => acc + row.damage, 0);
                 const itemSum = player.itemRows.reduce((acc, row) => acc + row.damage, 0);
                 const sum = abilitySum + itemSum;
-                return sum > 0 ? sum : player.heroDamage;
+                return Math.max(sum, player.heroDamage);
             }
 
             // 12.3k e "Sleep dagger": formatadores e rotulo de arquivo
@@ -584,22 +585,41 @@
                 bar.className = 'bar';
 
                 const rows = player.abilityRows.concat(player.itemRows);
+                const attributedSum = rows.reduce((acc, row) => acc + row.damage, 0);
+                const residual = Math.round(player.heroDamage - attributedSum);
+                if (residual > 0) {
+                    rows.push({
+                        label: 'Outros',
+                        damage: residual,
+                        icon: '',
+                        isResidual: true
+                    });
+                }
+
+                // Escala proporcional real para a coluna inteira: evita que
+                // varias fatias pequenas inflem a coluna acima de quem deu mais dano.
+                const colHeight = total > 0 && maxTotal > 0
+                    ? Math.max(16, (total / maxTotal) * PLOT_HEIGHT)
+                    : 0;
 
                 rows.forEach((row, index) => {
                     const slice = document.createElement('div');
                 slice.className = 'slice';
-                // Tom da propria equipe: escuro embaixo, claro em cima.
-                const shadeIndex = Math.min(index, team.shades.length - 1);
-                slice.style.setProperty('--seg-color', team.shades[shadeIndex]);
+                // Tom da propria equipe: escuro embaixo, claro em cima; residual discreto.
+                if (row.isResidual) {
+                    slice.style.setProperty('--seg-color', `rgba(${team.rgb}, 0.42)`);
+                } else {
+                    const shadeIndex = Math.min(index, team.shades.length - 1);
+                    slice.style.setProperty('--seg-color', team.shades[shadeIndex]);
+                }
 
-                // Minimo de 16px para a fatia com dano comportar o icone sem sobrepor.
-                const height = row.damage > 0 && maxTotal > 0
-                    ? Math.max(16, (row.damage / maxTotal) * PLOT_HEIGHT)
+                const height = row.damage > 0 && total > 0
+                    ? (row.damage / total) * colHeight
                     : 0;
                 slice.style.height = height.toFixed(1) + 'px';
 
-                // Icone sempre visivel dentro da fatia quando ha dano.
-                if (row.icon && height > 0) {
+                // Icone visivel quando ha espaco vertical suficiente.
+                if (row.icon && height >= 14) {
                     const icon = document.createElement('img');
                     icon.decoding = 'sync';
                     icon.src = row.icon;
@@ -680,6 +700,7 @@
                 { id: 'amber', players: amberRaw.map(mapPlayer) },
                 { id: 'blue', players: sapphireRaw.map(mapPlayer) }
             ];
+            chartRoot.classList.remove('hidden');
             const signature = JSON.stringify(groups);
             if (signature === lastRenderSignature) return;
             lastRenderSignature = signature;

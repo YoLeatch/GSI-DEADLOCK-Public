@@ -16,19 +16,6 @@
 
   <header class="hud-wrapper">
 
-    <!-- BLOCO ESQUERDO: ÁREA DE BRAND -->
-    <div class="brand-box">
-      <div class="brand-title">
-        <span class="dead" id="brand-dead"></span><span class="queue" id="brand-queue"></span>
-      </div>
-
-      <div class="brand-subtitle">
-        <span class="line"></span>
-        <span class="text" id="brand-subtitle"></span>
-        <span class="line"></span>
-      </div>
-    </div>
-
     <!-- BARRA SUPERIOR: PLACAR -->
     <div class="scoreboard-bar">
 
@@ -127,9 +114,6 @@
       const isMock = params.get('mock') === '1';
 
       const els = {
-        brandDead: document.getElementById('brand-dead'),
-        brandQueue: document.getElementById('brand-queue'),
-        brandSubtitle: document.getElementById('brand-subtitle'),
         leftFactionIcon: document.getElementById('left-faction-icon'),
         leftTeamLogo: document.getElementById('left-team-logo'),
         leftTeamName: document.getElementById('left-team-name'),
@@ -176,9 +160,6 @@
           logo1: '',
           logo2: '',
           stage: 'Grande Final - MD5',
-          brandDead: '',
-          brandQueue: '',
-          subtitle: '',
           swap: false,
           urn: '',
           midboss: '',
@@ -187,18 +168,10 @@
 
         const strKeys = [
           'team1', 'team2', 'score1', 'score2', 'logo1', 'logo2',
-          'stage', 'subtitle', 'urn', 'midboss'
+          'stage', 'urn', 'midboss'
         ];
         for (const key of strKeys) {
           if (params.has(key)) cfg[key] = params.get(key) || '';
-        }
-        if (params.has('brand')) {
-          const full = (params.get('brand') || '').trim();
-          if (full) {
-            const half = Math.ceil(full.length / 2);
-            cfg.brandDead = full.slice(0, half);
-            cfg.brandQueue = full.slice(half);
-          }
         }
         if (params.has('swap')) {
           const v = params.get('swap');
@@ -245,10 +218,6 @@
       }
 
       function applyStaticConfig() {
-        if (els.brandDead) els.brandDead.textContent = config.brandDead || '';
-        if (els.brandQueue) els.brandQueue.textContent = config.brandQueue || '';
-        if (els.brandSubtitle) els.brandSubtitle.textContent = config.subtitle || '';
-
         els.leftTeamName.textContent = config.team1 || '';
         els.rightTeamName.textContent = config.team2 || '';
         els.leftTeamScore.textContent = String(config.score1 ?? '0');

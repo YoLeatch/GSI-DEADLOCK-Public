@@ -1,8 +1,8 @@
 {
-  "generated_at": "2027-01-01T04:09:39.647Z",
+  "generated_at": "2027-01-01T06:53:23.270Z",
   "include_optional_assets": false,
   "file_count": 27,
-  "total_bytes": 933824,
+  "total_bytes": 933489,
   "files": [
     {
       "path": "LICENSE",
@@ -16,8 +16,8 @@
     },
     {
       "path": "overlay/damage-chart.html",
-      "bytes": 27806,
-      "sha256": "6fcf0aa951fd74453eead4e7e145b2e8498391ea420924acf9d45c171246e78d"
+      "bytes": 28736,
+      "sha256": "687500f06b6003a1a8a6a12dfba470f3effa50821215987852b5b121ad53625e"
     },
     {
       "path": "overlay/damage-table.html",
@@ -66,13 +66,13 @@
     },
     {
       "path": "overlay/hud/style.css",
-      "bytes": 7353,
-      "sha256": "93a27ee33628697e4368183f8fbb1ad30e5266ae30f050298e07a8d93bb58f69"
+      "bytes": 5741,
+      "sha256": "73373ccfaad50d23e3efd597470216c871b7abab333e9f8525dbae5df5035543"
     },
     {
       "path": "overlay/hud/topbar.html",
-      "bytes": 21913,
-      "sha256": "ad36eaa31558f3cfb89964b9846dd7ba5f866a8c3ad97499cd383e0254827454"
+      "bytes": 20709,
+      "sha256": "d94b05aa953aa43da37b835b8227bb01df0e3c6e96a0d5b8f7b635e78d07a959"
     },
     {
       "path": "overlay/index.html",
@@ -131,8 +131,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 13579,
-      "sha256": "81ca32a41e12ec2e2772b8202454656dc4ad19ceef03d147d29362874e177936"
+      "bytes": 15130,
+      "sha256": "9d3704e3246c3e2bae72e26519a68c3b27c62f00e4e34ebf3154bf6284c8d537"
     },
     {
       "path": "SECURITY.md",
