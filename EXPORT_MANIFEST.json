@@ -1,8 +1,8 @@
 {
-  "generated_at": "2027-01-01T06:53:23.270Z",
+  "generated_at": "2027-01-01T07:00:35.027Z",
   "include_optional_assets": false,
   "file_count": 27,
-  "total_bytes": 933489,
+  "total_bytes": 933744,
   "files": [
     {
       "path": "LICENSE",
@@ -131,8 +131,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 15130,
-      "sha256": "9d3704e3246c3e2bae72e26519a68c3b27c62f00e4e34ebf3154bf6284c8d537"
+      "bytes": 15385,
+      "sha256": "a04aae47a4ffae6d6b1af0ec91e1800303f44b9aedcbb8ed180eb3610f21dab5"
     },
     {
       "path": "SECURITY.md",

@@ -295,6 +295,17 @@ pai de onde o executável está, ela é usada no lugar de `%LOCALAPPDATA%`.)*
 
 ---
 
+## Configuração do mod QOL para o overlay GSI
+
+Caso utilize o mod **QOL**, importe o código de configuração abaixo para
+garantir compatibilidade com o overlay GSI:
+
+```text
+[QOL-4-1-1]:UQGRBIO7FNIPEQ9BPAGGCqQCDCDoA4gBVHSxA0ABBQktAQVk3bccXw
+```
+
+---
+
 ## Verificação de Releases (SHA-256)
 
 Ao baixar uma release oficial, valide a integridade no PowerShell (Windows):
