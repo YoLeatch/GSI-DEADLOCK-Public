@@ -222,18 +222,29 @@
             // cai no retrato generico.
             const heroSlug = O.heroPortraitSlug;
 
+            const failedImages = new Set();
+            const fallbackPortraitSrc = ASSET_ROOT + '/heroes/' + FALLBACK_ICON + '_sm_psd.png';
+
             function heroIcon(player) {
+                if (typeof O.heroSmallIcon === 'function') {
+                    return O.heroSmallIcon(player, failedImages);
+                }
                 const slug = heroSlug(player) || FALLBACK_ICON;
-                return ASSET_ROOT + '/heroes/' + slug + '_sm_psd.png';
+                const sm = ASSET_ROOT + '/heroes/' + slug + '_sm_psd.png';
+                if (!failedImages.has(sm)) return sm;
+                const card = ASSET_ROOT + '/heroes/' + slug + '_card_psd.png';
+                if (!failedImages.has(card)) return card;
+                return fallbackPortraitSrc;
             }
 
-            // Icone do segmento: se o retrato nao carregar, cai no generico
-            // uma vez e depois esconde a imagem (o segmento colorido fica).
+            // Icone do segmento: tenta _sm_, depois _card_, depois _mm_, e so
+            // cai no generico (ou esconde) se todos falharem.
             function setSegmentIcon(img, player) {
+                img._player = player;
                 const src = heroIcon(player);
                 if (img.getAttribute('src') === src) return;
-                img.dataset.fallback = '';
                 img.setAttribute('src', src);
+                img.style.visibility = '';
             }
 
             // O numero de dano so aparece quando cabe no segmento. A checagem
@@ -268,14 +279,17 @@
                     img.alt = '';
                     img.style.visibility = 'hidden';
                     img.addEventListener('error', () => {
-                        if (img.dataset.fallback === '1') {
-                            img.style.visibility = 'hidden';
-                            img.removeAttribute('src');
-                            return;
+                        const failed = img.getAttribute('src') || '';
+                        if (failed && failed !== fallbackPortraitSrc) {
+                            failedImages.add(failed);
+                            const next = heroIcon(img._player);
+                            if (next && next !== failed) {
+                                img.setAttribute('src', next);
+                                return;
+                            }
                         }
-                        img.dataset.fallback = '1';
-                        img.setAttribute('src', ASSET_ROOT + '/heroes/' +
-                            FALLBACK_ICON + '_sm_psd.png');
+                        img.style.visibility = 'hidden';
+                        img.removeAttribute('src');
                     });
 
                     const damage = document.createElement('span');

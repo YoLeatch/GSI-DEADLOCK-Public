@@ -1,8 +1,8 @@
 {
-  "generated_at": "2027-01-01T07:05:35.113Z",
+  "generated_at": "2027-01-01T19:13:14.745Z",
   "include_optional_assets": false,
   "file_count": 27,
-  "total_bytes": 934466,
+  "total_bytes": 941461,
   "files": [
     {
       "path": "LICENSE",
@@ -16,18 +16,18 @@
     },
     {
       "path": "overlay/damage-chart.html",
-      "bytes": 28736,
-      "sha256": "687500f06b6003a1a8a6a12dfba470f3effa50821215987852b5b121ad53625e"
+      "bytes": 30056,
+      "sha256": "ea8f009aae8d9301669898860ce84502279a624867d83f1e97ea1d08f5ef383a"
     },
     {
       "path": "overlay/damage-table.html",
-      "bytes": 18027,
-      "sha256": "17309c969191a023e412e5c3c32553681ceee9e9195e516ce2eb69fb21cbb38e"
+      "bytes": 18884,
+      "sha256": "3c30ea8aec694ed8214162e7bee88d28930bcdcbe23c1a9fa66cc090051d348c"
     },
     {
       "path": "overlay/damage.html",
-      "bytes": 20310,
-      "sha256": "dde3ec476e12e51564096a7d02cfdaf1e7a3eced69e1d09720d245844f6b3d8f"
+      "bytes": 21024,
+      "sha256": "f147bc0784713711a87332c5cfae65ba43754751557f6732227857430ea6ab96"
     },
     {
       "path": "overlay/data/catalog.js",
@@ -81,8 +81,8 @@
     },
     {
       "path": "overlay/kp-table.html",
-      "bytes": 17485,
-      "sha256": "f6fb05a4c26d6c06c90cd3e3913413fdc5c4eb7efc3f727b6265a210d8c7364e"
+      "bytes": 18342,
+      "sha256": "dcd6cbb2393566f7b6e2b44a0dbd3a58ffbe7a6f7a3fb51152bd5c3bfed95991"
     },
     {
       "path": "overlay/overlay-ex.html",
@@ -101,8 +101,8 @@
     },
     {
       "path": "overlay/scripts/common.js",
-      "bytes": 30923,
-      "sha256": "813d2b92843d8f2699956826b6e010f1222b44979da24613ed121696605737d2"
+      "bytes": 32033,
+      "sha256": "27b3191fdd26a9c06e3162f6cd40970b0e4a555729a63462ceffd6f5809b5cb3"
     },
     {
       "path": "overlay/souls-graph.html",
@@ -111,8 +111,8 @@
     },
     {
       "path": "overlay/souls-table.html",
-      "bytes": 15782,
-      "sha256": "322ecfa1fa2c31ca96127763546c4e37ec3a0c6ac40595dca52f5f09fc49319b"
+      "bytes": 17919,
+      "sha256": "b17bed402a0487c3d355f545114d9803a116499dd967ee802d8d2dcd98707f58"
     },
     {
       "path": "overlay/stage.html",
@@ -137,7 +137,7 @@
     {
       "path": "SECURITY.md",
       "bytes": 9443,
-      "sha256": "f3c16302ad8ddb6bb4da5f844d00a191a16ca71b6df240e0424110b6e4f2d6a7"
+      "sha256": "ed2216163afedc97efd8c0ea826806a120e60dae0b244eb4dd44f4dd9200022d"
     }
   ]
 }

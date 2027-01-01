@@ -70,6 +70,7 @@
         'Solomon': 'hero_chessmaster',
         'Venator': 'hero_priest',
         'Victor': 'hero_frank',
+        'Vindicta': 'hero_hornet',
         'Violet': 'hero_artist',
         'Viscous': 'hero_viscous',
         'Vyper': 'hero_kali',
@@ -507,6 +508,31 @@
         return heroIconUrl(heroPortraitSlug(player));
     }
 
+    function heroSmallIconCandidates(player) {
+        const entry = heroEntry(player);
+        const slug = (entry && entry.slug) || heroPortraitSlug(player);
+        if (!slug) return [];
+        const base = HERO_PORTRAITS + slug;
+        const list = [];
+        const pushUnique = (url) => {
+            if (url && !list.includes(url)) list.push(url);
+        };
+        if (entry && entry.sm_icon) pushUnique(HERO_PORTRAITS + entry.sm_icon);
+        pushUnique(base + '_sm_psd.png');
+        if (entry && entry.card_icon) pushUnique(HERO_PORTRAITS + entry.card_icon);
+        pushUnique(base + '_card_psd.png');
+        pushUnique(base + '_mm_psd.png');
+        return list;
+    }
+
+    function heroSmallIcon(player, failedSet) {
+        const candidates = heroSmallIconCandidates(player);
+        for (const url of candidates) {
+            if (!failedSet || !failedSet.has(url)) return url;
+        }
+        return HERO_PORTRAITS + FALLBACK_ICON + '_sm_psd.png';
+    }
+
     function heroCardIcon(player, variant, failedSet) {
         const entry = heroEntry(player);
         const slug = (entry && entry.slug) || heroPortraitSlug(player);
@@ -746,6 +772,8 @@
         heroPortraitSlug: heroPortraitSlug,
         heroIconUrl: heroIconUrl,
         heroIcon: heroIcon,
+        heroSmallIconCandidates: heroSmallIconCandidates,
+        heroSmallIcon: heroSmallIcon,
         heroCardIcon: heroCardIcon,
         heroAbilitySlotIcon: heroAbilitySlotIcon,
         ultimateRow: ultimateRow,

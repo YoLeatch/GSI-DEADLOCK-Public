@@ -264,6 +264,7 @@
       height: 21px;
       border-radius: 0;
       object-fit: cover;
+      object-position: center 18%;
       flex-shrink: 0;
       background: #000000;
       box-shadow: 2px 2px 0 #000000;
@@ -388,19 +389,38 @@
         return Math.round(val) + '%';
       }
 
+      const fallbackSrc = './assets/panorama/images/heroes/genericperson_sm_psd.png';
+      const failedImages = new Set();
+
       function resolvePortrait(player) {
+        if (typeof O.heroSmallIcon === 'function') {
+          return O.heroSmallIcon(player, failedImages);
+        }
         if (typeof O.heroIcon === 'function') {
           const url = O.heroIcon(player);
-          if (url) return url;
+          if (url && !failedImages.has(url)) return url;
         }
         if (typeof O.heroPortraitSlug === 'function' && O.HERO_PORTRAITS) {
           const slug = O.heroPortraitSlug(player);
-          if (slug) return O.HERO_PORTRAITS + slug + '_sm_psd.png';
+          if (slug) {
+            const sm = O.HERO_PORTRAITS + slug + '_sm_psd.png';
+            if (!failedImages.has(sm)) return sm;
+            const card = O.HERO_PORTRAITS + slug + '_card_psd.png';
+            if (!failedImages.has(card)) return card;
+          }
         }
-        return './assets/panorama/images/heroes/genericperson_sm_psd.png';
+        return fallbackSrc;
       }
 
-      const fallbackSrc = './assets/panorama/images/heroes/genericperson_sm_psd.png';
+      function applyPortrait(node, player) {
+        node.player = player;
+        const portraitUrl = resolvePortrait(player);
+        if (node.portrait.dataset.src !== portraitUrl) {
+          node.portrait.dataset.src = portraitUrl;
+          node.portrait.src = portraitUrl;
+        }
+      }
+
       const rowNodes = [];
 
       function ensureRow(index) {
@@ -415,12 +435,6 @@
         portrait.className = 'row-portrait';
         portrait.decoding = 'sync';
         portrait.alt = '';
-        portrait.addEventListener('error', () => {
-          if (portrait.dataset.src !== fallbackSrc) {
-            portrait.dataset.src = fallbackSrc;
-            portrait.src = fallbackSrc;
-          }
-        });
         const name = document.createElement('span');
         name.className = 'row-name';
         const metrics = document.createElement('span');
@@ -439,7 +453,23 @@
         row.appendChild(metrics);
         els.rows.appendChild(row);
 
-        const node = { row, fill, rank, portrait, name, ka, kp };
+        const node = { row, fill, rank, portrait, name, ka, kp, player: null };
+        portrait.addEventListener('error', () => {
+          const failed = portrait.dataset.src || '';
+          if (failed && failed !== fallbackSrc) {
+            failedImages.add(failed);
+            const next = resolvePortrait(node.player);
+            if (next !== failed) {
+              portrait.dataset.src = next;
+              portrait.src = next;
+              return;
+            }
+          }
+          if (portrait.dataset.src !== fallbackSrc) {
+            portrait.dataset.src = fallbackSrc;
+            portrait.src = fallbackSrc;
+          }
+        });
         rowNodes[index] = node;
         return node;
       }
@@ -491,17 +521,12 @@
           const teamClass = p.team === 3 ? 'team-sapphire' : 'team-amber';
           const topClass = i === 0 && top1Kp > 0 ? ' is-top1' : '';
           const labelName = (p.display_name || p.name || p.hero || ('Player ' + (i + 1))).trim();
-          const portraitUrl = resolvePortrait(p);
-
           const node = ensureRow(i);
           node.row.style.display = '';
           node.row.className = 'row ' + teamClass + topClass;
           node.fill.style.width = p.kp.toFixed(2) + '%';
           node.rank.textContent = String(i + 1);
-          if (node.portrait.dataset.src !== portraitUrl) {
-            node.portrait.dataset.src = portraitUrl;
-            node.portrait.src = portraitUrl;
-          }
+          applyPortrait(node, p);
           node.name.textContent = labelName;
           node.ka.textContent = p.ka + '/' + p.totalTeamKills;
           node.kp.textContent = formatPct(p.kp);

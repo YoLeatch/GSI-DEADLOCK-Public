@@ -128,7 +128,7 @@ a assinatura **SHA-256** publicada junto à release.
 No PowerShell (Windows), execute no diretório onde baixou o pacote:
 
 ```powershell
-Get-FileHash .\DeadlockGSI-v0.14.0-win64.zip -Algorithm SHA256
+Get-FileHash .\DeadlockGSI-v0.14.1-win64.zip -Algorithm SHA256
 ```
 
 Compare o hash exibido com o arquivo `SHA256SUMS.txt` (ou a nota da release

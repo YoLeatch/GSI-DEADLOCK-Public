@@ -441,6 +441,20 @@
 
             let lastRenderedState = null;
             let lastRenderSignature = '';
+            const failedImages = new Set();
+            const fallbackPortraitSrc = HERO_PORTRAITS + FALLBACK_ICON + '_sm_psd.png';
+
+            function resolvePortrait(player) {
+                if (typeof O.heroSmallIcon === 'function') {
+                    return O.heroSmallIcon(player, failedImages);
+                }
+                const slug = (player && player.icon) || (O.heroSlug ? O.heroSlug(player) : '') || FALLBACK_ICON;
+                const sm = HERO_PORTRAITS + slug + '_sm_psd.png';
+                if (!failedImages.has(sm)) return sm;
+                const card = HERO_PORTRAITS + slug + '_card_psd.png';
+                if (!failedImages.has(card)) return card;
+                return fallbackPortraitSrc;
+            }
 
             const chartRoot = document.getElementById('damage-chart');
             const el = (id) => document.getElementById(id);
@@ -499,6 +513,7 @@
                 return {
                     name: raw.name || '',
                     hero: raw.hero || slug,
+                    hero_id: raw.hero_id,
                     icon: slug,
                     abilityRows,
                     itemRows,
@@ -650,12 +665,24 @@
             const portrait = document.createElement('img');
             portrait.className = 'hero-portrait';
             portrait.decoding = 'sync';
-            portrait.src = HERO_PORTRAITS + player.icon + '_sm_psd.png';
+            const initialPortrait = resolvePortrait(player);
+            portrait.dataset.src = initialPortrait;
+            portrait.src = initialPortrait;
             portrait.alt = player.hero;
             portrait.addEventListener('error', () => {
-                if (!portrait.dataset.fallback) {
-                    portrait.dataset.fallback = '1';
-                    portrait.src = HERO_PORTRAITS + FALLBACK_ICON + '_sm_psd.png';
+                const failed = portrait.dataset.src || '';
+                if (failed && failed !== fallbackPortraitSrc) {
+                    failedImages.add(failed);
+                    const next = resolvePortrait(player);
+                    if (next && next !== failed) {
+                        portrait.dataset.src = next;
+                        portrait.src = next;
+                        return;
+                    }
+                }
+                if (portrait.dataset.src !== fallbackPortraitSrc) {
+                    portrait.dataset.src = fallbackPortraitSrc;
+                    portrait.src = fallbackPortraitSrc;
                 }
             });
 
