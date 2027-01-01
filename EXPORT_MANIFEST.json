@@ -1,18 +1,13 @@
 {
-  "generated_at": "2026-12-31T07:12:43.943Z",
+  "generated_at": "2027-01-01T01:38:34.413Z",
   "include_optional_assets": false,
-  "file_count": 26,
-  "total_bytes": 896077,
+  "file_count": 27,
+  "total_bytes": 933824,
   "files": [
     {
       "path": "LICENSE",
       "bytes": 3451,
       "sha256": "73de01b4b44dc715ddf469b978bacdbe501958e9a3df6b7b71550afb30a16614"
-    },
-    {
-      "path": "SECURITY.md",
-      "bytes": 8483,
-      "sha256": "483bad5b0759a50c6e34f9dd9f124f2ab3a8442fbf7a91e6984a499ecb588830"
     },
     {
       "path": "overlay/card.html",
@@ -81,8 +76,8 @@
     },
     {
       "path": "overlay/index.html",
-      "bytes": 16756,
-      "sha256": "26fbb35298b622048ca23d2847d8685d4dcfb9823ed711dd754f09b2cdd5eb9f"
+      "bytes": 39964,
+      "sha256": "788b7506572cac63a080d96bf496439532e9b223557bdd2f93a1d8052a143b8d"
     },
     {
       "path": "overlay/kp-table.html",
@@ -133,6 +128,16 @@
       "path": "overlay/styles/v2.css",
       "bytes": 395,
       "sha256": "3978b2535ff2aecb0c26dfc46a22d492c030a7b612b7565bb4d201a693404504"
+    },
+    {
+      "path": "README.md",
+      "bytes": 13579,
+      "sha256": "81ca32a41e12ec2e2772b8202454656dc4ad19ceef03d147d29362874e177936"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 9443,
+      "sha256": "f3c16302ad8ddb6bb4da5f844d00a191a16ca71b6df240e0424110b6e4f2d6a7"
     }
   ]
 }

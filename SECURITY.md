@@ -8,8 +8,8 @@ integridade dos binários distribuídos.
 
 | Versão | Suporte de segurança |
 |---|---|
-| `v0.13.x` | Suportada |
-| `v0.11.x – v0.12.x` | Legada — atualize para `v0.13.x` |
+| `v0.14.x` | Suportada |
+| `v0.11.x – v0.13.x` | Legada — atualize para `v0.14.x` |
 | `< v0.11.0` | Sem suporte (atualize para a versão mais recente) |
 
 ---
@@ -43,7 +43,7 @@ Por padrão, todos os servidores locais escutam **apenas em loopback
 | Porta padrão | Componente | Finalidade |
 |---|---|---|
 | `31337` | `GsiServer` (DLL) | WebSocket/HTTP local de telemetria JSON (`ws://127.0.0.1:31337`). Só escuta em `0.0.0.0` se a variável `GSI_BIND_ALL=1` for definida manualmente. |
-| `8790` | `OverlayServer` / `server.js` | HTTP, SSE e WebSocket (`/ws`, `/gsi-ws`, `/api/mod_state`) para o painel de controle e overlays do OBS. |
+| `8790` | `OverlayServer` / `server.js` | HTTP, SSE e WebSocket (`/ws`, `/gsi-ws`, `/dump`, `/api/*`) para o painel de controle, inspeção de dump e overlays do OBS. |
 
 Todos os endpoints locais e WebSockets validam os cabeçalhos `Origin` e
 `Sec-Fetch-Site` (contra CSRF e Cross-Site WebSocket Hijacking); requisições
@@ -61,6 +61,7 @@ navegações e mensagens IPC a essa origem e desativa DevTools e objetos de host
 | Destino | Quando é acionado | Dados enviados |
 |---|---|---|
 | `https://deadlock-gsi.dgleatch.workers.dev` (`/activate`, `/verify`, `/account/devices`, `/account/secondary/create`, `/account/secondary/revoke`, `/tunnel/provision`, `/assets/recipe`) | Ativação, verificação periódica de licença, aba **Conta → Dispositivos**, túnel automático ou sincronização de assets | Chave de licença, identificador de dispositivo em hash (`FNV-1a 64-bit` derivado do `MachineGuid` ou nome do computador, no formato `XXXX-XXXX-XXXX-XXXX`), nome do computador na ativação e porta local do overlay ao provisionar o túnel |
+| `https://deadlock-gsi.dgleatch.workers.dev/reports` | **Opcional / sob demanda** — apenas quando o usuário envia o formulário **Reportar Bug / Melhoria** no Launcher | Categoria, nome informado, contato opcional, título, descrição, versão/SO, diagnóstico sanitizado (chaves `DLGSI-*` mascaradas e caminhos de usuário anonimizados) e somente os anexos marcados pelo usuário (último dump JSON do GSI, logs/resumo ou minidump recente da Steam/Deadlock até 1,5 MB e `%TEMP%\deadlock-gsi.log`), encaminhados por e-mail para `leatch.contato@gmail.com` |
 | `https://api.github.com/repos/YoLeatch/GSI-DEADLOCK-Public/releases/latest` | Abertura do Launcher ou botão **Verificar atualizações** em **Ajuda** | Consulta pública GET (`If-None-Match` / `ETag`, sem token nem dados pessoais) para verificar se há versão mais recente |
 | `https://github.com/YoLeatch/GSI-DEADLOCK-Public/releases/download/...` (`objects.githubusercontent.com` / `release-assets.githubusercontent.com`) | **Opcional** — apenas ao clicar em **Atualizar agora** no banner de atualização | Download do pacote `.zip` oficial e validação **obrigatória** contra `SHA256SUMS.txt` (SHA-256) antes da instalação; sem `SHA256SUMS.txt`, o Launcher redireciona para download manual no GitHub |
 | `https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe` | **Opcional** — apenas se você clicar para baixar/iniciar o túnel Cloudflare | Nenhum dado pessoal (apenas download HTTP padrão do binário oficial da Cloudflare) |
@@ -79,7 +80,9 @@ O Deadlock GSI **não**:
   área de transferência;
 - coleta senhas, cookies de navegador, tokens de login (Steam, Discord ou
   outros) ou histórico de navegação;
-- envia telemetria de uso fora do contexto de licenciamento descrito acima;
+- envia telemetria de uso ou relatórios de erro em segundo plano sem ação
+  explícita do usuário (o envio de bug/logs em **Reportar** só acontece ao
+  clicar em **Enviar relatório**);
 - transmite o `MachineGuid` bruto do Windows (apenas um hash curto
   `XXXX-XXXX-XXXX-XXXX` usado para vincular a chave ao dispositivo);
 - mantém serviços em segundo plano ocultos após fechar o Launcher e descarregar
@@ -91,6 +94,9 @@ O Deadlock GSI **não**:
   `%APPDATA%\DeadlockGSI\license.json`);
 - Configurações do usuário em `%LOCALAPPDATA%\DeadlockGSI\settings.json`;
 - Apelidos locais de jogadores em `%LOCALAPPDATA%\DeadlockGSI\player_aliases.json`;
+- Último dump local do jogo (sobrescrito periodicamente em partida, usado para
+  anexo opcional no formulário **Reportar**) em
+  `%LOCALAPPDATA%\DeadlockGSI\last_gsi_dump.json`;
 - Log de diagnóstico em `%TEMP%\deadlock-gsi.log`.
 
 ---
@@ -122,7 +128,7 @@ a assinatura **SHA-256** publicada junto à release.
 No PowerShell (Windows), execute no diretório onde baixou o pacote:
 
 ```powershell
-Get-FileHash .\DeadlockGSI-v0.13.5-win64.zip -Algorithm SHA256
+Get-FileHash .\DeadlockGSI-v0.14.0-win64.zip -Algorithm SHA256
 ```
 
 Compare o hash exibido com o arquivo `SHA256SUMS.txt` (ou a nota da release
@@ -142,6 +148,7 @@ comprometimento, **não abra uma issue pública com detalhes exploráveis**.
 
 Entre em contato de forma privada com o mantenedor:
 
+- E-mail de contato: [leatch.contato@gmail.com](mailto:leatch.contato@gmail.com)
 - GitHub: [https://github.com/YoLeatch](https://github.com/YoLeatch)
 - Se o repositório público estiver habilitado com **Private Vulnerability
   Reporting**, use a aba **Security → Report a vulnerability**.

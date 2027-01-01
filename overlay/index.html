@@ -2,213 +2,316 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Deadlock GSI - dump</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leatch - GSI · Dump da Partida</title>
     <style>
+        :root {
+            --bg-lowest: #0C0F09;
+            --bg-surface: #11140E;
+            --bg-panel: #1A1D16;
+            --bg-elevated: #22261E;
+            --border: #3F4948;
+            --border-soft: #2C3433;
+            --text: #E2E4D9;
+            --text-muted: #9BA5A4;
+            --primary: #93D2CE;
+            --on-primary: #003735;
+            --ok: #81D997;
+            --warn: #FFB877;
+            --err: #FFB4AB;
+            --amber: #FFB877;
+            --sapphire: #93D2CE;
+        }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html, body { height: 100%; }
 
         body {
-            background: #101010;
-            color: #cfcfcf;
-            font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+            background: var(--bg-surface);
+            color: var(--text);
+            font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
             font-size: 12px;
-            line-height: 1.45;
+            line-height: 1.48;
+            display: flex;
+            flex-direction: column;
         }
 
-        #status {
+        #toolbar {
             position: sticky;
             top: 0;
-            z-index: 1;
+            z-index: 20;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--bg-lowest);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 0.02em;
+            margin-right: 4px;
+            white-space: nowrap;
+        }
+
+        .status-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-soft);
+            border-radius: 4px;
+            padding: 3px 8px;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--warn);
+            flex-shrink: 0;
+        }
+        .dot.online { background: var(--ok); }
+        .dot.offline { background: var(--err); }
+
+        #status-text { color: var(--text-muted); white-space: nowrap; }
+        #status-text.online { color: var(--ok); }
+        #status-text.offline { color: var(--err); }
+        #meta-info { color: var(--text-muted); white-space: nowrap; font-size: 11px; }
+        #hold-note { color: var(--warn); white-space: nowrap; font-size: 11px; }
+
+        .toolbar-spacer { flex: 1 1 auto; }
+
+        #filter-input {
+            width: 210px;
+            max-width: 100%;
+            font: inherit;
+            font-size: 11px;
+            color: var(--text);
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 4px 8px;
+            outline: none;
+        }
+        #filter-input:focus { border-color: var(--primary); }
+        #filter-input::placeholder { color: #717C7B; }
+
+        .btn-group {
+            display: inline-flex;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .btn-group button {
+            border: none;
+            border-right: 1px solid var(--border);
+            border-radius: 0;
+        }
+        .btn-group button:last-child { border-right: none; }
+
+        button.ctrl {
+            font: inherit;
+            font-size: 11px;
+            color: var(--text);
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 4px 9px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+        }
+        button.ctrl:hover {
+            background: var(--bg-elevated);
+            border-color: var(--primary);
+        }
+        button.ctrl.active {
+            background: var(--primary);
+            color: var(--on-primary);
+            border-color: var(--primary);
+            font-weight: 700;
+        }
+        button.ctrl.warn-active {
+            background: var(--warn);
+            color: #2B1800;
+            border-color: var(--warn);
+            font-weight: 700;
+        }
+
+        #summary-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border-soft);
+        }
+        .sum-card {
+            background: var(--bg-lowest);
+            border: 1px solid var(--border-soft);
+            border-radius: 4px;
+            padding: 6px 8px;
+            min-width: 0;
+        }
+        .sum-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+        .sum-val {
+            font-size: 12px;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sum-val.ok { color: var(--ok); }
+        .sum-val.warn { color: var(--warn); }
+        .sum-val.primary { color: var(--primary); }
+
+        #view-container {
+            flex: 1 1 auto;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0;
+            min-height: 0;
+        }
+        #view-container.mode-split {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+        .pane {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+            border-right: 1px solid var(--border-soft);
+        }
+        .pane:last-child { border-right: none; }
+        .pane-head {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 4px 8px;
-            background: #000;
-            border-bottom: 1px solid #333;
-            color: #888;
+            justify-content: space-between;
+            padding: 5px 12px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border-soft);
+            color: var(--text-muted);
+            font-size: 11px;
         }
-        #status-text.online { color: #8fbf8f; }
-        #status-text.offline { color: #c98a8a; }
-        #hold-note { color: #d9c46a; }
+        .pane-head strong { color: var(--primary); font-weight: 600; }
 
-        #pause {
-            margin-left: auto;
-            font: inherit;
-            color: #cfcfcf;
-            background: #1c1c1c;
-            border: 1px solid #444;
-            border-radius: 3px;
-            padding: 1px 8px;
-            cursor: pointer;
-        }
-        #pause:hover { border-color: #888; }
-        #pause.active {
-            color: #101010;
-            background: #d9c46a;
-            border-color: #d9c46a;
-        }
-
-        #dump {
-            padding: 8px;
+        pre.code-view {
+            flex: 1 1 auto;
+            margin: 0;
+            padding: 10px 12px 28px;
             white-space: pre-wrap;
             overflow-wrap: anywhere;
+            overflow-y: auto;
             tab-size: 4;
+            color: var(--text);
+            background: var(--bg-surface);
+        }
+        #raw {
+            color: #C7D0CF;
+            background: var(--bg-lowest);
         }
 
-        #raw {
-            padding: 0 8px 24px;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-            color: #777;
+        [hidden] { display: none !important; }
+
+        @media (max-width: 900px) {
+            #view-container.mode-split {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .pane { border-right: none; border-bottom: 1px solid var(--border-soft); }
         }
-        #raw summary { color: #5a5a5a; cursor: pointer; padding: 8px 0; }
     </style>
 </head>
 <body>
-    <div id="status">
-        <span id="status-text" class="offline">ws://127.0.0.1:31337 - desconectado</span>
+    <header id="toolbar">
+        <span class="brand">Leatch - GSI /dump</span>
+        <div class="status-wrap">
+            <span id="status-dot" class="dot offline"></span>
+            <span id="status-text" class="offline">ws://127.0.0.1:31337 - desconectado</span>
+        </div>
+        <span id="meta-info">0 frames</span>
         <span id="hold-note"></span>
-        <button id="pause" type="button">Pausar (P)</button>
-        <details id="rawbox" open style="margin-left: auto; position: relative; top: 0;">
-            <summary style="cursor: pointer; color: #888; padding: 4px 8px; font-size: 11px;"><b>JSON CRUD ou</b></summary>
-            <details id="formattedbox" style="margin-left: 10px; background: #1a1a1a; border: 1px solid #444; border-radius: 3px;">
-                <summary style="cursor: pointer; color: #888; padding: 6px 8px; font-size: 11px;"><b>FORMATAÇÃO EXPLÍCITA</b></summary>
-                <pre id="dump" style="padding: 8px; background: #101010;">aguardando dados...</pre>
-            </details>
-        </details>
-    </div>
-    <details id="rawdetails" open style="position: sticky; top: 0; background: #1a1a1a; border: 1px solid #444; border-radius: 3px; z-index: 0; margin-top: 4px;">
-        <summary style="cursor: pointer; color: #888; padding: 6px 8px; font-size: 11px;">JSON RUIM (Raw) - DOCTRINÉRIA DE CAMPOS ESCALARES</summary>
-        <pre id="raw" style="max-height: 200px; overflow-y: auto; padding: 8px; background: #0e0e0e; font-size: 11px; color: #777;">aguardando dados...</pre>
-    </details>
+        <span class="toolbar-spacer"></span>
+        <input id="filter-input" type="search" placeholder="Filtrar jogador/herói/time/lane..." aria-label="Filtrar jogadores">
+        <div class="btn-group" role="tablist" aria-label="Modo de visualização">
+            <button id="mode-formatted" class="ctrl active" type="button">Formatado</button>
+            <button id="mode-raw" class="ctrl" type="button">JSON Bruto</button>
+            <button id="mode-split" class="ctrl" type="button">Dividido</button>
+        </div>
+        <button id="pause" class="ctrl" type="button">Pausar (P)</button>
+        <button id="copy-dump" class="ctrl" type="button">Copiar Formatado</button>
+        <button id="copy-json" class="ctrl" type="button">Copiar JSON</button>
+        <button id="download-json" class="ctrl" type="button">Baixar .json</button>
+    </header>
+
+    <section id="summary-bar" aria-label="Resumo da partida">
+        <div class="sum-card"><div class="sum-label">Partida</div><div class="sum-val" id="sum-match">-</div></div>
+        <div class="sum-card"><div class="sum-label">Estado</div><div class="sum-val" id="sum-state">aguardando</div></div>
+        <div class="sum-card"><div class="sum-label">Relógio</div><div class="sum-val primary" id="sum-clock">0.0s</div></div>
+        <div class="sum-card"><div class="sum-label">Almas (Amber / Sapphire)</div><div class="sum-val" id="sum-souls">-</div></div>
+        <div class="sum-card"><div class="sum-label">Lanes</div><div class="sum-val" id="sum-lanes">-</div></div>
+        <div class="sum-card"><div class="sum-label">Objetivos</div><div class="sum-val" id="sum-objectives">-</div></div>
+        <div class="sum-card"><div class="sum-label">Espectador</div><div class="sum-val" id="sum-spectating">-</div></div>
+        <div class="sum-card"><div class="sum-label">Quickbuy</div><div class="sum-val" id="sum-quickbuy">-</div></div>
+    </section>
+
+    <main id="view-container" class="mode-formatted">
+        <section class="pane" id="pane-formatted">
+            <div class="pane-head">
+                <strong>Dump Estruturado (100% do payload)</strong>
+                <span id="formatted-count">aguardando...</span>
+            </div>
+            <pre id="dump" class="code-view">aguardando dados...</pre>
+        </section>
+        <section class="pane" id="pane-raw" hidden>
+            <div class="pane-head">
+                <strong>JSON Bruto (payload original)</strong>
+                <span id="raw-size">0 B</span>
+            </div>
+            <pre id="raw" class="code-view">aguardando dados...</pre>
+        </section>
+    </main>
 
     <script>
         // ============================================================================
-        // Deadlock GSI - Dump completo de dados do GSI
+        // Leatch - GSI · Página de inspeção /dump (sem dependências externas)
         // ============================================================================
-        // Conecta ao WebSocket do GSI e atualiza a URL pela /api/status do servidor.
-        // Em file:// usa o endereco padrao; em HTTP usa gsi_url da configuracao atual.
-        // ============================================================================
-        let STATUS_URL = 'ws://127.0.0.1:31337';
-        const statusEl = document.getElementById('status-text');
-        const holdNote = document.getElementById('hold-note');
-        const pauseBtn = document.getElementById('pause');
-        const dumpEl = document.getElementById('dump');
-        const rawBox = document.getElementById('rawbox');
-        const rawEl = document.getElementById('raw');
-
         const TEAM_NAMES = { 2: 'Amber', 3: 'Sapphire' };
-        const LINE_WIDTH = 150;
+        const OBSERVER_MODES = { 0: 'NONE', 1: 'FIXED', 2: 'IN_EYE', 3: 'CHASE', 4: 'ROAMING' };
+        const LANE_PAIR_NAMES = { 0: 'Esq', 1: 'Meio', 2: 'Dir' };
+        const ASSIGNED_LANE_NAMES = { 1: 'Esq/Yellow', 4: 'Meio/Blue', 6: 'Dir/Green' };
+        const LINE_WIDTH = 148;
 
-        let ws = null;
-
-        // O dump chega varias vezes por segundo e trocar o textContent apaga
-        // a selecao no meio do arrasto, impedindo copiar um trecho. Por isso
-        // os frames ficam represados enquanto o dump esta pausado (botao ou
-        // tecla P) ou enquanto houver texto selecionado em #dump / #raw.
-        let paused = false;
-        let latestFrame = null;   // ultimo frame recebido, para retomar dele
-        let pending = 0;          // frames que chegaram enquanto represado
-
-        function setStatus(text, state) {
-            statusEl.textContent = text;
-            statusEl.className = state;
-        }
-
-        function selectedInDump() {
-            const selection = window.getSelection();
-            if (!selection || selection.isCollapsed || !selection.rangeCount) return false;
-            const anchor = selection.anchorNode;
-            const focus = selection.focusNode;
-            return (dumpEl.contains(anchor) && dumpEl.contains(focus)) ||
-                   (rawEl.contains(anchor) && rawEl.contains(focus));
-        }
-
-        function isHolding() {
-            return paused || selectedInDump();
-        }
-
-        function paint(data) {
-            // JSON crú completo (100% do payload) - NATURAL FIELD LINES logic:
-            // All scalar fields and scalar arrays are formatted; objects are wrapped.
-            dumpEl.textContent = formatDump(data);
-            // JSON formatado - SEJA SEGURO SOB O SIGNIFICADO:
-            // Não confiando na heap/originality of fields:
-            rawEl.textContent = JSON.stringify(data, null, 2);
-            rawBox.style.display = '';
-        }
-
-        function updateHoldUi() {
-            holdNote.textContent = paused
-                ? '\u00b7 pausado'
-                : (selectedInDump() ? '\u00b7 selecao retida' : '');
-            pauseBtn.classList.toggle('active', paused);
-            pauseBtn.textContent = paused ? 'Retomar (P)' : 'Pausar (P)';
-            pauseBtn.title = pending > 0
-                ? pending + ' frame(s) novo(s) esperando'
-                : 'Congela o dump para copiar sem perder a selecao';
-            // Atualizar summary text se box estiver aberto
-            const dumpOpened = document.getElementById('formattedbox').open;
-            const rawOpened = document.getElementById('rawdetails').open;
-            if (dumpOpened) {
-                document.querySelector('#formattedbox > summary').textContent = 'FORMATAÇÃO EXPLÍCITA (aberto)';
-            } else {
-                document.querySelector('#formattedbox > summary').textContent = 'FORMATAÇÃO EXPLÍCITA';
-            }
-            if (rawOpened) {
-                document.querySelector('#rawdetails > summary').textContent = 'JSON CRUD RUIM FIELD LINES: CONFIRMADO 100% (aberto)';
-            } else {
-                document.querySelector('#rawdetails > summary').textContent = 'JSON CRUD RUIM FIELD LINES: 100% CONFIRMADO';
-            }
-        }
-
-        function resume() {
-            pending = 0;
-            if (latestFrame) paint(latestFrame);
-            updateHoldUi();
-        }
-
-        function togglePause() {
-            paused = !paused;
-            if (!paused) resume();
-            else updateHoldUi();
-        }
-
-        function receiveFrame(data) {
-            latestFrame = data;
-            if (isHolding()) {
-                pending++;
-                updateHoldUi();
-                return;
-            }
-            pending = 0;
-            paint(data);
-        }
-
-        pauseBtn.addEventListener('click', togglePause);
-
-        document.addEventListener('keydown', (event) => {
-            if (event.ctrlKey || event.metaKey || event.altKey) return;
-            if (event.key === 'p' || event.key === 'P') togglePause();
-        });
-
-        // Ao soltar a selecao o dump volta a acompanhar o jogo sozinho.
-        document.addEventListener('selectionchange', () => {
-            if (!isHolding() && pending > 0) resume();
-            else updateHoldUi();
-        });
+        const KNOWN_ROOT_KEYS = new Set([
+            'players', 'type', 'schema_revision',
+            'key_events', 'objectives', 'spectating', 'quickbuy'
+        ]);
+        const KNOWN_PLAYER_KEYS = new Set([
+            'name', 'hero', 'hero_id', 'team', 'id', 'steam_id', 'display_name',
+            'lane_pair', 'lane_order', 'assigned_lane', 'pos',
+            'powerup_details', 'ability_damage', 'item_damage',
+            'skills', 'abilities', 'items', 'quickbuy', 'quickbuy_sell'
+        ]);
 
         function quote(value) {
             return `"${String(value)}"`;
         }
 
-        // Valor escalar pronto para o dump. Chaves *_bits saem em hexa, porque
-        // em decimal nao dizem nada.
+        // Valor escalar pronto para o dump. Chaves *_bits saem em hexa.
         function scalarText(key, value) {
             if (typeof value === 'string') return quote(value);
             if (typeof value === 'boolean') return String(value);
             if (typeof value === 'number') {
-                if (key.endsWith('_bits')) {
+                if (!Number.isFinite(value)) return 'null';
+                if (key && key.endsWith('_bits')) {
                     return '0x' + (value >>> 0).toString(16).toUpperCase().padStart(8, '0');
                 }
                 return Number.isInteger(value) ? String(value) : value.toFixed(2);
@@ -219,16 +322,9 @@
 
         function isScalarArray(value) {
             return Array.isArray(value) &&
-                   value.every(entry => entry === null || typeof entry !== 'object');
+                value.every((entry) => entry === null || typeof entry !== 'object');
         }
 
-        function isObjectArray(value) {
-            return Array.isArray(value) && value.length > 0 &&
-                   value.every(entry => entry && typeof entry === 'object' &&
-                                        !Array.isArray(entry));
-        }
-
-        // Quebra uma lista de "chave=valor" em linhas de ate LINE_WIDTH.
         function wrapFields(parts, indent) {
             const lines = [];
             let line = indent;
@@ -244,14 +340,12 @@
             return lines;
         }
 
-        // Todos os campos escalares (e arrays de escalares) do objeto. Campos
-        // novos no payload aparecem aqui sem precisar mudar esta pagina.
         function fieldLines(object, indent, skip) {
             const parts = [];
             for (const [key, value] of Object.entries(object)) {
                 if (skip && skip.has(key)) continue;
                 if (Array.isArray(value)) {
-                    if (!isScalarArray(value)) continue;  // arrays de objeto: abaixo
+                    if (!isScalarArray(value)) continue;
                     parts.push(`${key}=${JSON.stringify(value)}`);
                     continue;
                 }
@@ -261,26 +355,89 @@
             return wrapFields(parts, indent);
         }
 
+        function formatGenericObject(label, obj, indent, lines) {
+            if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+            lines.push(`${indent}${label}:`);
+            lines.push(...fieldLines(obj, indent + '  ', null));
+            for (const [key, value] of Object.entries(obj)) {
+                if (Array.isArray(value) && !isScalarArray(value)) {
+                    formatObjectArray(key, value, indent + '  ', lines);
+                } else if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+                    formatGenericObject(key, value, indent + '  ', lines);
+                }
+            }
+        }
+
+        function formatObjectArray(label, list, indent, lines) {
+            if (!Array.isArray(list)) return;
+            lines.push(`${indent}${label}: ${list.length}`);
+            list.forEach((entry, index) => {
+                if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+                    lines.push(`${indent}  [${index}] ${scalarText('', entry)}`);
+                    return;
+                }
+                const parts = [];
+                const nested = [];
+                for (const [key, value] of Object.entries(entry)) {
+                    if (Array.isArray(value) && !isScalarArray(value)) {
+                        nested.push([key, value, true]);
+                    } else if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+                        nested.push([key, value, false]);
+                    } else if (Array.isArray(value)) {
+                        parts.push(`${key}=${JSON.stringify(value)}`);
+                    } else {
+                        parts.push(`${key}=${scalarText(key, value)}`);
+                    }
+                }
+                lines.push(`${indent}  [${index}] ${parts.join(' ')}`);
+                for (const [k, v, isArr] of nested) {
+                    if (isArr) formatObjectArray(k, v, indent + '    ', lines);
+                    else formatGenericObject(k, v, indent + '    ', lines);
+                }
+            });
+        }
+
         function formatAbilityArray(label, list, lines) {
+            if (!Array.isArray(list)) return;
             lines.push(`    ${label}: ${list.length}`);
             list.forEach((ability, index) => {
-                const parts = Object.entries(ability).map(([key, value]) =>
-                    `${key}=${scalarText(key, value)}`);
-                lines.push(`      [${index}] ${parts.join(' ')}`);
-                // Mostra os campos recursivamente se for um objeto complexo
-                Object.entries(ability).forEach(([key, value]) => {
-                    if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-                        const objParts = Object.entries(value).map(([k, v]) =>
-                            `      ${k}=${scalarText(k, v)}`);
-                        lines.push(...objParts);
+                if (!ability || typeof ability !== 'object') return;
+                const parts = [];
+                const nested = [];
+                for (const [key, value] of Object.entries(ability)) {
+                    if (value !== null && typeof value === 'object') {
+                        nested.push([key, value]);
+                    } else {
+                        parts.push(`${key}=${scalarText(key, value)}`);
                     }
-                });
+                }
+                lines.push(`      [${index}] ${parts.join(' ')}`);
+                for (const [k, v] of nested) {
+                    if (Array.isArray(v)) formatObjectArray(k, v, '        ', lines);
+                    else formatGenericObject(k, v, '        ', lines);
+                }
+            });
+        }
+
+        function formatQuickbuyList(label, list, indent, lines) {
+            if (!Array.isArray(list) || list.length === 0) return;
+            lines.push(`${indent}${label}: ${list.length}`);
+            list.forEach((item, index) => {
+                if (!item || typeof item !== 'object') return;
+                const name = item.name || item.item_id || item.id || '(item)';
+                const cost = Number.isFinite(item.cost) ? `cost=${item.cost}` : 'cost=0';
+                const extra = [];
+                if (item.id !== undefined) extra.push(`id=${scalarText('id', item.id)}`);
+                if (item.item_id !== undefined) extra.push(`item_id=${scalarText('item_id', item.item_id)}`);
+                if (item.category !== undefined) extra.push(`cat=${scalarText('category', item.category)}`);
+                if (item.tier !== undefined) extra.push(`tier=${scalarText('tier', item.tier)}`);
+                if (item.token !== undefined) extra.push(`token=${scalarText('token', item.token)}`);
+                lines.push(`${indent}  [${index}] ${quote(name)} ${cost} ${extra.join(' ')}`.trimEnd());
             });
         }
 
         function formatPowerupDetails(list, lines) {
             if (!Array.isArray(list) || list.length === 0) return;
-
             lines.push(`    powerup_details: ${list.length}`);
             list.forEach((powerup, index) => {
                 const name = powerup.name || '(powerup)';
@@ -291,9 +448,38 @@
                     ? powerup.duration.toFixed(2)
                     : '0.00';
                 const permanent = powerup.permanent ? '  permanente' : '';
-                lines.push(`      [${index}] ${name}  ` +
-                           `restante=${remaining}s  duracao=${duration}s${permanent}`);
+                lines.push(`      [${index}] ${name}  restante=${remaining}s  duracao=${duration}s${permanent}`);
             });
+        }
+
+        function laneLabel(player) {
+            const parts = [];
+            if (Number.isInteger(player.lane_pair) && player.lane_pair >= 0) {
+                const pName = LANE_PAIR_NAMES[player.lane_pair] || `P${player.lane_pair + 1}`;
+                parts.push(`lane_pair=${player.lane_pair}(${pName})`);
+            } else {
+                parts.push(`lane_pair=${player.lane_pair !== undefined ? player.lane_pair : -1}`);
+            }
+            parts.push(`lane_order=${player.lane_order !== undefined ? player.lane_order : -1}`);
+            if (player.assigned_lane !== undefined) {
+                const aName = ASSIGNED_LANE_NAMES[player.assigned_lane] || `L${player.assigned_lane}`;
+                parts.push(`assigned_lane=${player.assigned_lane}(${aName})`);
+            }
+            return parts.join(' ');
+        }
+
+        function playerMatchesFilter(player, query) {
+            if (!query) return true;
+            const q = String(query).trim().toLowerCase();
+            if (!q) return true;
+            const teamName = TEAM_NAMES[player.team] || '';
+            const pairName = LANE_PAIR_NAMES[player.lane_pair] || '';
+            const assignedName = ASSIGNED_LANE_NAMES[player.assigned_lane] || '';
+            const haystack = [
+                player.hero, player.name, player.display_name, player.steam_id,
+                String(player.id), teamName, pairName, assignedName
+            ].filter(Boolean).join(' ').toLowerCase();
+            return haystack.includes(q);
         }
 
         function formatPlayer(player, index) {
@@ -302,45 +488,110 @@
             const header = player.hero
                 ? `${player.hero} (${player.hero_id})`
                 : `hero_id=${player.hero_id}`;
+            const flags = [];
+            if (player.is_local) flags.push('[LOCAL]');
+            if (player.is_spectated) flags.push('[SPECTATED]');
+            if (player.alive === false) flags.push('[MORTO]');
+            if (player.has_rejuvenator) flags.push('[REJUV]');
 
             const displayName = player.display_name || player.name || '(sem nome)';
-            lines.push(`[${index}] ${displayName}`);
-            lines.push(`    ${header}  team=${player.team}${team}  ` +
-                       `id=${player.id}  steam_id=${player.steam_id}`);
+            lines.push(`[${index}] ${displayName}${flags.length ? ' ' + flags.join(' ') : ''}`);
+            lines.push(`    ${header}  team=${player.team}${team}  id=${player.id}  steam_id=${player.steam_id}`);
 
-            // Mostra TODOS os campos do player, SEM FILTRAR:
-            // fieldLines agora mostra tudo (veja a lógica de wrapFields)
-            lines.push(...fieldLines(player, '    ',
-                new Set(['name', 'hero', 'hero_id', 'team', 'id', 'steam_id',
-                         'skills', 'abilities', 'items', 'display_name'])));
+            const metaLine = [laneLabel(player)];
+            if (player.pos && typeof player.pos === 'object') {
+                const px = Number.isFinite(player.pos.x) ? player.pos.x.toFixed(1) : '0.0';
+                const py = Number.isFinite(player.pos.y) ? player.pos.y.toFixed(1) : '0.0';
+                const pz = Number.isFinite(player.pos.z) ? player.pos.z.toFixed(1) : '0.0';
+                metaLine.push(`pos=(${px}, ${py}, ${pz})`);
+            }
+            lines.push(`    ${metaLine.join('  ')}`);
+
+            lines.push(...fieldLines(player, '    ', KNOWN_PLAYER_KEYS));
 
             formatPowerupDetails(player.powerup_details || [], lines);
-            formatAbilityArray('ability_damage', player.ability_damage || [], lines);
-            formatAbilityArray('item_damage', player.item_damage || [], lines);
+            formatObjectArray('ability_damage', player.ability_damage || [], '    ', lines);
+            formatObjectArray('item_damage', player.item_damage || [], '    ', lines);
             formatAbilityArray('skills', player.skills || [], lines);
             formatAbilityArray('abilities', player.abilities || [], lines);
             formatAbilityArray('items', player.items || [], lines);
+            formatQuickbuyList('quickbuy', player.quickbuy || [], '    ', lines);
+            formatQuickbuyList('quickbuy_sell', player.quickbuy_sell || [], '    ', lines);
+
+            for (const [key, value] of Object.entries(player)) {
+                if (KNOWN_PLAYER_KEYS.has(key)) continue;
+                if (Array.isArray(value) && !isScalarArray(value)) {
+                    formatObjectArray(key, value, '    ', lines);
+                } else if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+                    formatGenericObject(key, value, '    ', lines);
+                }
+            }
 
             return lines.join('\n');
         }
 
-        function formatDump(data) {
+        function formatDump(data, filterQuery) {
             if (!data || (data.status && !data.type)) {
                 const status = data && data.status ? data.status : 'sem dados';
                 return `status: ${status}\n(sem estado de jogo ainda)`;
             }
 
-            const players = data.players || [];
+            const players = Array.isArray(data.players) ? data.players : [];
             const lines = [];
 
             lines.push(`type=${data.type}  schema_revision=${data.schema_revision}`);
+            lines.push(...fieldLines(data, '', KNOWN_ROOT_KEYS));
 
-            // Metadados da partida: tudo que nao for a lista de jogadores.
-            lines.push(...fieldLines(data, '',
-                new Set(['players', 'type', 'schema_revision'])));
-            lines.push(`players: ${players.length}`);
+            if (data.key_events && typeof data.key_events === 'object') {
+                lines.push(`key_events: toggle=${scalarText('toggle', data.key_events.toggle)} reset=${scalarText('reset', data.key_events.reset)}`);
+            }
+            if (data.objectives && typeof data.objectives === 'object') {
+                lines.push('objectives:');
+                if (data.objectives.rift && typeof data.objectives.rift === 'object') {
+                    lines.push(...fieldLines(data.objectives.rift, '  rift: ', null));
+                }
+                if (data.objectives.midboss && typeof data.objectives.midboss === 'object') {
+                    lines.push(...fieldLines(data.objectives.midboss, '  midboss: ', null));
+                }
+                for (const [key, val] of Object.entries(data.objectives)) {
+                    if (key === 'rift' || key === 'midboss') continue;
+                    if (val && typeof val === 'object' && !Array.isArray(val)) {
+                        formatGenericObject(key, val, '  ', lines);
+                    }
+                }
+            }
+            if (data.spectating && typeof data.spectating === 'object') {
+                const sp = data.spectating;
+                const modeLabel = OBSERVER_MODES[sp.mode] ? `${sp.mode}(${OBSERVER_MODES[sp.mode]})` : String(sp.mode);
+                lines.push(
+                    `spectating: active=${Boolean(sp.active)} player_id=${scalarText('player_id', sp.player_id)} ` +
+                    `steam_id=${scalarText('steam_id', sp.steam_id)} mode=${modeLabel}`
+                );
+            }
+            if (data.quickbuy && typeof data.quickbuy === 'object') {
+                const qb = data.quickbuy;
+                lines.push(
+                    `quickbuy: count=${scalarText('count', qb.count)} total_cost=${scalarText('total_cost', qb.total_cost)} ` +
+                    `auto_purchase=${Boolean(qb.auto_purchase)} auto_queue_build=${Boolean(qb.auto_queue_build)}`
+                );
+                formatQuickbuyList('queue', qb.queue || [], '  ', lines);
+                formatQuickbuyList('sell_queue', qb.sell_queue || [], '  ', lines);
+            }
 
-            players.forEach((player, index) => {
+            // Quaisquer objetos/arrays desconhecidos futuros na raiz aparecem automaticamente.
+            for (const [key, value] of Object.entries(data)) {
+                if (KNOWN_ROOT_KEYS.has(key)) continue;
+                if (Array.isArray(value) && !isScalarArray(value)) {
+                    formatObjectArray(key, value, '', lines);
+                } else if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+                    formatGenericObject(key, value, '', lines);
+                }
+            }
+
+            const filtered = players.filter((p) => playerMatchesFilter(p, filterQuery));
+            lines.push(`players: ${filtered.length}/${players.length}`);
+
+            filtered.forEach((player, index) => {
                 lines.push('');
                 lines.push(formatPlayer(player, index));
             });
@@ -348,28 +599,271 @@
             if (players.length === 0) {
                 lines.push('');
                 lines.push('(nenhum player_controller encontrado - menu, lobby ou entity system sem probe)');
+            } else if (filtered.length === 0) {
+                lines.push('');
+                lines.push(`(nenhum jogador corresponde ao filtro "${filterQuery}")`);
             }
 
             return lines.join('\n');
         }
 
-        const pageToken = (typeof URLSearchParams === 'function' && location.search)
-            ? (new URLSearchParams(location.search).get('token') || '')
-            : '';
+        function formatBytes(bytes) {
+            if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        function formatClock(sec) {
+            const s = Number(sec);
+            if (!Number.isFinite(s) || s < 0) return '0.0s';
+            const mins = Math.floor(s / 60);
+            const rem = s - mins * 60;
+            if (mins > 0) return `${mins}:${rem.toFixed(0).padStart(2, '0')} (${s.toFixed(1)}s)`;
+            return `${s.toFixed(1)}s`;
+        }
+
+        // Runtime DOM + WebSocket
+        let STATUS_URL = 'ws://127.0.0.1:31337';
+        const statusDot = document.getElementById('status-dot');
+        const statusEl = document.getElementById('status-text');
+        const metaInfo = document.getElementById('meta-info');
+        const holdNote = document.getElementById('hold-note');
+        const filterInput = document.getElementById('filter-input');
+        const pauseBtn = document.getElementById('pause');
+        const modeFormattedBtn = document.getElementById('mode-formatted');
+        const modeRawBtn = document.getElementById('mode-raw');
+        const modeSplitBtn = document.getElementById('mode-split');
+        const copyDumpBtn = document.getElementById('copy-dump');
+        const copyJsonBtn = document.getElementById('copy-json');
+        const downloadJsonBtn = document.getElementById('download-json');
+        const viewContainer = document.getElementById('view-container');
+        const paneFormatted = document.getElementById('pane-formatted');
+        const paneRaw = document.getElementById('pane-raw');
+        const formattedCountEl = document.getElementById('formatted-count');
+        const rawSizeEl = document.getElementById('raw-size');
+        const dumpEl = document.getElementById('dump');
+        const rawEl = document.getElementById('raw');
+
+        let viewMode = 'formatted';
+        let paused = false;
+        let latestFrame = null;
+        let latestRawText = '';
+        let frameCount = 0;
+        let pending = 0;
+        let ws = null;
+
+        function setStatus(text, state) {
+            statusEl.textContent = text;
+            statusEl.className = state || '';
+            statusDot.className = 'dot' + (state ? ' ' + state : '');
+        }
+
+        function setSum(id, text, cls) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = text;
+            el.className = 'sum-val' + (cls ? ' ' + cls : '');
+        }
+
+        function updateSummary(data) {
+            if (!data || !data.type) {
+                setSum('sum-match', '-');
+                setSum('sum-state', (data && data.status) ? data.status : 'aguardando', 'warn');
+                setSum('sum-clock', '0.0s', 'primary');
+                setSum('sum-souls', '-');
+                setSum('sum-lanes', '-');
+                setSum('sum-objectives', '-');
+                setSum('sum-spectating', '-');
+                setSum('sum-quickbuy', '-');
+                return;
+            }
+            setSum('sum-match', data.match_id ? '#' + data.match_id : 'sem id');
+            setSum('sum-state', `${data.state_name || 'unknown'} (${data.state !== undefined ? data.state : '-'})`, data.state === 7 ? 'ok' : 'warn');
+            setSum('sum-clock', formatClock(data.match_time), 'primary');
+            const ag = Number(data.amber_gold) || 0;
+            const sg = Number(data.sapphire_gold) || 0;
+            const diff = ag - sg;
+            setSum('sum-souls', `${ag.toLocaleString('pt-BR')} vs ${sg.toLocaleString('pt-BR')} (${diff >= 0 ? '+' : ''}${diff.toLocaleString('pt-BR')})`);
+            setSum(
+                'sum-lanes',
+                `${data.lane_source || 'nenhuma'} · ${data.lane_pairs_locked ? 'travado' : 'calibrando'}`,
+                data.lane_pairs_locked ? 'ok' : 'warn'
+            );
+            const riftText = data.objectives && data.objectives.rift ? (data.objectives.rift.text || data.objectives.rift.mode || '-') : '-';
+            const mbText = data.objectives && data.objectives.midboss ? (data.objectives.midboss.text || data.objectives.midboss.state || '-') : '-';
+            setSum('sum-objectives', `Rift: ${riftText} | Mid: ${mbText}`);
+            if (data.spectating && data.spectating.active) {
+                const modeName = OBSERVER_MODES[data.spectating.mode] || String(data.spectating.mode);
+                setSum('sum-spectating', `ativo · ${modeName} (#${data.spectating.player_id})`, 'primary');
+            } else {
+                setSum('sum-spectating', 'inativo');
+            }
+            if (data.quickbuy) {
+                setSum('sum-quickbuy', `${data.quickbuy.count || 0} itens · ${(data.quickbuy.total_cost || 0).toLocaleString('pt-BR')} almas`);
+            } else {
+                setSum('sum-quickbuy', '-');
+            }
+        }
+
+        function selectedInDump() {
+            const selection = window.getSelection();
+            if (!selection || selection.isCollapsed || !selection.rangeCount) return false;
+            const anchor = selection.anchorNode;
+            const focus = selection.focusNode;
+            return (dumpEl.contains(anchor) && dumpEl.contains(focus)) ||
+                (rawEl.contains(anchor) && rawEl.contains(focus));
+        }
+
+        function isHolding() {
+            return paused || selectedInDump();
+        }
+
+        function paint(data) {
+            updateSummary(data);
+            const filter = filterInput ? filterInput.value : '';
+            if (viewMode === 'formatted' || viewMode === 'split') {
+                dumpEl.textContent = formatDump(data, filter);
+                const totalPlayers = data && Array.isArray(data.players) ? data.players.length : 0;
+                formattedCountEl.textContent = filter.trim()
+                    ? `filtro="${filter.trim()}" · ${totalPlayers} jogadores`
+                    : `${totalPlayers} jogadores`;
+            }
+            if (viewMode === 'raw' || viewMode === 'split') {
+                const pretty = JSON.stringify(data, null, 2);
+                rawEl.textContent = pretty;
+                rawSizeEl.textContent = formatBytes(pretty.length);
+            }
+            metaInfo.textContent = `${frameCount} frames · ${formatBytes(latestRawText.length)}`;
+        }
+
+        function updateHoldUi() {
+            holdNote.textContent = paused
+                ? '· pausado'
+                : (selectedInDump() ? '· seleção retida' : '');
+            pauseBtn.classList.toggle('warn-active', paused);
+            pauseBtn.textContent = paused ? 'Retomar (P)' : 'Pausar (P)';
+            pauseBtn.title = pending > 0
+                ? `${pending} frame(s) novo(s) aguardando`
+                : 'Congela o dump para copiar sem perder a seleção';
+        }
+
+        function setViewMode(nextMode) {
+            viewMode = nextMode;
+            modeFormattedBtn.classList.toggle('active', nextMode === 'formatted');
+            modeRawBtn.classList.toggle('active', nextMode === 'raw');
+            modeSplitBtn.classList.toggle('active', nextMode === 'split');
+            viewContainer.className = 'mode-' + nextMode;
+            paneFormatted.hidden = (nextMode === 'raw');
+            paneRaw.hidden = (nextMode === 'formatted');
+            if (latestFrame) paint(latestFrame);
+        }
+
+        function resume() {
+            pending = 0;
+            if (latestFrame) paint(latestFrame);
+            updateHoldUi();
+        }
+
+        function togglePause() {
+            paused = !paused;
+            if (!paused) resume();
+            else updateHoldUi();
+        }
+
+        async function copyText(text, btn) {
+            const orig = btn.textContent;
+            let ok = false;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                    ok = true;
+                }
+            } catch {}
+            if (!ok) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    ok = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                } catch {}
+            }
+            btn.textContent = ok ? 'Copiado!' : 'Falha';
+            setTimeout(() => { btn.textContent = orig; }, 1200);
+        }
+
+        function downloadDump() {
+            const text = latestFrame ? JSON.stringify(latestFrame, null, 2) : (latestRawText || '{}');
+            const matchId = (latestFrame && latestFrame.match_id) ? String(latestFrame.match_id) : 'sem-match';
+            const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+            const filename = `deadlock-gsi-dump-${matchId}-${stamp}.json`;
+            const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        pauseBtn.addEventListener('click', togglePause);
+        modeFormattedBtn.addEventListener('click', () => setViewMode('formatted'));
+        modeRawBtn.addEventListener('click', () => setViewMode('raw'));
+        modeSplitBtn.addEventListener('click', () => setViewMode('split'));
+        filterInput.addEventListener('input', () => {
+            if (latestFrame && (viewMode === 'formatted' || viewMode === 'split')) {
+                dumpEl.textContent = formatDump(latestFrame, filterInput.value);
+            }
+        });
+        copyDumpBtn.addEventListener('click', () => {
+            const txt = latestFrame ? formatDump(latestFrame, filterInput.value) : dumpEl.textContent;
+            copyText(txt, copyDumpBtn);
+        });
+        copyJsonBtn.addEventListener('click', () => {
+            const txt = latestFrame ? JSON.stringify(latestFrame, null, 2) : (latestRawText || '{}');
+            copyText(txt, copyJsonBtn);
+        });
+        downloadJsonBtn.addEventListener('click', downloadDump);
+
+        document.addEventListener('keydown', (event) => {
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const tag = event.target && event.target.tagName ? event.target.tagName.toUpperCase() : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (event.key === 'p' || event.key === 'P') togglePause();
+        });
+
+        document.addEventListener('selectionchange', () => {
+            if (!isHolding() && pending > 0) resume();
+            else updateHoldUi();
+        });
+
+        const params = (typeof URLSearchParams === 'function' && location.search)
+            ? new URLSearchParams(location.search)
+            : null;
+        const pageToken = params ? (params.get('token') || '') : '';
+        const wsOverride = params ? (params.get('ws') || '') : '';
         const withToken = (url) => {
             if (!pageToken) return url;
             return url + (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(pageToken);
         };
 
         async function resolveGsiUrl() {
+            if (wsOverride && /^wss?:\/\//i.test(wsOverride)) {
+                STATUS_URL = wsOverride;
+                return;
+            }
             if (!/^https?:$/.test(location.protocol)) return;
             try {
                 const response = await fetch(withToken('/api/status'), { cache: 'no-store' });
                 const status = await response.json();
                 if (status.gsi_url) STATUS_URL = status.gsi_url;
-            } catch (error) {
-                // Mantem a ultima URL valida; o retry volta a consultar.
-            }
+            } catch {}
         }
 
         async function connect() {
@@ -382,15 +876,23 @@
             };
 
             ws.onmessage = (event) => {
+                latestRawText = String(event.data || '');
                 let data;
                 try {
-                    data = JSON.parse(event.data);
+                    data = JSON.parse(latestRawText);
                 } catch (error) {
-                    dumpEl.textContent = `JSON invalido: ${error.message}\n\n${String(event.data).slice(0, 2000)}`;
+                    dumpEl.textContent = `JSON inválido: ${error.message}\n\n${latestRawText.slice(0, 2000)}`;
                     return;
                 }
-
-                receiveFrame(data);
+                frameCount++;
+                latestFrame = data;
+                if (isHolding()) {
+                    pending++;
+                    updateHoldUi();
+                    return;
+                }
+                pending = 0;
+                paint(data);
             };
 
             ws.onclose = () => {
