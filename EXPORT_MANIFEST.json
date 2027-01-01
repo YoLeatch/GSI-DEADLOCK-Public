@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T02:46:54.462Z",
+  "generated_at": "2027-01-01T04:09:39.647Z",
   "include_optional_assets": false,
   "file_count": 27,
   "total_bytes": 933824,
@@ -87,7 +87,7 @@
     {
       "path": "overlay/overlay-ex.html",
       "bytes": 117918,
-      "sha256": "d8df6cbef3df12623d6f941cfaef9fe1b3dfdb9ea3b5b1666b1280cd3bcf7fd7"
+      "sha256": "a1cacba94d96a765ac04a21c77c65e7efaaaf68d967de923e4aa5df9e919294d"
     },
     {
       "path": "overlay/overlay-v2.html",
@@ -97,7 +97,7 @@
     {
       "path": "overlay/overlay.html",
       "bytes": 89834,
-      "sha256": "c9782511be87a28e869a7f03361fabcbd5eedcc3a2e7f59a6d454ab1bc41a8e1"
+      "sha256": "b740124e45af4008c8260fc09149e3f12bb059bec3f69488d22d389f274f78a0"
     },
     {
       "path": "overlay/scripts/common.js",
