@@ -13,19 +13,29 @@ publicação de arquivos não sensíveis de overlays e distribuição verificada
 
 ## O que você encontra aqui
 
+- **Releases oficiais (`DeadlockGSI-vX.Y.Z-win64.zip`)** — pacote portátil com o
+  Launcher, `DeadlockGSI.dll`, `overlay_pack.bin` (todos os overlays para OBS) e
+  `SHA256SUMS.txt` para validação de integridade.
+- **Documentação da API local** — guia completo dos endpoints HTTP/WebSocket/SSE
+  (`GsiServer` e `OverlayServer`), schema do payload `GAME_STATE` e exemplos
+  prontos em JavaScript/OBS, Node.js, Python e PowerShell/`curl`.
+- **Guia de assets e compatibilidade** — onde colocar logos dos times/campeonato
+  (`%LOCALAPPDATA%\DeadlockGSI\overlay\assets\`) e o código de configuração do
+  mod **QOL** necessário para o overlay GSI.
 - [`SECURITY.md`](SECURITY.md) — explicação sobre permissão de Administrador
   (UAC), todas as portas locais e conexões de rede realizadas, privacidade,
   falsos positivos de antivírus e como verificar releases.
 - [`LICENSE`](LICENSE) — licença proprietária (**Todos os Direitos
   Reservados**).
 - `overlay/` — arquivos HTML, CSS, JavaScript e dados JSON públicos dos
-  overlays (sem os ativos gráficos binários extraídos do jogo).
+  overlays (overlay principal/estendido, Topbar HUD, tabelas de Almas/Dano/KP,
+  gráficos de Almas/Dano, palco e `/dump`).
 - `EXPORT_MANIFEST.json` — manifesto com tamanho e hash **SHA-256** de cada
   arquivo sincronizado nesta publicação.
 
 > **Nota sobre ativos de terceiros:** imagens, ícones e fontes extraídos do
-> **Deadlock** (`overlay/assets/`) pertencem à Valve Corporation e **não** são
-> distribuídos neste repositório.
+> **Deadlock** (`overlay/assets/panorama/`) pertencem à Valve Corporation e
+> **não** são distribuídos neste repositório.
 
 ---
 
