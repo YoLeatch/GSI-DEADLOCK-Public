@@ -257,6 +257,33 @@
         };
         if (!source) return result;
 
+        // Indice recursivo de assets/panorama/images/hud/abilities construido
+        // primeiro para autocorrigir caminhos legados (ex.: wraith/wraith_*.png
+        // ou ../forge/engineer_*.png) mesmo em catalog.js antigo no disco.
+        const abilityFilesSet = new Set();
+        (source.abilityFiles || []).forEach((relative) => {
+            const clean = String(relative || '').trim();
+            if (!clean) return;
+            abilityFilesSet.add(clean);
+            const name = clean.split('/').pop();
+            if (name && !result.abilityFileByName.has(name)) {
+                result.abilityFileByName.set(name, clean);
+            }
+        });
+
+        function canonicalAbilityRel(rel) {
+            const clean = String(rel || '').trim();
+            if (!clean) return '';
+            if (abilityFilesSet.size > 0) {
+                if (abilityFilesSet.has(clean)) return clean;
+                const base = clean.split('/').pop();
+                if (base && result.abilityFileByName.has(base)) {
+                    return result.abilityFileByName.get(base);
+                }
+            }
+            return clean;
+        }
+
         // Herois vindos do heroes.vdata (fonte primaria para slug, retratos e
         // habilidades mapeadas por slot/token).
         (source.heroes || []).forEach((hero) => {
@@ -269,20 +296,22 @@
 
             if (Array.isArray(hero.slots) && hero.slots.length > 0) {
                 const slotIcons = [];
-                const heroTokens = new Map();
+                const heroTokens = result.heroTokens.get(slug) || new Map();
                 hero.slots.forEach((slot) => {
                     if (!slot || !slot.icon) return;
-                    slotIcons.push(slot.icon);
+                    const icon = canonicalAbilityRel(slot.icon);
+                    if (!icon) return;
+                    slotIcons.push(icon);
                     if (slot.id) {
-                        registerToken(heroTokens, slot.id, slot.icon);
-                        registerToken(result.abilityTokens, slot.id, slot.icon);
+                        registerToken(heroTokens, slot.id, icon);
+                        registerToken(result.abilityTokens, slot.id, icon);
                         if (!result.vdataIcons.has(String(slot.id).toLowerCase())) {
-                            result.vdataIcons.set(String(slot.id).toLowerCase(), slot.icon);
+                            result.vdataIcons.set(String(slot.id).toLowerCase(), icon);
                         }
                     }
                     if (slot.token) {
-                        registerToken(heroTokens, slot.token, slot.icon);
-                        registerToken(result.abilityTokens, slot.token, slot.icon);
+                        registerToken(heroTokens, slot.token, icon);
+                        registerToken(result.abilityTokens, slot.token, icon);
                     }
                     if (slot.slot === 3 && hero.name) {
                         const heroKey = normalizeHero(hero.name);
@@ -290,7 +319,7 @@
                             result.ultimates.set(heroKey, {
                                 hero: hero.name,
                                 ultimate: slot.name || '',
-                                ultimate_file: String(slot.icon).split('/').pop()
+                                ultimate_file: icon.split('/').pop()
                             });
                         }
                     }
@@ -298,7 +327,7 @@
                 if (!result.heroAbilities.has(slug) && slotIcons.length > 0) {
                     result.heroAbilities.set(slug, slotIcons);
                 }
-                if (!result.heroTokens.has(slug) && heroTokens.size > 0) {
+                if (heroTokens.size > 0) {
                     result.heroTokens.set(slug, heroTokens);
                 }
             }
@@ -325,15 +354,6 @@
             });
         });
 
-        // Indice recursivo de assets/panorama/images/hud/abilities: o arquivo
-        // da ult e procurado pelo nome em todas as subpastas.
-        (source.abilityFiles || []).forEach((relative) => {
-            const name = String(relative).split('/').pop();
-            if (name && !result.abilityFileByName.has(name)) {
-                result.abilityFileByName.set(name, relative);
-            }
-        });
-
         (source.ultimates || []).forEach((row) => {
             const hero = normalizeHero(row && row.hero);
             if (hero && row.ultimate_file) result.ultimates.set(hero, row);
@@ -341,7 +361,7 @@
 
         const vdataIcons = source.vdataIcons || {};
         Object.keys(vdataIcons).forEach((id) => {
-            const rel = vdataIcons[id];
+            const rel = canonicalAbilityRel(vdataIcons[id]);
             if (rel) result.vdataIcons.set(String(id).toLowerCase(), rel);
         });
 
@@ -351,8 +371,8 @@
             if (rel) result.vdataItemIcons.set(String(id).toLowerCase(), rel);
         });
 
-        // Slug do heroi -> arquivos de icone, e token -> arquivo exato. O mapa
-        // do heroi tem prioridade sobre o mapa global.
+        // Slug do heroi -> arquivos de icone, e token -> arquivo exato. Faz
+        // merge preservando a prioridade de heroes_vdata.json.
         (source.heroAbilities || []).forEach((entry) => {
             if (!entry || !Array.isArray(entry.abilities)) return;
             const key = normalizeHeroKey(entry.hero_folder);
@@ -360,10 +380,10 @@
 
             const icons = [];
             const seen = new Set();
-            const heroTokens = new Map();
+            const heroTokens = result.heroTokens.get(key) || new Map();
 
             entry.abilities.forEach((ability) => {
-                const icon = abilityIconFile(ability && ability.file);
+                const icon = canonicalAbilityRel(abilityIconFile(ability && ability.file));
                 // Entradas como "tokenA - tokenB" compartilham a mesma imagem.
                 String(ability && ability.token || '').split(/\s+-\s+/).forEach((part) => {
                     const token = part.trim().toLowerCase();
@@ -388,16 +408,34 @@
 
             // A ultimate fica por ultimo, como nas colunas do grafico.
             icons.sort((a, b) => (a.ultimate === b.ultimate ? 0 : (a.ultimate ? 1 : -1)));
-            result.heroAbilities.set(key, icons.map((item) => item.icon));
-            result.heroTokens.set(key, heroTokens);
+            const existingIcons = result.heroAbilities.get(key);
+            if (!existingIcons || icons.length > existingIcons.length) {
+                result.heroAbilities.set(key, icons.map((item) => item.icon));
+            }
+            if (heroTokens.size > 0) {
+                result.heroTokens.set(key, heroTokens);
+            }
         });
 
-        // Aceita tambem o slug do retrato (bull, sumo, ...).
+        // Aceita tambem o slug do retrato (bull, sumo, ...) compartilhando o
+        // mesmo Map mesclado (heroes_vdata/slug primeiro, depois alias).
         Object.keys(HERO_ABILITY_FOLDER_ALIASES).forEach((slug) => {
             const alias = HERO_ABILITY_FOLDER_ALIASES[slug];
-            if (result.heroAbilities.has(alias)) {
-                result.heroAbilities.set(slug, result.heroAbilities.get(alias));
-                result.heroTokens.set(slug, result.heroTokens.get(alias));
+            const slugIcons = result.heroAbilities.get(slug);
+            const aliasIcons = result.heroAbilities.get(alias);
+            if (slugIcons && (!aliasIcons || slugIcons.length >= aliasIcons.length)) {
+                result.heroAbilities.set(alias, slugIcons);
+            } else if (aliasIcons) {
+                result.heroAbilities.set(slug, aliasIcons);
+            }
+            const slugTokens = result.heroTokens.get(slug);
+            const aliasTokens = result.heroTokens.get(alias);
+            if (slugTokens || aliasTokens) {
+                const merged = new Map();
+                if (slugTokens) slugTokens.forEach((v, k) => registerToken(merged, k, v));
+                if (aliasTokens) aliasTokens.forEach((v, k) => registerToken(merged, k, v));
+                result.heroTokens.set(slug, merged);
+                result.heroTokens.set(alias, merged);
             }
         });
 
@@ -409,10 +447,12 @@
             const slotIcons = hero.slots
                 .slice()
                 .sort((a, b) => Number(a.slot) - Number(b.slot))
-                .map((s) => s && s.icon)
+                .map((s) => s && canonicalAbilityRel(s.icon))
                 .filter(Boolean);
             if (slotIcons.length >= 4) {
                 result.heroAbilities.set(slug, slotIcons);
+                const alias = HERO_ABILITY_FOLDER_ALIASES[slug];
+                if (alias) result.heroAbilities.set(alias, slotIcons);
             }
         });
 
@@ -434,7 +474,7 @@
     function heroTokenMap(slug) {
         const store = data().heroTokens;
         const alias = HERO_ABILITY_FOLDER_ALIASES[slug];
-        return (alias && store.get(alias)) || store.get(slug) || null;
+        return store.get(slug) || (alias && store.get(alias)) || null;
     }
 
     // Icones de habilidade de um heroi, na ordem do catalogo com a ultimate
@@ -442,7 +482,7 @@
     function heroAbilityIcons(slug) {
         const store = data().heroAbilities;
         const alias = HERO_ABILITY_FOLDER_ALIASES[slug];
-        return (alias && store.get(alias)) || store.get(slug) || [];
+        return store.get(slug) || (alias && store.get(alias)) || [];
     }
 
     function ultimateRow(hero) {
@@ -695,6 +735,48 @@
         return fallbackRelative ? ABILITY_ROOT + fallbackRelative : '';
     }
 
+    // Lista deduplicada de candidatos (caminho canonico primeiro, depois
+    // variantes raiz <-> subpasta para tolerar overrides legados).
+    function abilityIconCandidates(src, slug, fallbackRelative) {
+        const list = [];
+        const pushUnique = (url) => {
+            const clean = String(url || '').trim();
+            if (clean && !list.includes(clean)) list.push(clean);
+        };
+        const addVariants = (url) => {
+            if (!url) return;
+            pushUnique(url);
+            if (!url.startsWith(ABILITY_ROOT)) return;
+            const rel = url.slice(ABILITY_ROOT.length);
+            const base = rel.split('/').pop();
+            if (!base) return;
+            if (rel.includes('/')) {
+                pushUnique(ABILITY_ROOT + base);
+            } else if (!/^(weapon|melee)_damage_psd\.png$/i.test(base)) {
+                const cleanSlug = String(slug || '').trim().toLowerCase();
+                if (cleanSlug) {
+                    pushUnique(ABILITY_ROOT + cleanSlug + '/' + base);
+                    const alias = HERO_ABILITY_FOLDER_ALIASES[cleanSlug];
+                    if (alias) pushUnique(ABILITY_ROOT + alias + '/' + base);
+                }
+            }
+        };
+
+        const primary = resolveAbilityIcon(src, slug, fallbackRelative);
+        addVariants(primary);
+
+        if (fallbackRelative) {
+            const fbClean = String(fallbackRelative).trim();
+            if (fbClean) {
+                const fbUrl = fbClean.startsWith(ABILITY_ROOT)
+                    ? fbClean
+                    : ABILITY_ROOT + fbClean;
+                addVariants(fbUrl);
+            }
+        }
+        return list;
+    }
+
     // "haze/haze_sleep_dagger_psd.png" -> "Sleep dagger".
     function prettyName(file) {
         const base = String(file || '').split('/').pop().replace(/_psd\.png$/i, '');
@@ -785,6 +867,7 @@
         abilityFileIndex: abilityFileIndex,
         abilitySourceTokenKeys: abilitySourceTokenKeys,
         resolveAbilityIcon: resolveAbilityIcon,
+        abilityIconCandidates: abilityIconCandidates,
 
         itemTable: itemTable,
         findItem: findItem,

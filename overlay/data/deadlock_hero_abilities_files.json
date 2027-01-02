@@ -59,15 +59,20 @@
     "abilities": [
       {
         "token": "4072270083",
-        "file": "overlay/assets/panorama/images/hud/abilities/atlas/bull_drain_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/bull_drain_psd.png"
       },
       {
         "token": "2824119765",
-        "file": "overlay/assets/panorama/images/hud/abilities/atlas/bull_charge_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/bull_charge_psd.png"
+      },
+      {
+        "token": "715762406",
+        "file": "overlay/assets/panorama/images/hud/abilities/bull_beef_psd.png"
       },
       {
         "token": "509856396",
-        "file": "overlay/assets/panorama/images/hud/abilities/atlas/bull_jump_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/bull_jump_psd.png",
+        "type": "ultimate"
       }
     ]
   },
@@ -186,7 +191,7 @@
       },
       {
         "token": "1128670012",
-        "file": "overlay/assets/panorama/images/hud/abilities/chrono/duo_attack_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/duo/duo_attack_psd.png"
       },
       {
         "token": "2917891787",
@@ -297,15 +302,20 @@
     "abilities": [
       {
         "token": "3133377790",
-        "file": "overlay/assets/panorama/images/hud/forge/engineer_turret_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/engineer_turret_psd.png"
+      },
+      {
+        "token": "2142734020",
+        "file": "overlay/assets/panorama/images/hud/abilities/engineer_resupply_psd.png"
       },
       {
         "token": "1725685134",
-        "file": "overlay/assets/panorama/images/hud/forge/engineer_fissure_2_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/engineer_fissure_2_psd.png"
       },
       {
         "token": "3503044146",
-        "file": "overlay/assets/panorama/images/hud/forge/engineer_rockets_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/engineer_rockets_psd.png",
+        "type": "ultimate"
       }
     ]
   },
@@ -352,19 +362,19 @@
     "abilities": [
       {
         "token": "1065103387",
-        "file": "overlay/assets/panorama/images/hud/abilities/gigawatt/giga_ball_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/giga_ball_psd.png"
       },
       {
         "token": "1074714947",
-        "file": "overlay/assets/panorama/images/hud/abilities/gigawatt/giga_static_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/giga_static_psd.png"
       },
       {
         "token": "539192269",
-        "file": "overlay/assets/panorama/images/hud/abilities/gigawatt/giga_chain_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/giga_chain_psd.png"
       },
       {
         "token": "2061574352",
-        "file": "overlay/assets/panorama/images/hud/abilities/gigawatt/giga_storm_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/giga_storm_psd.png"
       }
     ]
   },
@@ -411,19 +421,19 @@
     "abilities": [
       {
         "token": "491391007",
-        "file": "overlay/assets/panorama/images/hud/abilities/inferno/inferno_molotov_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/inferno_molotov_psd.png"
       },
       {
         "token": "3516947824",
-        "file": "overlay/assets/panorama/images/hud/abilities/inferno/inferno_dash_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/inferno_dash_psd.png"
       },
       {
         "token": "1593133799",
-        "file": "overlay/assets/panorama/images/hud/abilities/inferno/inferno_deflect_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/inferno_deflect_psd.png"
       },
       {
         "token": "1142270357",
-        "file": "overlay/assets/panorama/images/hud/abilities/inferno/inferno_bomb_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/inferno_bomb_psd.png"
       }
     ]
   },
@@ -432,15 +442,19 @@
     "abilities": [
       {
         "token": "645773760",
-        "file": "overlay/assets/panorama/images/hud/abilities/kali/viper_debuffdagger_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/viper/viper_debuffdagger_psd.png"
       },
       {
         "token": "3428732129",
-        "file": "overlay/assets/panorama/images/hud/abilities/kali/viper_venom_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/viper/viper_venom_psd.png"
+      },
+      {
+        "token": "1469918191",
+        "file": "overlay/assets/panorama/images/hud/abilities/viper/viper_snakedash_psd.png"
       },
       {
         "token": "1594727071",
-        "file": "overlay/assets/panorama/images/hud/abilities/kali/viper_petrifybola_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/viper/viper_petrifybola_psd.png"
       }
     ]
   },
@@ -771,15 +785,19 @@
     "abilities": [
       {
         "token": "1999680326",
-        "file": "overlay/assets/panorama/images/hud/abilities/wraith/wraith_card_trick_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/wraith_card_trick_psd.png"
+      },
+      {
+        "token": "4147641675",
+        "file": "overlay/assets/panorama/images/hud/abilities/wraith_teleport_psd.png"
       },
       {
         "token": "1842576017",
-        "file": "overlay/assets/panorama/images/hud/abilities/wraith/wraith_aura_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/wraith_aura_psd.png"
       },
       {
         "token": "2981692841",
-        "file": "overlay/assets/panorama/images/hud/abilities/wraith/wraith_lift_psd.png"
+        "file": "overlay/assets/panorama/images/hud/abilities/wraith_lift_psd.png"
       }
     ]
   },

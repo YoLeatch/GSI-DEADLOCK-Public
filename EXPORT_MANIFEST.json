@@ -1,8 +1,8 @@
 {
-  "generated_at": "2027-01-02T00:13:46.149Z",
+  "generated_at": "2027-01-02T06:25:58.109Z",
   "include_optional_assets": false,
   "file_count": 27,
-  "total_bytes": 941461,
+  "total_bytes": 948185,
   "files": [
     {
       "path": "LICENSE",
@@ -16,8 +16,8 @@
     },
     {
       "path": "overlay/damage-chart.html",
-      "bytes": 30056,
-      "sha256": "ea8f009aae8d9301669898860ce84502279a624867d83f1e97ea1d08f5ef383a"
+      "bytes": 32166,
+      "sha256": "8131e7ed9773bed4b2df0cf461187addd17dc698b4a7a4a44b590cf8d5729d53"
     },
     {
       "path": "overlay/damage-table.html",
@@ -31,13 +31,13 @@
     },
     {
       "path": "overlay/data/catalog.js",
-      "bytes": 201598,
-      "sha256": "7001cfed5a3f4fb87f999ff8ed08b95f761b5f7184aad08a51c9c486dbc2db60"
+      "bytes": 201969,
+      "sha256": "f32a8e6cd832cf40a0e952fa96ba3fec5d79ff948fd785e25ad2e5ba8dbad7ee"
     },
     {
       "path": "overlay/data/deadlock_hero_abilities_files.json",
-      "bytes": 40415,
-      "sha256": "c12c28e063437fc8c3a08fd074ddfefdd11f31b52f69bc8706475b68f53141bf"
+      "bytes": 40917,
+      "sha256": "eb513a08ca4c5c24377de5a8ed494e388614103e52fd11459167dac20e4e974a"
     },
     {
       "path": "overlay/data/deadlock_heroes_ultimates.json",
@@ -101,8 +101,8 @@
     },
     {
       "path": "overlay/scripts/common.js",
-      "bytes": 32033,
-      "sha256": "27b3191fdd26a9c06e3162f6cd40970b0e4a555729a63462ceffd6f5809b5cb3"
+      "bytes": 35774,
+      "sha256": "c7b778b673b99b4c308dfad114dd9c1ace20bbbc82c1f06cdb4a1080649de440"
     },
     {
       "path": "overlay/souls-graph.html",
@@ -137,7 +137,7 @@
     {
       "path": "SECURITY.md",
       "bytes": 9443,
-      "sha256": "ed2216163afedc97efd8c0ea826806a120e60dae0b244eb4dd44f4dd9200022d"
+      "sha256": "2ec6c977ff3d33a325610ce7fd93db724f4a665825071cb03efb93d8bf4c9804"
     }
   ]
 }

@@ -473,6 +473,50 @@
             }
 
             const heroSlug = O.heroSlug;
+            const DEFERRED_VICTIM_ABILITIES = new Set([
+                'citadel_ability_shiv_defer_damage',
+                'fathom_defer_damage',
+                '1537272748',
+                '2611201292'
+            ]);
+
+            function isDeferredVictimAbility(src) {
+                if (!src) return false;
+                const id = String(src.id || '').trim().toLowerCase();
+                const tok = String(src.token == null ? '' : src.token).trim();
+                return (id && DEFERRED_VICTIM_ABILITIES.has(id)) ||
+                    (tok && DEFERRED_VICTIM_ABILITIES.has(tok));
+            }
+
+            function createRowIcon(row, height) {
+                const rawList = Array.isArray(row && row.icons) && row.icons.length > 0
+                    ? row.icons
+                    : (row && row.icon ? [row.icon] : []);
+                const candidates = rawList.filter((url) => url && !failedImages.has(url));
+                if (candidates.length === 0) return null;
+
+                const icon = document.createElement('img');
+                icon.decoding = 'sync';
+                icon.alt = '';
+                if (height != null) {
+                    icon.style.height = height.toFixed(1) + 'px';
+                }
+                const initial = candidates[0];
+                icon.dataset.src = initial;
+                icon.src = initial;
+                icon.addEventListener('error', () => {
+                    const failed = icon.dataset.src || '';
+                    if (failed) failedImages.add(failed);
+                    const next = rawList.find((url) => url && !failedImages.has(url));
+                    if (next && next !== failed) {
+                        icon.dataset.src = next;
+                        icon.src = next;
+                        return;
+                    }
+                    icon.remove();
+                });
+                return icon;
+            }
 
             function mapPlayer(raw) {
                 const slug = heroSlug(raw) || FALLBACK_ICON;
@@ -481,20 +525,29 @@
                 const itemSources = Array.isArray(raw.item_damage) ? raw.item_damage : [];
 
                 const abilityRows = [];
+                let deferredDamage = 0;
                 abilitySources.forEach((src) => {
                     if (!src) return;
                     const dmg = Number(src.damage) || 0;
                     if (dmg <= 0) return;
+                    if (isDeferredVictimAbility(src)) {
+                        deferredDamage += dmg;
+                        return;
+                    }
                     const slotFallback = (typeof src.slot === 'number' &&
                         src.slot >= 0 && src.slot < heroIcons.length)
                         ? heroIcons[src.slot]
                         : '';
                     const iconPath = resolveAbilityIcon(src, slug, slotFallback);
+                    const icons = typeof O.abilityIconCandidates === 'function'
+                        ? O.abilityIconCandidates(src, slug, slotFallback)
+                        : (iconPath ? [iconPath] : []);
+                    const primaryIcon = icons[0] || '';
                     const label = (src.name || src.id)
                         ? String(src.name || src.id)
-                        : (iconPath ? prettyName(iconPath)
+                        : (primaryIcon ? prettyName(primaryIcon)
                             : (src.token ? `Token ${src.token}` : 'Habilidade'));
-                    abilityRows.push({ label, damage: dmg, icon: iconPath });
+                    abilityRows.push({ label, damage: dmg, icon: primaryIcon, icons });
                 });
                 abilityRows.sort((a, b) => b.damage - a.damage);
 
@@ -502,10 +555,12 @@
                 itemSources.forEach((src) => {
                     const dmg = Number(src.damage) || 0;
                     if (dmg <= 0) return;
+                    const itemUrl = resolveItemIcon(src);
                     itemRows.push({
                         label: itemLabel(src),
                         damage: dmg,
-                        icon: resolveItemIcon(src)
+                        icon: itemUrl,
+                        icons: itemUrl ? [itemUrl] : []
                     });
                 });
                 itemRows.sort((a, b) => b.damage - a.damage);
@@ -517,6 +572,7 @@
                     icon: slug,
                     abilityRows,
                     itemRows,
+                    deferredDamage,
                     heroDamage: Number(raw.hero_damage) || 0
                 };
             }
@@ -524,7 +580,7 @@
             function playerTotal(player) {
                 const abilitySum = player.abilityRows.reduce((acc, row) => acc + row.damage, 0);
                 const itemSum = player.itemRows.reduce((acc, row) => acc + row.damage, 0);
-                const sum = abilitySum + itemSum;
+                const sum = abilitySum + itemSum + (player.deferredDamage || 0);
                 return Math.max(sum, player.heroDamage);
             }
 
@@ -554,13 +610,8 @@
                     const line = document.createElement('div');
                     line.className = 'tip-row';
 
-                    if (row.icon) {
-                        const icon = document.createElement('img');
-                        icon.src = row.icon;
-                        icon.alt = '';
-                        icon.addEventListener('error', () => icon.remove());
-                        line.append(icon);
-                    }
+                    const icon = createRowIcon(row, null);
+                    if (icon) line.append(icon);
 
                     const name = document.createElement('span');
                     name.className = 'tip-name';
@@ -601,12 +652,13 @@
 
                 const rows = player.abilityRows.concat(player.itemRows);
                 const attributedSum = rows.reduce((acc, row) => acc + row.damage, 0);
-                const residual = Math.round(player.heroDamage - attributedSum);
+                const residual = Math.round(total - attributedSum);
                 if (residual > 0) {
                     rows.push({
                         label: 'Outros',
                         damage: residual,
                         icon: '',
+                        icons: [],
                         isResidual: true
                     });
                 }
@@ -634,15 +686,10 @@
                 slice.style.height = height.toFixed(1) + 'px';
 
                 // Icone visivel quando ha espaco vertical suficiente.
-                if (row.icon && height >= 14) {
-                    const icon = document.createElement('img');
-                    icon.decoding = 'sync';
-                    icon.src = row.icon;
-                    icon.alt = '';
+                if (height >= 14) {
                     const minIconHeight = Math.max(12, Math.min(22, height * 0.7));
-                    icon.style.height = minIconHeight.toFixed(1) + 'px';
-                    icon.addEventListener('error', () => icon.remove());
-                    slice.append(icon);
+                    const icon = createRowIcon(row, minIconHeight);
+                    if (icon) slice.append(icon);
                 }
 
                 // Valor dentro da fatia, como o .tight da barra de dano.
