@@ -82,8 +82,8 @@
         .team-head {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 8px;
+            justify-content: flex-start;
+            gap: 6px;
             margin-bottom: 10px;
         }
 
@@ -102,7 +102,6 @@
         }
 
         .team-damage {
-            margin-left: auto;
             font-size: 14px;
             font-weight: 700;
             line-height: 1;
@@ -126,7 +125,7 @@
         .col {
             position: relative;
             flex: 1 1 0;
-            max-width: 68px;
+            max-width: 80px;
             min-width: 0;
             display: flex;
             flex-direction: column;
@@ -175,7 +174,8 @@
             width: 100%;
             box-sizing: border-box;
             overflow: hidden;
-            border-top: 2px solid #000000;
+            border-top: 1px solid rgba(0, 0, 0, 0.92);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -186,6 +186,10 @@
                     rgba(255, 255, 255, 0.14) 0%,
                     rgba(255, 255, 255, 0) 45%,
                     rgba(0, 0, 0, 0.18) 100%);
+        }
+
+        .slice:first-child {
+            border-top: 2px solid #000000;
         }
 
         /* Icone da habilidade ou do item dentro da fatia. */
@@ -212,7 +216,35 @@
             pointer-events: none;
             white-space: nowrap;
             text-shadow: 1px 1px 0 #000000, -1px -1px 0 rgba(0, 0, 0, 0.75);
-            margin-left: 3px;
+        }
+
+        .slice.compact {
+            gap: 2px;
+            padding: 0 2px;
+        }
+
+        .slice.compact img {
+            max-height: 13px;
+        }
+
+        .slice.compact .slice-value {
+            font-size: 10px;
+        }
+
+        .slice.is-others {
+            background-color: rgba(12, 16, 24, 0.86);
+            background-image:
+                linear-gradient(180deg, rgba(var(--team-rgb, 212, 133, 11), 0.42), rgba(var(--team-rgb, 212, 133, 11), 0.24)),
+                repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.08) 0 4px, transparent 4px 8px);
+        }
+
+        .slice-others-tag {
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1;
+            color: rgba(255, 255, 255, 0.78);
+            text-shadow: 1px 1px 0 #000000;
+            pointer-events: none;
         }
 
         .slice img:only-child {
@@ -402,9 +434,14 @@
 
             // Altura em px da maior barra; as outras entram em proporcao.
             const PLOT_HEIGHT = 320;
+            const MIN_COL_HEIGHT = 20;
+            const MIN_SLICE_HEIGHT = 16;
+            const MIN_OTHERS_HEIGHT = 16;
+            const MIN_PROMOTE_HEIGHT = 13;
+            const MAX_VISIBLE_SLICES = 6;
 
             // Altura minima da fatia para caber o valor dentro dela.
-            const VALUE_MIN_HEIGHT = 16;
+            const VALUE_MIN_HEIGHT = 14;
 
             // Uma unica cor por equipe: as fatias usam tons dela, do mais
             // escuro (habilidade 1) ao mais claro (itens).
@@ -634,6 +671,149 @@
                 return tip;
             }
 
+            function allocateSliceHeights(slices, colHeight) {
+                if (slices.length === 0 || colHeight <= 0) return [];
+                const sumDamage = slices.reduce((acc, row) => acc + row.damage, 0);
+                const minH = slices.map((row) =>
+                    row.isResidual ? MIN_OTHERS_HEIGHT : MIN_SLICE_HEIGHT);
+                const rawH = slices.map((row) =>
+                    sumDamage > 0 ? (row.damage / sumDamage) * colHeight : colHeight / slices.length);
+                const heights = rawH.map((val, idx) => Math.max(minH[idx], val));
+
+                for (let pass = 0; pass < 16; pass++) {
+                    const totalH = heights.reduce((acc, val) => acc + val, 0);
+                    const excess = totalH - colHeight;
+                    if (excess <= 0.01) break;
+
+                    let trimmableSum = 0;
+                    for (let i = 0; i < heights.length; i++) {
+                        if (heights[i] > minH[i] + 0.001) {
+                            trimmableSum += heights[i] - minH[i];
+                        }
+                    }
+                    if (trimmableSum <= 0.001) break;
+
+                    const ratio = Math.min(1, excess / trimmableSum);
+                    for (let i = 0; i < heights.length; i++) {
+                        if (heights[i] > minH[i] + 0.001) {
+                            const reducible = heights[i] - minH[i];
+                            heights[i] = Math.max(minH[i], heights[i] - reducible * ratio);
+                        }
+                    }
+                }
+
+                const finalSum = heights.reduce((acc, val) => acc + val, 0);
+                const diff = colHeight - finalSum;
+                if (diff > 0.01) {
+                    const weightSum = heights.reduce((acc, val) => acc + val, 0) || heights.length;
+                    for (let i = 0; i < heights.length; i++) {
+                        const weight = finalSum > 0 ? heights[i] / weightSum : 1 / heights.length;
+                        heights[i] += diff * weight;
+                    }
+                }
+
+                return slices.map((row, idx) => Object.assign({}, row, { height: heights[idx] }));
+            }
+
+            function layoutColumnSlices(attributedRows, residualDamage, total, colHeight) {
+                if (total <= 0 || colHeight <= 0) return [];
+                const cleanResidual = Math.max(0, Math.round(residualDamage || 0));
+
+                if (attributedRows.length === 0) {
+                    return [{
+                        label: 'Outros',
+                        damage: total,
+                        icon: '',
+                        icons: [],
+                        isResidual: true,
+                        foldedCount: 0,
+                        foldedLabels: [],
+                        height: colHeight
+                    }];
+                }
+
+                if (colHeight < MIN_SLICE_HEIGHT + MIN_OTHERS_HEIGHT) {
+                    if ((attributedRows.length === 1 && cleanResidual === 0) ||
+                        (attributedRows[0].damage / total) >= 0.75) {
+                        return [Object.assign({}, attributedRows[0], { height: colHeight })];
+                    }
+                    return [{
+                        label: 'Outros',
+                        damage: total,
+                        icon: '',
+                        icons: [],
+                        isResidual: true,
+                        foldedCount: attributedRows.length,
+                        foldedLabels: attributedRows.map((row) => row.label),
+                        height: colHeight
+                    }];
+                }
+
+                const maxWithoutOthers = Math.min(
+                    MAX_VISIBLE_SLICES,
+                    Math.max(1, Math.floor(colHeight / MIN_SLICE_HEIGHT))
+                );
+                const maxWithOthers = Math.min(
+                    MAX_VISIBLE_SLICES - 1,
+                    Math.max(1, Math.floor((colHeight - MIN_OTHERS_HEIGHT) / MIN_SLICE_HEIGHT))
+                );
+
+                const kept = [];
+                const folded = [];
+                for (let i = 0; i < attributedRows.length; i++) {
+                    const row = attributedRows[i];
+                    const isLastUnfolded = (
+                        i === attributedRows.length - 1 &&
+                        cleanResidual === 0 &&
+                        folded.length === 0
+                    );
+                    const limit = isLastUnfolded ? maxWithoutOthers : maxWithOthers;
+                    const rawH = (row.damage / total) * colHeight;
+                    const share = row.damage / total;
+                    if (kept.length < limit &&
+                        (kept.length === 0 || rawH >= MIN_SLICE_HEIGHT ||
+                            (rawH >= MIN_PROMOTE_HEIGHT && share >= 0.08))) {
+                        kept.push(row);
+                    } else {
+                        folded.push(row);
+                    }
+                }
+
+                if (folded.length === 1 &&
+                    cleanResidual === 0 &&
+                    kept.length < maxWithoutOthers &&
+                    (folded[0].damage / total) >= 0.05 &&
+                    (kept.length + 1) * MIN_SLICE_HEIGHT <= colHeight) {
+                    kept.push(folded.pop());
+                }
+
+                let foldedDamage = cleanResidual + folded.reduce((acc, row) => acc + row.damage, 0);
+                const rawOthersH = (foldedDamage / total) * colHeight;
+                const skipOthers = folded.length === 0 && foldedDamage < total * 0.015 && rawOthersH < 4;
+                const visibleRows = kept.slice();
+
+                if (foldedDamage > 0 && !skipOthers) {
+                    while (visibleRows.length > 1 &&
+                        (visibleRows.length > maxWithOthers ||
+                            visibleRows.length * MIN_SLICE_HEIGHT + MIN_OTHERS_HEIGHT > colHeight)) {
+                        const removed = visibleRows.pop();
+                        folded.push(removed);
+                        foldedDamage += removed.damage;
+                    }
+                    visibleRows.push({
+                        label: 'Outros',
+                        damage: foldedDamage,
+                        icon: '',
+                        icons: [],
+                        isResidual: true,
+                        foldedCount: folded.length,
+                        foldedLabels: folded.map((row) => row.label)
+                    });
+                }
+
+                return allocateSliceHeights(visibleRows, colHeight);
+            }
+
             // Uma coluna: total em cima, pilha proporcional e a placa embaixo.
             function buildColumn(player, team, maxTotal) {
                 const total = playerTotal(player);
@@ -650,11 +830,15 @@
                 const bar = document.createElement('div');
                 bar.className = 'bar';
 
-                const rows = player.abilityRows.concat(player.itemRows);
-                const attributedSum = rows.reduce((acc, row) => acc + row.damage, 0);
-                const residual = Math.round(total - attributedSum);
+                const attributedRows = player.abilityRows
+                    .concat(player.itemRows)
+                    .sort((a, b) => b.damage - a.damage);
+                const attributedSum = attributedRows.reduce((acc, row) => acc + row.damage, 0);
+                const residual = Math.max(0, Math.round(total - attributedSum));
+
+                const tooltipRows = attributedRows.slice();
                 if (residual > 0) {
-                    rows.push({
+                    tooltipRows.push({
                         label: 'Outros',
                         damage: residual,
                         icon: '',
@@ -666,86 +850,92 @@
                 // Escala proporcional real para a coluna inteira: evita que
                 // varias fatias pequenas inflem a coluna acima de quem deu mais dano.
                 const colHeight = total > 0 && maxTotal > 0
-                    ? Math.max(16, (total / maxTotal) * PLOT_HEIGHT)
+                    ? Math.max(MIN_COL_HEIGHT, (total / maxTotal) * PLOT_HEIGHT)
                     : 0;
 
-                rows.forEach((row, index) => {
+                const visibleRows = layoutColumnSlices(attributedRows, residual, total, colHeight);
+
+                visibleRows.forEach((row, index) => {
                     const slice = document.createElement('div');
-                slice.className = 'slice';
-                // Tom da propria equipe: escuro embaixo, claro em cima; residual discreto.
-                if (row.isResidual) {
-                    slice.style.setProperty('--seg-color', `rgba(${team.rgb}, 0.42)`);
-                } else {
-                    const shadeIndex = Math.min(index, team.shades.length - 1);
-                    slice.style.setProperty('--seg-color', team.shades[shadeIndex]);
-                }
+                    slice.className = 'slice';
+                    const height = row.height;
+                    if (height < 22) slice.classList.add('compact');
 
-                const height = row.damage > 0 && total > 0
-                    ? (row.damage / total) * colHeight
-                    : 0;
-                slice.style.height = height.toFixed(1) + 'px';
-
-                // Icone visivel quando ha espaco vertical suficiente.
-                if (height >= 14) {
-                    const minIconHeight = Math.max(12, Math.min(22, height * 0.7));
-                    const icon = createRowIcon(row, minIconHeight);
-                    if (icon) slice.append(icon);
-                }
-
-                // Valor dentro da fatia, como o .tight da barra de dano.
-                if (height >= VALUE_MIN_HEIGHT) {
-                    const valueEl = document.createElement('span');
-                    valueEl.className = 'slice-value';
-                    valueEl.textContent = formatDamage(row.damage);
-                    slice.append(valueEl);
-                }
-
-                slice.title = row.label + ': ' + formatDamage(row.damage)
-                    + (total > 0 ? ' (' + Math.round((row.damage / total) * 100) + '%)' : '');
-
-                bar.append(slice);
-            });
-
-            const plate = document.createElement('div');
-            plate.className = 'plate';
-
-            const portrait = document.createElement('img');
-            portrait.className = 'hero-portrait';
-            portrait.decoding = 'sync';
-            const initialPortrait = resolvePortrait(player);
-            portrait.dataset.src = initialPortrait;
-            portrait.src = initialPortrait;
-            portrait.alt = player.hero;
-            portrait.addEventListener('error', () => {
-                const failed = portrait.dataset.src || '';
-                if (failed && failed !== fallbackPortraitSrc) {
-                    failedImages.add(failed);
-                    const next = resolvePortrait(player);
-                    if (next && next !== failed) {
-                        portrait.dataset.src = next;
-                        portrait.src = next;
-                        return;
+                    if (row.isResidual) {
+                        slice.classList.add('is-others');
+                        slice.style.setProperty('--seg-color', `rgba(${team.rgb}, 0.42)`);
+                        const tag = document.createElement('span');
+                        tag.className = 'slice-others-tag';
+                        tag.textContent = row.foldedCount > 0 ? '+' : '•••';
+                        slice.append(tag);
+                    } else {
+                        const shadeIndex = Math.min(index, team.shades.length - 1);
+                        slice.style.setProperty('--seg-color', team.shades[shadeIndex]);
+                        const iconHeight = height < 22
+                            ? 12
+                            : Math.max(13, Math.min(20, height * 0.68));
+                        const icon = createRowIcon(row, iconHeight);
+                        if (icon) slice.append(icon);
                     }
-                }
-                if (portrait.dataset.src !== fallbackPortraitSrc) {
-                    portrait.dataset.src = fallbackPortraitSrc;
-                    portrait.src = fallbackPortraitSrc;
-                }
-            });
 
-            const hero = document.createElement('span');
-            hero.className = 'hero';
-            hero.textContent = player.hero;
+                    slice.style.height = height.toFixed(1) + 'px';
 
-            const name = document.createElement('span');
-            name.className = 'player';
-            name.textContent = player.name;
+                    if (height >= VALUE_MIN_HEIGHT) {
+                        const valueEl = document.createElement('span');
+                        valueEl.className = 'slice-value';
+                        valueEl.textContent = formatDamage(row.damage);
+                        slice.append(valueEl);
+                    }
 
-            plate.append(portrait, hero, name);
+                    slice.title = row.label + ': ' + formatDamage(row.damage)
+                        + (total > 0 ? ' (' + Math.round((row.damage / total) * 100) + '%)' : '')
+                        + (row.isResidual && row.foldedLabels && row.foldedLabels.length > 0
+                            ? ' — ' + row.foldedLabels.join(', ')
+                            : '');
 
-            col.append(totalText, bar, plate, buildTip(player, rows, total, team));
-            return col;
-        }
+                    bar.append(slice);
+                });
+
+                const plate = document.createElement('div');
+                plate.className = 'plate';
+
+                const portrait = document.createElement('img');
+                portrait.className = 'hero-portrait';
+                portrait.decoding = 'sync';
+                const initialPortrait = resolvePortrait(player);
+                portrait.dataset.src = initialPortrait;
+                portrait.src = initialPortrait;
+                portrait.alt = player.hero;
+                portrait.addEventListener('error', () => {
+                    const failed = portrait.dataset.src || '';
+                    if (failed && failed !== fallbackPortraitSrc) {
+                        failedImages.add(failed);
+                        const next = resolvePortrait(player);
+                        if (next && next !== failed) {
+                            portrait.dataset.src = next;
+                            portrait.src = next;
+                            return;
+                        }
+                    }
+                    if (portrait.dataset.src !== fallbackPortraitSrc) {
+                        portrait.dataset.src = fallbackPortraitSrc;
+                        portrait.src = fallbackPortraitSrc;
+                    }
+                });
+
+                const hero = document.createElement('span');
+                hero.className = 'hero';
+                hero.textContent = player.hero;
+
+                const name = document.createElement('span');
+                name.className = 'player';
+                name.textContent = player.name;
+
+                plate.append(portrait, hero, name);
+
+                col.append(totalText, bar, plate, buildTip(player, tooltipRows, total, team));
+                return col;
+            }
 
             function render(data) {
             if (!data || data.status || !Array.isArray(data.players) || data.players.length === 0) {

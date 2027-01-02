@@ -1,8 +1,8 @@
 {
-  "generated_at": "2027-01-02T06:25:58.109Z",
+  "generated_at": "2027-01-02T08:18:52.349Z",
   "include_optional_assets": false,
   "file_count": 27,
-  "total_bytes": 948185,
+  "total_bytes": 956737,
   "files": [
     {
       "path": "LICENSE",
@@ -16,8 +16,8 @@
     },
     {
       "path": "overlay/damage-chart.html",
-      "bytes": 32166,
-      "sha256": "8131e7ed9773bed4b2df0cf461187addd17dc698b4a7a4a44b590cf8d5729d53"
+      "bytes": 40718,
+      "sha256": "ff2323f2410239566fc295bd074921945b6df52228afba7f946511f9433269ed"
     },
     {
       "path": "overlay/damage-table.html",
@@ -137,7 +137,7 @@
     {
       "path": "SECURITY.md",
       "bytes": 9443,
-      "sha256": "2ec6c977ff3d33a325610ce7fd93db724f4a665825071cb03efb93d8bf4c9804"
+      "sha256": "08c0e605abebad36cffd894008b53d7b3b35dde75bf1cc1c749ad3b3114b2a63"
     }
   ]
 }
